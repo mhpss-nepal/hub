@@ -32,7 +32,15 @@ ROOT = Path(__file__).resolve().parent.parent
 JS = ("global.window={};global.document={querySelectorAll:()=>[],querySelector:()=>null};"
       "require(%r);require(%r);const S=window.I18N_STRINGS;"
       "process.stdout.write(JSON.stringify({en:S.en,ne:S.ne,machine:S._meta.source.machine,human:S._meta.source.human||[],checked:S._meta.source.checked||[]}))")
-D = json.loads(subprocess.check_output(["node", "-e", JS % (str(ROOT / "assets/i18n-strings.js"), str(ROOT / "assets/landing-strings.js"))]))
+STRINGS = ROOT / "assets/i18n-strings.js"
+EXTRA = ROOT / "assets/landing-strings.js"
+if "--strings" in sys.argv:
+    # check another copy of the dictionary (e.g. the public website's assets/i18n-strings.js)
+    STRINGS = Path(sys.argv[sys.argv.index("--strings") + 1]).resolve()
+    EXTRA = STRINGS.parent / "landing-strings.js"
+    if not EXTRA.exists():
+        EXTRA = STRINGS
+D = json.loads(subprocess.check_output(["node", "-e", JS % (str(STRINGS), str(EXTRA))]))
 CHECKED = D["checked"]
 EN, NE, MACHINE = D["en"], D["ne"], D["machine"]
 
@@ -60,7 +68,14 @@ KOSHISH CWIN SaMi NRCS HIG mhGAP SUI MSP TWG ID URL QR PDF Excel WhatsApp Kohrt 
 PRIME AD BS GPS SMS Wi-Fi OK ENG NEP IEC NDRRMA SORMAS DoHS HEOC Rasuwa Nuwakot Kathmandu Dhading
 Chitwan Bhote Koshi Sindhupalchok Referral Pathway Google Firestore GitHub Uttargaya Gosaikunda Kalika
 Psychosocial Counselling Clinical Referral Protection Specialised Humanitarian CC BY-NC-SA IGO BY-IGO
-Intervention Guide Box""".split())
+Intervention Guide Box
+Prasashan Onlinekhabar UNDP OCHA ReliefWeb HDX OpenStreetMap Nawalparasi Bardaghat Susta East Lagankhel
+Nepal Telecom TPO Sherchan Samuel Marahatta Chase Sidgel Inter-Agency Standing Committee Reference Group Network
+Journal International Mental Health Systems South-East Asia Public Situation Report Flash Appeal Common Operational
+Dataset Survey Department Resident Coordinator Office Ministry Home Affairs Official Disaster Relief National Risk
+Reduction Management Authority Psychological First Aid aid first guide for field workers Guidelines on and in Emergency
+Settings Minimum Service Package of the administrative boundaries""".split())
+# names of organisations, places, publications and documents, kept as their publishers print them
 # Technical MHPSS service vocabulary kept in English on purpose (project rule: clinical and technical
 # terms are not machine-translated; Referral Directory decision of 29 Nov 2026)
 TECH = set("psychosocial counselling clinical specialised mental health care support services service assessment screening".split())
@@ -76,8 +91,12 @@ def strip_tags(s):
 
 
 def latin_words(s):
+    s = re.sub(r"<a\b[^>]*>[^<]*</a>", " ", s)  # titles of linked publications, as their publishers print them
     s = strip_tags(s)
-    s = re.sub(r"\([A-Za-z][A-Za-z \-]*\)", " ", s)  # rule 6: English or acronym in brackets after the Nepali term
+    s = re.sub(r"\([A-Za-z][A-Za-z ,\-]*\)", " ", s)  # rule 6: English or acronym in brackets after the Nepali term
+    s = re.sub(r"“[^”]*”", " ", s)  # verbatim quotations kept in the language they were published in
+    s = re.sub(r"[’']s\b", " ", s)  # possessive of an English name
+    s = s.replace("Ministry of Health and Food Safety", " ")  # the ministry's bilingual name (project naming table)
     s = re.sub(r"\{\w+\}|&\w+;|https?://\S+|[\w.+-]+@[\w.-]+|\b[\w-]+\.(org|com|np|gov|html)\S*", " ", s)
     return re.findall(r"[A-Za-z][A-Za-z\-]*[A-Za-z]|[A-Za-z]", s)
 
@@ -119,7 +138,7 @@ for k in SCOPE:
         if not re.search(r"[।?!॥.]\s*[\"”’)]*$", plain_ne):
             blocking.append(("B5", k, "sentence without end punctuation: …%s" % plain_ne[-30:]))
     for w in latin_words(ne):
-        if w not in ALLOWED and w.lower() not in TECH and not re.fullmatch(r"[A-Z]{1,3}|[A-Z]+-?\d*|v\d+|r\d+", w):
+        if w not in ALLOWED and w.lower() not in TECH and not re.fullmatch(r"[A-Z]{1,3}|[A-Z]+-?\d*|v\d*|r\d+", w):
             blocking.append(("B6", k, "English word left in Nepali: %s" % w))
             break
     if "responder" in low:
