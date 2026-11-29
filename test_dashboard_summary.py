@@ -41,6 +41,12 @@ class GriefSummary(unittest.TestCase):
         self.assertIn('What is stopping funeral and mourning ceremonies', GRIEF)
         self.assertLess(GRIEF.index('id="heat"'), GRIEF.index('id="find"'))
 
+    def test_palika_picker_is_visible(self):
+        """29 Nov 2026: filtering by palika was only possible by tapping a table row; the palikas
+        shown by name are now chips above the figures (same pattern as the directory's districts)."""
+        self.assertIn('id="gTags" role="group" aria-label="Palika"', GRIEF)
+        self.assertIn('filter(([k,g])=>g.n>=MIN)', GRIEF)  # chips never name a palika under the threshold
+
 
 if __name__ == '__main__':
     unittest.main()
