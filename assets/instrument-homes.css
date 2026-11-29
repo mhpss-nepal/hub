@@ -20,3 +20,25 @@ body[data-view=dashboard] .dashcontext #dashTitle{display:none}
 #dashboard .sidebar nav a.house-link:hover{background:#ffffff14}
 #dashboard .sidebar nav a.house-link span{display:block;font-weight:650}
 #dashboard .sidebar nav a.house-link small{display:block;font-size:11px;line-height:1.45;margin-top:3px}
+
+/* 29 Nov 2026 review: 5Ws, Training, Provider register and Service points share one look */
+#dashboard .dashcontext label.src-off{display:none!important}
+.house-stats.house-stats-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.house-stat.tone-3{background:#fbf1e6;border-top-color:#b5651d}
+.house-results h3{font:700 17px/1.4 Georgia,serif;margin:0;color:#1a425e}
+.house-sub-head{background:#fbfcfe}
+.house-note{margin:0;padding:12px 20px 18px;font-size:13px;color:#45546b;text-align:justify;hyphens:none;overflow-wrap:normal;border-bottom:1px solid #d0dce8}
+.house-chip{display:inline-block;padding:3px 9px;border-radius:999px;background:#fff4d6;color:#7a4d00;font-size:12px;font-weight:700;line-height:1.4}
+.house-raw{margin:0;border-top:1px solid #d0dce8;padding:0 20px}
+.house-raw summary{min-height:44px;padding:11px 0;color:#264c69;font-size:13px;cursor:pointer}
+.house-raw pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f6f9fc;border:1px solid #dde6ef;border-radius:8px;padding:10px;margin:0 0 12px}
+.house-heading .house-new{text-decoration:none}
+.house-heading p{text-align:justify;hyphens:none;overflow-wrap:normal}
+@media(max-width:1100px){.house-stats.house-stats-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.house-stats.house-stats-4 .house-stat:last-child{grid-column:auto}.house-note{padding:12px 16px 16px}.house-raw{padding:0 16px}}
+/* heading: the main action sits in its own column, so a long sentence never runs under it */
+.house-heading{padding-right:0;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start}
+.house-heading>*{grid-column:1}
+.house-heading .house-new,.house-heading>button{position:static;grid-column:2;grid-row:1/span 3;align-self:start;margin-top:10px}
+@media(max-width:760px){.house-heading{grid-template-columns:minmax(0,1fr)}.house-heading .house-new,.house-heading>button{grid-column:1;grid-row:auto;margin-top:6px;justify-self:start}}
+@media(max-width:1100px){.house-heading{grid-template-columns:minmax(0,1fr)}.house-heading .house-new,.house-heading>button{grid-column:1;grid-row:auto;margin-top:6px;justify-self:start}}
