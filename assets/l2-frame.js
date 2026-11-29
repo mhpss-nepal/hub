@@ -25,7 +25,7 @@
     ["baseline", "Historical Baseline", "Available", "review-analytics-v48/?source=historical", true],
     ["sample", "Sample Data", "Available", "legacy-dashboard.html?source=demo", true]
   ];
-  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function el(tag, cls, text, key) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (key) n.setAttribute("data-i18n", key); return n; }
   var title = (content.querySelector("h1") || {}).textContent || document.title;
 
   /* the old per-page navigation goes; the frame replaces it */
@@ -43,7 +43,7 @@
   var bar = el("div", "l2f-bar");
   var back = el("a", "l2f-back", "← Dashboard home"); back.href = BASE;
   back.setAttribute("data-i18n", "nav.dashHome");
-  bar.append(back, el("p", null, "Coordination dashboard"));
+  bar.append(back, el("p", null, "Coordination dashboard", "l2f.ctx"));
   var layout = el("div", "l2f-layout");
   var side = el("aside", "l2f-side"); side.id = "l2f-sidebar"; side.setAttribute("aria-label", "Dashboard sections");
   var scope = el("p", "l2f-scope", "");
@@ -51,21 +51,21 @@
   var admins = [];
   ITEMS.forEach(function (it) {
     var a = el("a"); a.href = BASE + it[3]; a.dataset.house = it[0];
-    a.append(el("span", null, it[1]), el("small", null, it[2]));
+    a.append(el("span", null, it[1], "l2f." + it[0] + ".t"), el("small", null, it[2], "l2f." + it[0] + ".s"));
     if (it[0] === page) { a.className = "active"; a.setAttribute("aria-current", "page"); }
     if (it[4] && it[0] !== page) { a.hidden = true; admins.push(a); }
     nav.append(a);
   });
   var adm = el("div", "l2f-admin"); adm.hidden = true;
   var admA = el("a"); admA.href = BASE + "index.html?view=dashboard&house=5ws&open=admin";
-  admA.append(el("span", null, "Administration"), el("small", null, "Server-authorized records only"));
+  admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
   var admNav = el("nav"); admNav.append(admA); adm.append(admNav);
-  side.append(el("h2", null, "MHPSS Nepal"), scope, el("div", "l2f-group", "Dashboard"), nav, adm);
+  side.append(el("h2", null, "MHPSS Nepal"), scope, el("div", "l2f-group", "Dashboard", "nav.coordination"), nav, adm);
   var main = el("div", "l2f-main");
   var ctx = el("div", "l2f-context");
   var left = el("div"); left.style.display = "flex"; left.style.gap = "8px"; left.style.flexWrap = "wrap";
-  var refresh = el("button", null, "Refresh access"); refresh.type = "button"; refresh.onclick = function () { location.reload(); };
-  var menu = el("button", "l2f-menu", "☰ Dashboard sections"); menu.type = "button";
+  var refresh = el("button", null, "Refresh access", "l2f.refresh"); refresh.type = "button"; refresh.onclick = function () { location.reload(); };
+  var menu = el("button", "l2f-menu", "☰ Dashboard sections", "l2f.menu"); menu.type = "button";
   menu.setAttribute("aria-controls", "l2f-sidebar"); menu.setAttribute("aria-expanded", "false");
   menu.onclick = function () { var o = side.classList.toggle("open"); menu.setAttribute("aria-expanded", String(o)); };
   left.append(refresh, menu);

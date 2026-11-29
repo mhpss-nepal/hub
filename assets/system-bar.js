@@ -33,6 +33,9 @@
 (function () {
   "use strict";
   if (document.getElementById("mx-sysbar")) return;
+  /* a page shown inside another page (the 5Ws dashboard is framed into the
+     hub's dashboard view) takes the bar of the page around it, not a second one */
+  try { if (window.self !== window.top) return; } catch (e) { return; }
   var me = document.currentScript;
   var src = (me && me.src) || "";
   var ROOT = /hub\/assets\/system-bar\.js/.test(src)

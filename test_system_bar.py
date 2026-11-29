@@ -184,6 +184,38 @@ class BarInBrowser(unittest.TestCase):
         finally:
             pg.close()
 
+    def test_every_page_has_the_language_switch(self):
+        """29 Nov 2026: the Referral Directory, Grief Mapping, training, field-output,
+        cards and closed-form pages had no ENG/NEP switch at all."""
+        pages = ["hub/", "hub/directory.html", "hub/grief.html", "hub/team.html", "hub/legacy-dashboard.html",
+                 "hub/training.html", "hub/field-output-home.html", "hub/forms.html", "hub/access.html",
+                 "form/", "form/5ws-report.html", "form/training-report.html", "form/service-point.html",
+                 "form/provider-register.html", "form/cards.html", "form/phq9.html", "form/selfreport.html",
+                 "form/preview/referral-directory.html", "form/preview/grief-early-assessment.html",
+                 "form/preview/referral-directory-workshop.html"]
+        for path in pages:
+            with self.subTest(page=path):
+                pg = self.open(path, 1440)
+                try:
+                    self.assertTrue(pg.evaluate("() => !!document.querySelector('#mx-sysbar #i18nbar')"))
+                finally:
+                    pg.close()
+
+    def test_dashboard_frame_follows_the_language(self):
+        pg = self.open("hub/directory.html", 1440)
+        try:
+            pg.click("#mx-sysbar #i18nbar button[data-lang='ne']")
+            pg.wait_for_timeout(200)
+            got = pg.evaluate("() => [document.querySelector('.l2f-back').innerText.trim(), document.querySelector('.l2f-side nav a[data-house=directory] span').innerText.trim()]")
+            self.assertEqual(got, ["← ड्यासबोर्ड गृहपृष्ठ", "रेफरल निर्देशिका"])
+            pg.click("#mx-sysbar #i18nbar button[data-lang='en']")
+        finally:
+            pg.close()
+
+    def test_no_second_bar_inside_a_framed_page(self):
+        js = (ROOT / "assets/system-bar.js").read_text(encoding="utf-8")
+        self.assertIn("window.self !== window.top", js)
+
     def test_cards_share_one_shape(self):
         pg = self.open("form/service-point.html", 1440)
         try:
