@@ -9,12 +9,14 @@
 <!-- 29 Nov 2026. Visit statistics for the public website, the field forms and
      this dashboard, from the GoatCounter visit meter. The page reads one daily
      summary (visits-summary.json on the visit-stats branch, written by
-     .github/workflows/visit-stats-daily.yml). No API key, no sign-in, no
-     personal data: totals only. Not loaded with the visit meter on purpose,
+     .github/workflows/visit-stats-daily.yml). No API key, no personal data:
+     totals only. 30 Nov 2026: inside the dashboard frame, for administrators
+     only (sign-in, role admin); the menu item shows only to them. Not loaded with the visit meter on purpose,
      so checking the numbers does not add to them. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/l2-frame.css">
 <style>
 :root{--deep:#0e3b43;--cream:#f6efe3;--paper:#fbf8f2;--ink:#1d2b2f;--muted:#55666a;--line:#e4dccd;--amber:#e8a33d;
   --g-site:#00897b;--g-forms:#bd6f00;--g-hub:#6a5fd1}
@@ -89,6 +91,13 @@ details.about dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 18px;m
 details.about dt{font-weight:700;color:var(--deep)}
 details.about dd{margin:0 0 8px}
 .hidden{display:none!important}
+/* sign-in card (AccessAPI.signInPanel), same controls as Team and access */
+label.f{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#45546b;margin:8px 0 4px}
+.state input[type=email],.state input[type=password]{width:100%;max-width:420px;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #b9c8d6;border-radius:10px;background:#fff}
+.btn{white-space:nowrap;font:inherit;font-weight:700;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:var(--deep);color:var(--cream);cursor:pointer}
+.btn.ghost{background:#fff;color:var(--deep);border:1px solid var(--deep)}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.state .lead{font-size:15px}
 @media(max-width:600px){.vw{padding:14px 14px 44px}.card{padding:14px}.kpi{padding:10px 12px 12px}
   table.pages thead{display:none}table.pages,table.pages tbody{display:block}
   table.pages tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid #efe8db}
@@ -97,13 +106,22 @@ details.about dd{margin:0 0 8px}
 </head>
 <body data-l2-page="visits">
 <script src="assets/system-bar.js"></script>
-<main class="vw" id="main">
+<main class="vw" id="dashboard-main">
   <span class="eyebrow" data-i18n="vst.eyebrow">Visit statistics</span>
   <h1 data-i18n="vst.h1">How often the website and the tools are opened</h1>
   <p class="lead" data-i18n="vst.lead">Visits to the public website, the field forms and this dashboard, counted by GoatCounter. No cookies, no names and no stored IP addresses: totals only. The numbers are refreshed once a day.</p>
   <p class="meta" id="meta" aria-live="polite"></p>
 
   <div class="state" id="loading"><p data-i18n="vst.loading">Loading the daily summary…</p></div>
+  <div class="state hidden" id="signedOut">
+    <h2 data-i18n="vst.signin.h">Sign in as an administrator</h2>
+    <p class="lead" data-i18n="vst.signin.p">Visit statistics are for the coordination team's administrators. Sign in with the same work email as for the dashboard.</p>
+    <div id="signin"></div>
+  </div>
+  <div class="state hidden" id="noAdmin" role="status">
+    <h2 data-i18n="vst.noadmin.h">For administrators only</h2>
+    <p data-i18n="vst.noadmin.p">This account is signed in but does not have the administrator role. The coordination team can give that role on the Team and access page.</p>
+  </div>
   <div class="state hidden" id="nodata" role="status">
     <h2 data-i18n="vst.nodata.h">The first daily summary has not been written yet</h2>
     <p data-i18n="vst.nodata.p">Visits are being counted since 29 November 2026. A summary appears here the morning after the GoatCounter key is added to the hub repository (repository secret GOATCOUNTER_TOKEN, read statistics only); after that it is refreshed every day at about 06:05 Nepal time.</p>
@@ -172,6 +190,12 @@ details.about dd{margin:0 0 8px}
     </details>
   </div>
 </main>
+<script src="assets/l2-frame.js"></script>
+<script src="assets/fb-config.js"></script>
+<script src="review-current-v51/fb-config.js"></script>
+<script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
+<script src="review-current-v51/current-auth.js"></script>
+<script src="assets/access-api.js"></script>
 <script src="assets/i18n-strings.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/visits.js"></script>

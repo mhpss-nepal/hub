@@ -12,7 +12,9 @@ Locks:
      missing;
   4. hub/visits.html loads the shared system bar first, is noindex, carries no
      visit meter (checking the numbers must not add to them), and every key it
-     uses has English in the dictionary;
+     uses has English in the dictionary; since 30 Nov it sits in the dashboard
+     frame, its menu item shows to administrators only, and the summary is
+     read only after the server confirms role admin;
   5. the page's own sums match the summary (node; skipped if node is absent).
 
 Run from the repository root: python3 -m unittest -v test_visit_stats.py
@@ -153,6 +155,20 @@ class Page(unittest.TestCase):
         self.assertNotIn("visit-meter.js", self.h)
         self.assertNotIn("count.js", self.h)
         self.assertNotIn("goatcounter.js", self.h)
+
+    def test_inside_the_dashboard_frame_for_admins(self):
+        for src in ("assets/l2-frame.js", "assets/access-api.js", "review-current-v51/current-auth.js"):
+            self.assertIn('<script src="%s"></script>' % src, self.h)
+        self.assertIn('<main class="vw" id="dashboard-main">', self.h)
+        # the summary is read only after the server says role admin
+        self.assertIn('me.role === "admin"', self.js)
+        self.assertIn('addEventListener("DOMContentLoaded", gate)', self.js)
+        self.assertNotIn('addEventListener("DOMContentLoaded", start)', self.js)
+        self.assertEqual(self.js.count("start();"), 1)
+
+    def test_menu_item_is_admin_only(self):
+        self.assertIn('["visits", "Visit statistics", "Website, forms and dashboard", "visits.html", true]', read("assets/l2-frame.js"))
+        self.assertRegex(read("assets/instrument-homes.js"), r"\{key:'visits',adminOnly:true,link:'visits\.html'")
 
     def test_reads_only_the_published_summary(self):
         self.assertIn('"https://raw.githubusercontent.com/mhpss-nepal/hub/visit-stats/visits-summary.json"', self.js)
