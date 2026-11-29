@@ -80,6 +80,14 @@ class Cleaning(unittest.TestCase):
         self.assertEqual(r("person@example.org"), "example.org")
         self.assertEqual(r("not a host!"), "(other)")
 
+    def test_error_text_is_short_and_plain(self):
+        import io, urllib.error
+        e = urllib.error.HTTPError("https://x.goatcounter.com/api/v0/stats/hits?start=a", 404, "nf", {},
+                                   io.BytesIO(b'{"error":"not found"}'))
+        self.assertEqual(fg.error_text(e), "not found")
+        err = fg.GoatCounterError("/stats/hits", 404, "not found")
+        self.assertNotIn("?", str(err))
+
     def test_groups(self):
         self.assertEqual(fg.group_of("/hub/grief.html"), "hub")
         self.assertEqual(fg.group_of("/form/"), "forms")

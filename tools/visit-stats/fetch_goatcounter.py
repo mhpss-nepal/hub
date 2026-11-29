@@ -88,6 +88,24 @@ def clean_ref(name):
     return host if HOST_OK.match(host) and "." in host else "(other)"
 
 
+class GoatCounterError(Exception):
+    """An HTTP error from GoatCounter: the path asked (no query), the status
+    and GoatCounter's own error text. Never the request headers or the key."""
+    def __init__(self, path, code, text):
+        super().__init__("%s -> HTTP %d: %s" % (path, code, text))
+        self.path, self.code, self.text = path, code, text
+
+
+def error_text(e):
+    try:
+        body = e.read(400).decode("utf-8", "replace")
+        msg = json.loads(body).get("error", body) if body.strip().startswith("{") else body
+    except Exception:
+        msg = ""
+    msg = json.dumps(msg) if not isinstance(msg, str) else msg
+    return re.sub(r"\s+", " ", msg)[:200] or "(no error text)"
+
+
 class API:
     def __init__(self, token):
         self.token = token
@@ -112,7 +130,7 @@ class API:
                     continue
                 if e.code in (401, 403):
                     sys.exit("GoatCounter refused the API key (HTTP %d): check the key and that it may read statistics." % e.code)
-                raise
+                raise GoatCounterError(path, e.code, error_text(e))
         raise RuntimeError("GoatCounter kept answering 429 for " + path)
 
 
@@ -193,7 +211,21 @@ def main(argv):
     token = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
     if not token:
         sys.exit("GOATCOUNTER_TOKEN is not set.")
-    summary = build(API(token))
+    api = API(token)
+    try:
+        summary = build(api)
+    except GoatCounterError as e:
+        print("GoatCounter error: %s" % e, file=sys.stderr)
+        # one probe per endpoint, statuses and error texts only, to tell a
+        # range problem from an endpoint problem in the next log
+        for path, q in (("/stats/total", {}), ("/stats/hits", {}), ("/stats/hits", {"limit": 5}),
+                        ("/stats/toprefs", {"limit": 5})):
+            try:
+                api.get(path, **q)
+                print("probe %s %s: OK" % (path, sorted(q)), file=sys.stderr)
+            except GoatCounterError as p:
+                print("probe %s %s: HTTP %d %s" % (path, sorted(q), p.code, p.text), file=sys.stderr)
+        sys.exit(1)
     with open(argv[1], "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
