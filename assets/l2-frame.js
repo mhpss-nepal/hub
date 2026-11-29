@@ -16,7 +16,7 @@
   if (!page || !content) return;
   var ITEMS = [
     ["5ws", "5Ws Reports", "Activities by place and type", "index.html?view=dashboard&house=5ws"],
-    ["directory", "Referral Directory", "Services on a map · gaps", "directory.html"],
+    ["directory", "Referral Directory", "Who offers what, by palika", "directory.html"],
     ["grief", "Grief Mapping", "By palika · totals only", "grief.html"],
     ["team", "Team and checking", "Who entered · records to check", "team.html"],
     ["training", "Training & orientation", "Sessions and participants", "index.html?view=dashboard&house=training"],

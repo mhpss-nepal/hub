@@ -4,7 +4,7 @@
 (function(root){'use strict';
 const houses=[
  {key:'5ws',blurb:'Activities by place and type',name:'5Ws Reports',ne:'5Ws प्रतिवेदन',section:'5ws',source:'5ws-report.html',unit:'Session attendances, not unique people',state:'Existing reporting scope'},
- {key:'directory',name:'Referral Directory',ne:'Referral Directory',blurb:'Services on a map · gaps',link:'directory.html'},
+ {key:'directory',name:'Referral Directory',ne:'Referral Directory',blurb:'Who offers what, by palika',link:'directory.html'},
  {key:'grief',name:'Grief Mapping',ne:'Grief Mapping',blurb:'By palika · totals only',link:'grief.html'},
  {key:'team',name:'Team and checking',ne:'Team and checking',blurb:'Who entered · records to check',link:'team.html'},
  {key:'contacts',hidden:true,name:'Service contacts & referrals',ne:'Service contacts & referrals',section:'contacts',source:'drafts/contact.html',unit:'Service contacts · referral actions are separate, not people',metrics:['Service contacts','Referral actions','Reporting period'],state:'Restricted · receiving model not configured',note:'The combined service-contact and referral instrument is parked. No individual contact or referral details are read in this coordination view.'},
