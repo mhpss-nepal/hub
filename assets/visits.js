@@ -2,7 +2,8 @@
    MHPSS Nepal — visit statistics page (hub/visits.html), 29 Nov 2026
    Reads ONE file: the daily summary that .github/workflows/
    visit-stats-daily.yml writes to the visit-stats branch. No key, no
-   sign-in, no storage. Draws: four totals, visits per day (stacked by the
+   storage. 30 Nov 2026: shown only after sign-in to an account whose role
+   is admin (AccessAPI.me); the summary is read only then. Draws: four totals, visits per day (stacked by the
    three parts of the system), pages, referrers, screen sizes, countries.
    Off the live site a ?data=<same-folder path> may point at a local copy,
    for previews and tests; on the live site the address is fixed.
@@ -286,6 +287,32 @@
       });
   }
 
+  /* administrators only: the summary is fetched after the server confirms role admin */
+  function show(id) {
+    ["loading", "signedOut", "noAdmin", "nodata", "failed", "app"].forEach(function (k) {
+      $(k).classList.toggle("hidden", k !== id);
+    });
+  }
+  var checking = false, started = false;
+  function check() {
+    if (checking || started) return;
+    checking = true;
+    window.AccessAPI.me().then(function (me) {
+      checking = false;
+      if (me && me.role === "admin") { started = true; show("loading"); start(); }
+      else show("noAdmin");
+    }).catch(function () { checking = false; show("signedOut"); });
+  }
+  function gate() {
+    var A = window.AccessAPI;
+    if (!A || !window.BaselineAuth) { show("failed"); return; }
+    A.signInPanel($("signin"), check);
+    BaselineAuth.onChange(function (u, st) {
+      if (!u) { started = false; if (!st || st.restoration !== "restoring") show("signedOut"); }
+    });
+    setTimeout(function () { if (!started && !checking && !$("loading").classList.contains("hidden")) show("signedOut"); }, 8000);
+  }
+
   window.MHPSSVisits = { canon: canon, label: label, model: model };
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", gate); else gate();
 })();
