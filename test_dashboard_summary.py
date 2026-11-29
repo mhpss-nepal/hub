@@ -13,6 +13,15 @@ class DirectorySummaryFirst(unittest.TestCase):
         self.assertTrue(i_heat < i_find < i_db)
         self.assertNotIn('id="db" open', DIR)
 
+    def test_palika_lookup_comes_first_and_gaps_stay_neutral(self):
+        """29 Nov 2026: the team read the page as a directory and could not find who works where.
+        A palika lookup now sits above the heatmap; missing data is shown in neutral grey, never as
+        a red zero, and protection services appear as a column only once a source records them."""
+        self.assertLess(DIR.index('id="look"'), DIR.index('id="heat"'))
+        self.assertIn('function buildLook()', DIR)
+        self.assertIn('const HG=GROUPS.slice(0,hasProt()?5:4);', DIR)
+        self.assertNotIn('[0,"Protection services"', DIR)
+
     def test_heatmap_cells_open_the_organisations(self):
         self.assertIn('id="pick"', DIR)
         self.assertIn('function pickRows()', DIR)

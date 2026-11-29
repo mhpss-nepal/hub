@@ -68,7 +68,19 @@ class LayerTwoFrame(unittest.TestCase):
         self.assertIn('id="shareBox"', t)
         for path in ("form/", "hub/team.html", "hub/grief.html"):
             self.assertIn('"%s"' % path, t)
-        self.assertIn("Giving access does not send an email", t)
+        # 29 Nov 2026: the warning moved into step 2 of "Add someone to your team"
+        self.assertIn("Giving access does not send anything by itself", t)
+
+    def test_team_page_adds_people_in_three_steps(self):
+        """29 Nov 2026: coordinators and focal points could not find how to give access to field staff.
+        Adding someone is now the first card, in three numbered steps, and step 2 sends the sign-in
+        message by email or WhatsApp to the person just added."""
+        t = read("team.html")
+        self.assertLess(t.index('id="addCard"'), t.index('id="peopleCard"'))
+        self.assertLess(t.index('id="peopleCard"'), t.index('id="formChips"'))
+        for s in ('id="inviteBox"', 'id="step2"', 'id="sendBox"', 'id="iMsg"', '"mailto:"', "https://wa.me/?text=", 'data-msg="'):
+            self.assertIn(s, t)
+        self.assertIn('$("#addCard").classList.add("hidden")', t)  # field staff never see it
 
     def test_team_page_counts_records_per_day_and_opens_on_red_flags(self):
         t = read("team.html")

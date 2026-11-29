@@ -122,10 +122,53 @@ body.dashboard-selected .skip:focus{top:8px}
 @media (max-width:560px){.l2x .rd-heat .lg{display:none}.l2x .rd-heat .sh{display:inline}.l2x table.rd-heat td{min-width:0;width:30px;padding:7px 0;font-size:13px}.l2x table.rd-heat th{padding:6px 1px;font-size:10.5px;letter-spacing:0;min-width:0}.l2x table.rd-heat td:first-child{min-width:0;width:auto;font-size:12px}.l2x table.rd-heat{border-spacing:1px;table-layout:auto}
  .l2x .rd-bar{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"nm nb" "tr tr";row-gap:4px}.l2x .rd-bar .nm{grid-area:nm}.l2x .rd-bar .nb{grid-area:nb}.l2x .rd-bar .tr{grid-area:tr}
  .l2x .rd-rows dl{grid-template-columns:minmax(0,1fr)}.l2x .rd-hl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 29 Nov 2026 redesign: directory question first, neutral gaps, no alarm colour for missing data */
+.l2x .kpi.gapk{border-style:dashed;border-top-style:solid;background:#fafbfc}
+.l2x .kpi.gapk b{font-size:22px;padding-top:6px}
+.l2x .h0{background:#f1f4f7;color:#9aa8b6}
+.l2x .rd-heat td.h0{font-weight:400}
+.l2x table.rd-heat tr.dw td:first-child{font-style:italic;color:#52647a;font-weight:500}
+.l2x .rd-legend span:first-child{flex-basis:100%;color:#33475b}
+.l2x .rd-look .body{padding:16px 18px}
+.l2x .rd-look-sel{display:none}
+.l2x .rd-look-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:#52647a;margin:0 0 12px}
+.l2x .rd-look-key i,.l2x .rd-look-list .dots i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid var(--gc)}
+.l2x .rd-look-key i{background:var(--gc);margin-right:6px;vertical-align:-1px}
+.l2x .rd-look-grid{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:16px;align-items:start}
+.l2x .rd-look-list{border:1px solid #dce4ec;border-radius:12px;padding:6px;max-height:560px;overflow-y:auto;background:#fbfcfd}
+.l2x .rd-look-list .dh{margin:10px 8px 4px;font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#6b7c8f;text-align:left}
+.l2x .rd-look-list button{display:grid;grid-template-columns:minmax(0,1fr) auto 22px;gap:8px;align-items:center;width:100%;border:0;background:none;border-radius:8px;padding:8px 10px;font:600 13.5px Manrope,system-ui,sans-serif;color:#1d3557;text-align:left;cursor:pointer}
+.l2x .rd-look-list button:hover{background:#eef3f8}
+.l2x .rd-look-list button[aria-current=true]{background:#1d3557;color:#fff}
+.l2x .rd-look-list button[aria-current=true] .dots i{border-color:#fff}.l2x .rd-look-list button[aria-current=true] .dots i.on{background:#fff}
+.l2x .rd-look-list .dots{display:flex;gap:4px}
+.l2x .rd-look-list .dots i.on{background:var(--gc)}
+.l2x .rd-look-list .n{font-size:12px;text-align:right;opacity:.75}
+.l2x .rd-look-card{border:1px solid #dce4ec;border-radius:12px;padding:18px 20px;background:#fff}
+.l2x .rd-look-card header h3{margin:0;font:700 22px Manrope,system-ui,sans-serif;color:#1d3557}
+.l2x .rd-look-card header p{margin:4px 0 14px;font-size:13px;color:#52647a;text-align:justify;hyphens:none}
+.l2x .rd-look-card .grs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.l2x .rd-look-card .gr{border:1px solid #e3eaf1;border-left:4px solid var(--gc);border-radius:10px;padding:12px 14px}
+.l2x .rd-look-card .gr.empty{border-left-style:dashed;background:#fafbfc}
+.l2x .rd-look-card .gr.hl{box-shadow:0 0 0 3px #e0a10066}
+.l2x .rd-look-card .gr h4{margin:0 0 8px;font:700 12px Manrope,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--gc)}
+.l2x .rd-look-card .orgs{display:flex;flex-wrap:wrap;gap:6px}
+.l2x .rd-look-card .oc{background:#f1f5f9;border-radius:999px;padding:4px 10px;font:600 13px Manrope,system-ui,sans-serif;color:#1d3557}
+.l2x .rd-look-card .none{margin:0;font-size:13px;color:#6b7c8f;text-align:justify;hyphens:none}
+.l2x .rd-look-card details.who{margin-top:14px;border-top:1px solid #e3eaf1;padding-top:10px}
+.l2x .rd-look-card details.who summary{cursor:pointer;font:700 13.5px Manrope,system-ui,sans-serif;color:#1f6fb2}
+.l2x .rd-look-card details.who .rd-cards{margin-top:10px}
+.l2x .rd-card .meta{text-align:justify!important;hyphens:none}
+header.top .sub{text-align:justify;hyphens:none}
+@media(max-width:820px){.l2x .rd-look-sel{display:grid;gap:4px;margin:0 0 12px}.l2x .rd-look-sel span{font:700 11px Manrope,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#45546b}
+.l2x .rd-look-sel select{font:inherit;font-size:15px;padding:10px 12px;border:1px solid #b9c8d6;border-radius:10px;background:#fff}
+.l2x .rd-look-grid{grid-template-columns:1fr}.l2x .rd-look-list{display:none}.l2x .rd-look-card{padding:14px}.l2x .rd-look-card .grs{grid-template-columns:1fr}
+.l2x .rd-two{grid-template-columns:1fr}}
 </style></head>
 <body class="hub dashboard-selected l2-shell" data-l2-page="directory"><script src="assets/system-bar.js"></script><nav aria-label="Home navigation"><a data-home-link href="./" data-i18n="nav.dashHome">← Dashboard home</a></nav>
 <a class="skip" href="#dashboard-main">Skip to dashboard</a>
-<header class="top"><div><h1>Referral Directory — service mapping</h1><div class="sub">Who provides MHPSS services where · first compilation, 19 November 2026 · unconfirmed</div></div><a href="team.html" style="align-self:center;font-weight:700;color:#1f6fb2;text-decoration:none;white-space:nowrap">Team and checking →</a></header>
+<header class="top"><div><h1>Referral Directory</h1><div class="sub">Which MHPSS services each palika has, and who provides them</div></div><a href="team.html" style="align-self:center;font-weight:700;color:#1f6fb2;text-decoration:none;white-space:nowrap">Team and access →</a></header>
 <!--NAV:rail hubindex-->
 <button class="l2-menu" type="button" aria-controls="layer2-sidebar" aria-expanded="false">☰ <span>Menu</span></button>
 <div class="l2-backdrop" hidden></div>
@@ -136,20 +179,25 @@ body.dashboard-selected .skip:focus{top:8px}
 </aside>
 <!--/NAV-->
 <main class="wrap wide l2x" id="dashboard-main">
-<p class="rd-status"><span class="chip warn">Unconfirmed</span> First compilation, 19 November 2026, from the CMC-Nepal flood-response staff list and the EDCD mental health activity workbook. Each organisation confirms or corrects its rows with the Referral Directory form. Staff names and phone numbers are not on this page.</p>
+<p class="rd-status"><span class="chip warn">Not yet confirmed</span> First compilation, 19 November 2026, from two sources: the CMC-Nepal flood-response staff list and the EDCD mental health activity workbook. Each organisation confirms or corrects its own rows through the Referral Directory form. No staff names or phone numbers are shown on this page.</p>
 <div class="rd-districts" id="dChips" role="group" aria-label="District"></div>
 <div class="kpis" id="kpis"></div>
+<section class="panel2 rd-look" id="look"><h2>Find services in a palika</h2><div class="body">
+<label class="rd-look-sel" for="lookSel"><span>Palika</span><select id="lookSel"></select></label>
+<div class="rd-look-key" id="lookKey"></div>
+<div class="rd-look-grid"><nav class="rd-look-list" id="lookList" aria-label="Palikas"></nav><div class="rd-look-card" id="lookCard" aria-live="polite"></div></div>
+</div></section>
 <section class="panel2"><h2>Coverage by palika</h2><div class="body">
-<div class="rd-legend"><span><i class="h0"></i>none recorded</span><span><i class="h1"></i>1 organisation</span><span><i class="h2"></i>2&ndash;3</span><span><i class="h3"></i>4 or more</span></div>
-<p class="rd-hint">Tap a number to see the organisations behind it; tap a palika name for everything in that palika, or a column title for that service group everywhere.</p>
+<div class="rd-legend"><span>Each number is how many organisations offer that kind of service in the palika.</span><span><i class="h0"></i>none recorded</span><span><i class="h1"></i>1</span><span><i class="h2"></i>2&ndash;3</span><span><i class="h3"></i>4 or more</span></div>
+<p class="rd-hint">Tap a palika or a number to open that palika above. Tap a column title to list every organisation offering that kind of service.</p>
 <div class="scroll"><table class="t rd-heat" id="heat"></table></div>
 <div class="rd-pick" id="pick" hidden aria-live="polite"><div class="rd-pick-h"><div class="rd-tags" id="pickTags"></div><button type="button" class="rd-clear" id="pickClear">Clear</button></div><div class="rd-cards" id="pickList"></div></div>
-<p class="src">Number of organisations recording at least one service of the group in the palika. <b>Psychosocial support</b>: psychological first aid, basic psychosocial support, creative or recreational activities, school-based activities. <b>Counselling</b>: psychoeducation, individual and group counselling. <b>Clinical</b>: assessment and screening, specialised mental health care. <b>Protection</b>: GBV case management, child protection case management, legal services, safe shelter; neither source records these, so the column stays empty until partners add them through the form.</p></div></section>
+<p class="src"><b>Psychosocial support</b>: psychological first aid, basic psychosocial support, creative or recreational activities, school-based activities. <b>Counselling</b>: psychoeducation, individual and group counselling. <b>Clinical</b>: assessment and screening, specialised mental health care. <b>Referral</b>: referral recorded as an activity. Protection services (GBV and child protection case management, legal services, safe shelter) are not in either source, so they are not shown here until partners add them through the form. <b>District-wide</b>: records that name the district but no palika.</p></div></section>
 <div class="rd-two">
-<section class="panel2"><h2>Organisations</h2><div class="body"><div class="rd-bars" id="bars"></div><p class="src">Bar length = number of palikas where the organisation appears in at least one source. Tap an organisation to see where it works.</p></div></section>
-<section class="panel2"><h2>Helplines</h2><div class="body"><div class="rd-hl" id="hl"></div><p class="src">As written in the helpline sheet of the EDCD workbook. Each number is to be checked with its operator before it is shared outside coordination.</p></div></section>
+<section class="panel2"><h2>Organisations and how widely they work</h2><div class="body"><div class="rd-bars" id="bars"></div><p class="src">Bar length = number of palikas where the organisation appears in at least one source. Tap an organisation to see where it works.</p></div></section>
+<section class="panel2"><h2>Helplines</h2><div class="body"><div class="rd-hl" id="hl"></div><p class="src" id="hlNote">As written in the helpline sheet of the EDCD workbook. Each number is to be checked with its operator before it is shared outside coordination.</p></div></section>
 </div>
-<section class="panel2"><h2>Key findings</h2><div class="body"><ul class="rd-find" id="find"></ul></div></section>
+<section class="panel2"><h2>What stands out</h2><div class="body"><ul class="rd-find" id="find"></ul></div></section>
 <details class="panel2 rd-db" id="db"><summary><span><b>Full database</b> &middot; <span id="dbCount"></span> organisation&ndash;palika rows</span><span class="rd-open">Open</span></summary><div class="body">
 <div class="filters">
  <div><label for="fPalika">Palika</label><select id="fPalika"></select></div>
@@ -189,7 +237,8 @@ const orgsIn=(l,key,svcs)=>uniq(l.filter(p=>p.key===key&&p.svc.some(s=>svcs.incl
 const lvl=n=>n===0?"h0":n===1?"h1":n<=3?"h2":"h3";
 function summary(){if(SEL.key&&!inD().some(p=>p.key===SEL.key))SEL.key="";if(SEL.org&&!inD().some(p=>p.org===SEL.org))SEL.org="";const l=inD();const keys=uniq(l.map(p=>p.key));const rows=keys.map(k=>l.find(p=>p.key===k)).sort((a,b)=>(a.district+(a.code?"0":"1")+a.palika).localeCompare(b.district+(b.code?"0":"1")+b.palika));
  const pal=uniq(l.filter(p=>p.code).map(p=>p.code));
- $("#kpis").innerHTML=[[uniq(l.map(p=>p.org)).length,"Organisations","in the two sources","#1f6fb2"],[pal.length,"Palikas","with at least one organisation","#0f7a6b"],[uniq(l.map(p=>p.district)).length,"Districts","with records","#52647a"],[0,"Protection services","GBV, child protection, legal, shelter","#a3221c"]].map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
+ const onlyPssK=l.filter(p=>p.code).map(p=>p.key).filter((k,i,a)=>a.indexOf(k)===i).filter(k=>orgsIn(l,k,GROUPS[1][2].concat(GROUPS[2][2])).length===0).length;
+ $("#kpis").innerHTML=[[uniq(l.map(p=>p.org)).length,"Organisations","in the two sources","#1f6fb2",""],[pal.length,"Palikas","with at least one organisation","#0f7a6b",""],[onlyPssK,"Palikas without counselling or clinical care","only psychosocial support recorded","#b45309",""],(()=>{const n=uniq(l.filter(p=>p.svc.some(x=>GROUPS[4][2].includes(x))).map(p=>p.org)).length;return n?[n,"Organisations with protection services","GBV, child protection, legal, shelter","#a3221c",""]:["Not yet","Protection services","GBV, child protection, legal and shelter are not in the sources","#6b7c8f","gapk"]})()].map(([n,t,s,c,k])=>`<div class="kpi ${k}" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
  const G=GROUPS.map(g=>g[2]);const palRows=rows.filter(r=>r.code);
  const withG=gi=>palRows.filter(r=>orgsIn(l,r.key,G[gi]).length>0);
  const onlyPss=palRows.filter(r=>orgsIn(l,r.key,G[1].concat(G[2])).length===0);
@@ -202,10 +251,11 @@ function summary(){if(SEL.key&&!inD().some(p=>p.key===SEL.key))SEL.key="";if(SEL
   if(onlyPss.length)F.push(`<b>${onlyPss.length} ${onlyPss.length===1?"palika has":"palikas have"}</b> no counselling or clinical service recorded: ${esc(names(onlyPss))}.`);
   F.push(`<b>Referral</b> as an activity is recorded in ${ref.length} of ${palRows.length} palikas.`);
   if(top)F.push(`The most organisations are recorded in <b>${esc(top[0].palika)}</b> (${top[1]}).`)}
- F.push(`<b>Protection services</b> (GBV and child protection case management, legal services, safe shelter) do not appear in either source.`);
+ if(!hasProt())F.push(`<b>Protection services</b> (GBV and child protection case management, legal services, safe shelter) are not in either source yet; they appear here once partners add them through the form.`);
  $("#find").innerHTML=F.map(f=>`<li>${f}</li>`).join("");
- $("#heat").innerHTML="<thead><tr><th>Palika</th>"+GROUPS.map((g,gi)=>`<th class="hit" data-g="${gi}" tabindex="0" title="All organisations with ${esc(g[0].toLowerCase())}"><span class="lg">${g[0]}</span><span class="sh">${g[1]}</span></th>`).join("")+"<th><span class=\"lg\">Organisations</span><span class=\"sh\">Orgs</span></th></tr></thead><tbody>"+
-  uniq(rows.map(r=>r.district)).map(d=>`<tr class="dist"><td colspan="${GROUPS.length+2}">${esc(d)}</td></tr>`+rows.filter(r=>r.district===d).map(r=>`<tr><td class="hit pal" data-k="${esc(r.key)}" tabindex="0">`+esc(r.code?r.palika:"District level")+"</td>"+GROUPS.map((g,gi)=>{const o=orgsIn(l,r.key,g[2]);return gi===4?'<td class="h0 na" title="Not in either source">&ndash;</td>':o.length?`<td class="${lvl(o.length)} hit" data-k="${esc(r.key)}" data-g="${gi}" tabindex="0" title="${esc(o.join(", "))}">${o.length}</td>`:'<td class="h0">&ndash;</td>'}).join("")+`<td class="tot hit" data-k="${esc(r.key)}" tabindex="0">${uniq(l.filter(p=>p.key===r.key).map(p=>p.org)).length}</td></tr>`).join("")).join("")+"</tbody>";
+ const HG=GROUPS.slice(0,hasProt()?5:4);
+ $("#heat").innerHTML="<thead><tr><th>Palika</th>"+HG.map((g,gi)=>`<th class="hit" data-g="${gi}" tabindex="0" title="All organisations with ${esc(g[0].toLowerCase())}"><span class="lg">${g[0]}</span><span class="sh">${g[1]}</span></th>`).join("")+"<th><span class=\"lg\">Organisations</span><span class=\"sh\">Orgs</span></th></tr></thead><tbody>"+
+  uniq(rows.map(r=>r.district)).map(d=>`<tr class="dist"><td colspan="${HG.length+2}">${esc(d)}</td></tr>`+rows.filter(r=>r.district===d).map(r=>`<tr${r.code?"":" class=\"dw\""}><td class="hit pal" data-k="${esc(r.key)}" tabindex="0">`+esc(r.code?r.palika:"District-wide")+"</td>"+HG.map((g,gi)=>{const o=orgsIn(l,r.key,g[2]);return o.length?`<td class="${lvl(o.length)} hit" data-k="${esc(r.key)}" data-g="${gi}" tabindex="0" title="${esc(o.join(", "))}">${o.length}</td>`:`<td class="h0 hit" data-k="${esc(r.key)}" data-g="${gi}" tabindex="0" title="None recorded" aria-label="none recorded">&middot;</td>`}).join("")+`<td class="tot hit" data-k="${esc(r.key)}" tabindex="0">${uniq(l.filter(p=>p.key===r.key).map(p=>p.org)).length}</td></tr>`).join("")).join("")+"</tbody>";
  const ob=uniq(l.map(p=>p.org)).map(o=>{const x=l.filter(p=>p.org===o);return[o,uniq(x.filter(p=>p.code).map(p=>p.code)).length,uniq(x.map(p=>p.district)).length]}).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));const mx=Math.max(1,...ob.map(b=>b[1]));
  $("#bars").innerHTML=ob.map(([o,n,dn])=>`<div class="rd-bar hit" data-org="${esc(o)}" tabindex="0" role="button"><span class="nm">${esc(o)}</span><span class="tr"><i style="width:${Math.max(4,100*n/mx)}%"></i></span><span class="nb">${n} ${n===1?"palika":"palikas"} · ${dn} ${dn===1?"district":"districts"}</span></div>`).join("");
 }
@@ -227,24 +277,47 @@ function pick(){const on=SEL.key||SEL.g>=0||SEL.org;$("#pick").hidden=!on;
  $("#pickList").innerHTML=l.length?l.slice().sort((a,b)=>(a.org+a.district+a.palika).localeCompare(b.org+b.district+b.palika)).map(p=>`<article class="rd-card"><h3>${esc(p.org)}</h3><p class="loc">${esc(p.code?p.palika:"District level")} · ${esc(p.district)}</p><div class="sv">${p.svc.map(x=>`<span class="chip${gs&&gs.includes(x)?" on":gs?" off":""}">${esc(x)}</span>`).join("")||'<span class="chip off">No service written in the source</span>'}</div><p class="meta">${p.funders?"Funding: "+esc(p.funders)+" · ":""}Latest date ${esc(p.last)||"not written"} · <span class="chip warn">Unconfirmed</span></p></article>`).join(""):'<p class="src" style="margin:0">No organisation in the two sources records this. It stays visible as a gap until partners add it through the Referral Directory form.</p>'}
 function choose(o){Object.assign(SEL,o);pick();const el=$("#pick");if(!el.hidden&&el.getBoundingClientRect().top>innerHeight*0.6)el.scrollIntoView({behavior:"smooth",block:"start"})}
 function hitFrom(t){const c=t.closest(".hit");if(!c)return;if(c.dataset.org!=null)return choose({org:SEL.org===c.dataset.org?"":c.dataset.org,key:"",g:-1});const k=c.dataset.k||"",g=c.dataset.g==null?-1:+c.dataset.g;
- if(c.matches("th"))return choose({g:SEL.g===g&&!SEL.key?-1:g,key:"",org:""});if(g<0)return choose({key:SEL.key===k&&SEL.g<0?"":k,g:-1,org:""});choose({key:k,g:(SEL.key===k&&SEL.g===g)?-1:g,org:""})}
+ if(c.matches("th"))return choose({g:SEL.g===g&&!SEL.key?-1:g,key:"",org:""});if(c.closest("#heat"))return openLook(k,g,true);if(g<0)return choose({key:SEL.key===k&&SEL.g<0?"":k,g:-1,org:""});choose({key:k,g:(SEL.key===k&&SEL.g===g)?-1:g,org:""})}
 $("#heat").addEventListener("click",e=>hitFrom(e.target));$("#bars").addEventListener("click",e=>hitFrom(e.target));
 ["#heat","#bars"].forEach(s=>$(s).addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){if(e.target.closest(".hit")){e.preventDefault();hitFrom(e.target)}}}));
 $("#pickTags").onclick=e=>{const b=e.target.closest("button[data-x]");if(!b)return;const w=b.dataset.x;choose(w==="g"?{g:-1}:{[w]:""})};
 $("#pickClear").onclick=()=>choose({key:"",g:-1,org:""});
-$("#dChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;D=b.dataset.d;$$("#dChips button").forEach(x=>x.setAttribute("aria-pressed",x===b));dbOpts();summary();database();pick()};
+$("#dChips").onclick=e=>{const b=e.target.closest("button");if(!b)return;D=b.dataset.d;$$("#dChips button").forEach(x=>x.setAttribute("aria-pressed",x===b));dbOpts();summary();database();pick();buildLook()};
 ["#fPalika","#fOrg","#fService"].forEach(s=>$(s).onchange=database);
 $("#list").onclick=e=>{const r=e.target.closest("tr.rw");if(!r)return;const d=r.nextElementSibling;const open=d.hidden;d.hidden=!open;r.setAttribute("aria-expanded",open)};
 $("#list").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const r=e.target.closest("tr.rw");if(r){e.preventDefault();r.click()}}};
 $$(".rd-tabs button").forEach(b=>b.onclick=()=>{$$(".rd-tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));$$("[data-pane]").forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab)});
-$("#hl").innerHTML=SEED.helplines.map(h=>`<div class="c">${h.number?`<b>${esc(h.number)}</b>`:'<b class="nn">Number not written</b>'}<span>${esc(h.name)}</span></div>`).join("");
+$("#hl").innerHTML=SEED.helplines.filter(h=>h.number).map(h=>`<div class="c"><b>${esc(h.number)}</b><span>${esc(h.name)}</span></div>`).join("");
+{const nn=SEED.helplines.filter(h=>!h.number).map(h=>h.name);if(nn.length)$("#hlNote").insertAdjacentHTML("afterbegin",`No number written in the source for: ${esc(nn.join("; "))}. `)}
 $("#xlsx").onclick=()=>{const go=()=>{const X=window.XLSX;const rows=P.slice().sort((a,b)=>(a.district+a.palika+a.org).localeCompare(b.district+b.palika+b.org)).map(p=>({"ID":p.id,"Organisation":p.org,"Funding partner(s)":p.funders,"District":p.district,"Palika":p.palika,"Palika code":p.code,"Services recorded":p.services,"Cadres on the ground":p.cadres,"Latest date (BS)":p.last,"Sources":p.sources,"Status":"Unconfirmed"}));
  const wb=X.utils.book_new();X.utils.book_append_sheet(wb,X.utils.aoa_to_sheet(README.map(r=>[r])),"Read me");const ws=X.utils.json_to_sheet(rows);ws["!cols"]=[8,26,26,12,26,12,48,36,14,40,13].map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,"Service points");
  X.utils.book_append_sheet(wb,X.utils.json_to_sheet(SEED.helplines.map(h=>({"Helpline":h.name,"Number":h.number,"As written in the source":h.asWritten}))),"Helplines");X.writeFile(wb,"referral-directory-unconfirmed-"+SEED.compiled+".xlsx")};
  if(window.XLSX)return go();const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";sc.onload=go;sc.onerror=()=>{$("#xlsx").textContent="Excel not available offline — use CSV"};document.head.appendChild(sc)};
 const README=["Referral Directory MHPSS Nepal - first compilation, "+SEED.compiled,"Status: unconfirmed. Each organisation confirms or corrects its rows with the Referral Directory form.","Sources: CMC-Nepal flood-response staff list; EDCD mental health activity workbook (activity log, activity plan, workforce sheets).","One row = one organisation in one palika. \"(district level)\" = records that name the district but no palika.","Staff names and phone numbers are not in this file.","Helpline numbers are as written in the EDCD workbook and are to be checked with each operator before they are shared outside coordination."];
 $("#csv").onclick=()=>{const l=dbRows();const q=v=>`"${String(v).replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""')}"`;const rows=[["id","organisation","funding_partners","district","palika","palika_code","services","cadres","latest_bs_date","sources","status"]].concat(l.map(p=>[p.id,p.org,p.funders,p.district,p.palika,p.code,p.services,p.cadres,p.last,p.sources,"unconfirmed"]));const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}));a.download="referral-directory-unconfirmed-"+SEED.compiled+".csv";a.click()};
-dbOpts();summary();database();
+
+/* Find services in a palika (29 Nov 2026): the directory question first -- pick a palika, see each
+   kind of service and the organisations that offer it there. Same data as the table below. */
+const GCOL=["#1f6fb2","#0f7a6b","#7c3aed","#b45309","#a3221c"];let LK="";
+function hasProt(){return inD().some(p=>p.svc.some(x=>GROUPS[4][2].includes(x)))}
+const lname=r=>r.code?r.palika:"District-wide";
+function lookRows(){const l=inD();return uniq(l.map(p=>p.key)).map(k=>l.find(p=>p.key===k)).sort((a,b)=>(a.district+(a.code?"0":"1")+a.palika).localeCompare(b.district+(b.code?"0":"1")+b.palika))}
+function buildLook(){const l=inD(),rows=lookRows(),HN=hasProt()?5:4,cnt=k=>uniq(l.filter(p=>p.key===k).map(p=>p.org)).length;
+ if(!rows.some(r=>r.key===LK)){const pr=rows.filter(r=>r.code).sort((a,b)=>cnt(b.key)-cnt(a.key));LK=((pr[0]||rows[0])||{}).key||""}
+ const ds=uniq(rows.map(r=>r.district));
+ $("#lookSel").innerHTML=ds.map(d=>`<optgroup label="${esc(d)}">`+rows.filter(r=>r.district===d).map(r=>`<option value="${esc(r.key)}">${esc(lname(r))}</option>`).join("")+"</optgroup>").join("");
+ $("#lookList").innerHTML=ds.map(d=>`<p class="dh">${esc(d)}</p>`+rows.filter(r=>r.district===d).map(r=>`<button type="button" data-k="${esc(r.key)}"><span class="nm">${esc(lname(r))}</span><span class="dots" aria-hidden="true">${GROUPS.slice(0,HN).map((g,gi)=>`<i class="${orgsIn(l,r.key,g[2]).length?"on":""}" style="--gc:${GCOL[gi]}"></i>`).join("")}</span><span class="n">${cnt(r.key)}</span></button>`).join("")).join("");
+ $("#lookKey")&&($("#lookKey").innerHTML=GROUPS.slice(0,HN).map((g,gi)=>`<span><i style="--gc:${GCOL[gi]}"></i>${esc(g[0])}</span>`).join(""));
+ showLook(LK,-1)}
+function showLook(k,g){LK=k;$("#lookSel").value=k;$$("#lookList button").forEach(b=>b.setAttribute("aria-current",b.dataset.k===k?"true":"false"));
+ const l=inD().filter(p=>p.key===k);if(!l.length){$("#lookCard").innerHTML="";return}
+ const r=l[0],HN=hasProt()?5:4,orgs=uniq(l.map(p=>p.org));
+ const grp=GROUPS.slice(0,HN).map((gr,gi)=>{const o=orgsIn(l,k,gr[2]);return `<div class="gr${gi===g?" hl":""}${o.length?"":" empty"}" style="--gc:${GCOL[gi]}"><h4>${esc(gr[0])}</h4>${o.length?`<div class="orgs">${o.map(x=>`<span class="oc">${esc(x)}</span>`).join("")}</div>`:'<p class="none">None recorded</p>'}</div>`}).join("");
+ $("#lookCard").innerHTML=`<header><h3>${esc(lname(r))}</h3><p>${esc(r.district)} district &middot; ${orgs.length} ${orgs.length===1?"organisation":"organisations"} &middot; <span class="chip warn">Not yet confirmed</span></p></header><div class="grs">${grp}</div><details class="who"><summary>What each organisation records here</summary><div class="rd-cards">${l.slice().sort((a,b)=>a.org.localeCompare(b.org)).map(p=>`<article class="rd-card"><h3>${esc(p.org)}</h3><div class="sv">${p.svc.map(x=>`<span class="chip">${esc(x)}</span>`).join("")||'<span class="chip off">No service written in the source</span>'}</div><p class="meta">${p.funders?"Funding: "+esc(p.funders)+" &middot; ":""}${p.cadres?"Cadres: "+esc(p.cadres)+" &middot; ":""}Latest date ${esc(p.last)||"not written"}</p></article>`).join("")}</div></details>`}
+function openLook(k,g,scroll){showLook(k,g);if(scroll){const t=$("#look").getBoundingClientRect().top;if(t<0||t>innerHeight*.5)$("#look").scrollIntoView({behavior:"smooth",block:"start"})}}
+$("#lookList").onclick=e=>{const b=e.target.closest("button[data-k]");if(b)showLook(b.dataset.k,-1)};
+$("#lookSel").onchange=e=>showLook(e.target.value,-1);
+dbOpts();summary();database();buildLook();
 </script>
 <script src="assets/fb-config.js"></script>
 <script src="review-current-v51/fb-config.js"></script>
@@ -267,7 +340,7 @@ BaselineAuth.onChange(async function(u){if(!u||busy)return;busy=true;
   var sub=document.querySelector("header .sub");if(sub)sub.textContent+=" · plus "+rows.length+" service point"+(rows.length===1?"":"s")+" from the form ("+waiting+" not yet checked)";
   var D0=[...new Set(P.map(function(p){return p.district}))].sort();
   document.querySelector("#dChips").innerHTML=[["","All districts"]].concat(D0.map(function(d){return[d,d]})).map(function(x){return '<button type="button" data-d="'+esc(x[0])+'" aria-pressed="'+(x[0]===D)+'">'+esc(x[1])+"</button>"}).join("");
-  dbOpts();summary();database();
+  dbOpts();summary();database();buildLook();
  }catch(e){busy=false}});})();
 </script>
 <script src="assets/visit-meter.js" defer></script>

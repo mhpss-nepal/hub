@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title data-i18n="team.title">Team and checking — MHPSS Nepal</title>
+<title data-i18n="team.title">Team and access — MHPSS Nepal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;600;700;800&display=swap">
@@ -58,13 +58,33 @@ tr.none td{background:#fff8e6}
 .rec dt{color:#52647a}.rec dd{margin:0;text-align:left!important}
 .msg{font-size:14px;margin:8px 0 0}
 .hidden{display:none!important}
+/* 29 Nov 2026: giving access is a three-step card at the top, not a form inside a half-width column */
+.addc{border-top:4px solid #0f7a6b}
+.st3{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.st3>li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;border:1px solid #e1e8ef;border-radius:12px;padding:14px;background:#fbfcfd}
+.st3 .no{width:30px;height:30px;border-radius:50%;background:#0f7a6b;color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+.st3 h3{margin:4px 0 10px;font-size:15.5px;color:#1b3a5f}
+.st3 li.on{border-color:#0f7a6b;box-shadow:0 0 0 3px #0f7a6b22;background:#fff}
+.inv{display:grid;gap:10px}.inv .fx{display:flex;flex-wrap:wrap;gap:6px}.inv .fx .tag{font-size:13px;color:#33475b;background:#eef3f8;border-radius:999px;padding:4px 10px}.inv .fx b{color:#1b3a5f}
+.inv .forms label{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.inv .btn{justify-self:start}
+.sendb{display:grid;gap:8px}.sendb .to{font-size:14px;margin:0}.sendb .row{display:flex;flex-wrap:wrap;gap:8px}
+.sendb pre{white-space:pre-wrap;font:13px/1.5 Manrope,system-ui,sans-serif;background:#f3f6f9;border:1px solid #e1e8ef;border-radius:10px;padding:10px 12px;margin:0;max-height:180px;overflow:auto;text-align:left}
+.sendb a.btn{text-decoration:none;display:inline-block}
+.ppl td:last-child{white-space:nowrap;text-align:right}.ppl .st{font-weight:700}.ppl .st.invited{color:#8a6d1a}.ppl .st.active{color:#1a7f37}.ppl .st.disabled{color:#6b7c8f}
+.ppl .btn{padding:6px 10px;font-size:12.5px;margin-left:6px}
+details.more{margin-top:12px}details.more summary{cursor:pointer;font-weight:700;color:#1f6fb2;font-size:14px}
+h2.sect{font-family:Lora,Georgia,serif;font-size:21px;color:#1b3a5f;margin:26px 0 10px}
+@media(max-width:1000px){.st3{grid-template-columns:1fr}}
+@media(max-width:600px){.ppl thead{display:none}.ppl,.ppl tbody{display:block}.ppl tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid #e3eaf1}
+table.t.ppl td{border:0;padding:0}.ppl td:empty{display:none}.ppl td:first-child{grid-column:1/-1;font-weight:700}.ppl td:nth-child(2){display:none}.ppl td:last-child{grid-column:1/-1;text-align:left;white-space:normal}.ppl .btn{margin:6px 6px 0 0}}
 @media(max-width:600px){.tw{padding:12px 12px 40px}.tbar h1{font-size:22px}.rec dl{grid-template-columns:minmax(0,38%) minmax(0,1fr)}}
 </style>
 </head>
 <body data-l2-page="team"><script src="assets/system-bar.js"></script>
 <div class="tw">
   <div class="tbar">
-    <h1 data-i18n="team.h1">Team and checking</h1>
+    <h1 data-i18n="team.h1">Team and access</h1>
   </div>
 
   <div class="card hidden" id="signedOut">
@@ -79,7 +99,21 @@ tr.none td{background:#fff8e6}
       <div class="actions"><button class="btn ghost" id="reload" data-i18n="team.reload">Refresh</button><button class="btn ghost" id="signout" data-i18n="team.signout">Sign out</button></div>
     </div><p class="msg" id="msg"></p></div>
 
-    <div class="chips" id="formChips" role="group" aria-label="Form"></div>
+    <section class="card addc" id="addCard">
+ <h2 data-i18n="team.add.h">Add someone to your team</h2>
+ <p class="lead" data-i18n="team.add.lead">Three steps. You can add people to your own organisation; nobody can change their own access.</p>
+ <ol class="st3">
+  <li><span class="no" aria-hidden="true">1</span><div><h3 data-i18n="team.add.s1">Give access to their work email</h3><div id="inviteBox"></div><p class="msg" id="iMsg" role="status"></p></div></li>
+  <li id="step2"><span class="no" aria-hidden="true">2</span><div><h3 data-i18n="team.add.s2">Send them the sign-in message</h3><p class="lead" data-i18n="team.add.s2lead">Giving access does not send anything by itself. Send this message by email or WhatsApp.</p><div id="sendBox"></div></div></li>
+  <li><span class="no" aria-hidden="true">3</span><div><h3 data-i18n="team.add.s3">They sign in on their phone</h3><p class="lead" data-i18n="team.add.s3lead">They open the field forms, type the same email and tap the link that arrives by email. In Your team below, their status changes from “Waiting for first sign-in” to “Active”.</p></div></li>
+ </ol>
+</section>
+<section class="card" id="peopleCard"><h2 data-i18n="team.peopleH2">Your team</h2>
+ <div class="scroll"><table class="t ppl" id="people"></table></div>
+ <details class="more"><summary data-i18n="team.l.more">Other links to share</summary><div id="shareBox" class="share"></div></details>
+</section>
+<h2 class="sect" data-i18n="team.checkH">Checking records</h2>
+<div class="chips" id="formChips" role="group" aria-label="Form"></div>
     <div class="kpis" id="kpis"></div>
 
     <div class="grid">
@@ -88,11 +122,7 @@ tr.none td{background:#fff8e6}
           <p class="lead" data-i18n="team.progressLead2">Pick a day to see how many records each person has sent. People with none that day are highlighted. If someone entered more than shows here, the rest are still on their phone: ask them to open the form with signal.</p>
           <div class="dayrow"><label class="f" for="day" data-i18n="team.day">Day</label><input type="date" id="day"><span id="daySum"></span></div>
           <div class="scroll"><table class="t" id="progress"></table></div></div>
-        <div class="card" id="peopleCard"><h2 data-i18n="team.peopleH">People and access</h2>
-          <p class="lead" data-i18n="team.peopleLead">Add a person by email. They open the field forms, sign in with that email and their access is ready. Nobody can change their own access.</p>
-          <div id="inviteBox"></div>
-          <div class="scroll" style="margin-top:12px"><table class="t" id="people"></table></div>
-          <div id="shareBox" class="share"></div></div>
+        
       </div>
       <div class="card"><h2 data-i18n="team.recordsH">Records to check</h2>
         <div class="chips" id="statusChips" role="group" aria-label="Status"></div>
@@ -134,7 +164,7 @@ async function start(){
   $("#signedOut").classList.add("hidden");$("#app").classList.remove("hidden");
   if(!me.role){$("#who").textContent=me.email;msg(T("team.noAccess","This email has no access yet. Ask the coordination team or your focal point."),false);return}
   $("#who").innerHTML="<b>"+esc(me.email)+"</b> · "+esc(me.org?org(me.org):T("team.allOrgs","all organisations"))+" · "+esc(T("team.role."+me.role,ROLE[me.role]));
-  if(!me.canReview){msg(T("team.fieldOnly","Your records and their status are on the form page, under My records on the server."));$("#peopleCard").classList.add("hidden")}
+  if(!me.canReview){msg(T("team.fieldOnly","Your records and their status are on the form page, under My records on the server."));$("#peopleCard").classList.add("hidden");$("#addCard").classList.add("hidden")}
   me.forms=["grief","directory"].filter(function(f){return me.forms.indexOf(f)>=0});form=me.forms[0];status=form==="grief"?"redflag":"all";
   $("#formChips").innerHTML=me.forms.map(function(f){return '<button class="chip" data-form="'+f+'" aria-pressed="'+(f===form)+'">'+esc(T("team.form."+f,f==="grief"?"Grief conversations":"Referral directory"))+"</button>"}).join("");
   $("#formChips").querySelectorAll("[data-form]").forEach(function(b){b.onclick=function(){form=b.dataset.form;status=form==="grief"?"redflag":"all";renderChips();$("#formChips").querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});render()}});
@@ -173,7 +203,7 @@ function renderProgress(){
 }
 var SITE="https://mhpss-nepal.github.io/";
 var LINKS=[["form/",T("team.l.forms","Field forms — for everyone you add (phone)")],
- ["hub/team.html",T("team.l.team","Team and checking — for coordinators and focal points")],
+ ["hub/team.html",T("team.l.team","Team and access — for coordinators and focal points")],
  ["hub/grief.html",T("team.l.grief","Grief Mapping dashboard — totals per palika")],
  ["form/preview/grief-early-assessment.html",T("team.l.griefForm","Grief conversation form — direct link")],
  ["form/preview/referral-directory.html",T("team.l.dirForm","Referral Directory form — direct link")]];
@@ -182,33 +212,52 @@ function copy(t,b){var done=function(){var o=b.textContent;b.textContent=T("team
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){prompt(T("team.l.copyHint","Copy this:"),t)});else prompt(T("team.l.copyHint","Copy this:"),t)}
 function renderShare(){
   var box=$("#shareBox");if(!box)return;
-  box.innerHTML="<h3>"+esc(T("team.l.h","Links to send after giving access"))+'</h3><p class="lead" style="margin:0 0 6px">'+esc(T("team.l.lead","Giving access does not send an email. Send the person the field forms link, or copy the ready message."))+"</p>"+
-   LINKS.map(function(l,i){return '<div class="ln"><span>'+esc(l[1])+"<code>"+esc(SITE+l[0])+'</code></span><button class="btn ghost" data-cp="'+i+'">'+esc(T("team.l.copy","Copy link"))+"</button></div>"}).join("")+
-   '<div class="ln"><span><b>'+esc(T("team.l.msg","Ready message (email or WhatsApp)"))+'</b></span><button class="btn" id="cpMsg">'+esc(T("team.l.copyMsg","Copy message"))+"</button></div>";
+  box.innerHTML=
+   LINKS.map(function(l,i){return '<div class="ln"><span>'+esc(l[1])+"<code>"+esc(SITE+l[0])+'</code></span><button class="btn ghost" data-cp="'+i+'">'+esc(T("team.l.copy","Copy link"))+"</button></div>"}).join("");
   box.querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){copy(SITE+LINKS[+b.dataset.cp][0],b)}});
-  $("#cpMsg").onclick=function(){copy(shareMsg(),this)};
 }
+function sendBox(email){
+  var box=$("#sendBox");if(!box)return;var m=shareMsg(),subj=T("team.add.subj","Your access to the MHPSS Nepal field forms");
+  var mail="mailto:"+(email?encodeURIComponent(email):"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(m);
+  var wa="https://wa.me/?text="+encodeURIComponent(m);
+  box.innerHTML='<div class="sendb">'+(email?'<p class="to">'+esc(T("team.add.to","For"))+" <b>"+esc(email)+"</b></p>":"")+
+   '<div class="row"><a class="btn" href="'+mail+'">'+esc(T("team.add.email","Email the message"))+'</a><a class="btn ghost" href="'+wa+'" target="_blank" rel="noopener">'+esc(T("team.add.wa","Send by WhatsApp"))+'</a><button type="button" class="btn ghost" id="cpMsg2">'+esc(T("team.l.copyMsg","Copy message"))+"</button></div>"+
+   "<pre>"+esc(m)+"</pre></div>";
+  $("#cpMsg2").onclick=function(){copy(m,this)};
+}
+function step2(email){var li=$("#step2");if(li)li.classList.toggle("on",!!email);sendBox(email)}
 function renderPeople(){
   if(!me.canReview||!team)return;
   renderShare();
   var orgs=(C.ORGS||[]).filter(function(o){return o.code!=="OTHER"});
-  $("#inviteBox").innerHTML='<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin:0">'+
-   '<div><label class="f" for="iEmail">'+esc(T("team.i.email","Email"))+'</label><input type="email" id="iEmail"></div>'+
-   '<div><label class="f" for="iRole">'+esc(T("team.i.role","Role"))+'</label><select id="iRole">'+me.canInvite.map(function(r){return '<option value="'+r+'">'+esc(T("team.role."+r,ROLE[r]))+"</option>"}).join("")+"</select></div>"+
-   '<div><label class="f" for="iOrg">'+esc(T("team.i.org","Organisation"))+'</label><select id="iOrg"'+(me.role==="admin"?"":" disabled")+">"+(me.role==="admin"?orgs.map(function(o){return '<option value="'+o.code+'">'+esc(o.name)+"</option>"}).join(""):'<option value="'+esc(me.org)+'">'+esc(org(me.org))+"</option>")+"</select></div>"+
-   '<div><label class="f">'+esc(T("team.i.forms","Forms"))+"</label>"+me.forms.map(function(f){return '<label style="display:block;font-size:14px"><input type="checkbox" class="iForm" value="'+f+'" checked> '+esc(T("team.form."+f,f==="grief"?"Grief conversations":"Referral directory"))+"</label>"}).join("")+"</div></div>"+
-   '<div class="actions" style="margin-top:10px"><button class="btn" id="iGo">'+esc(T("team.i.go","Give access"))+"</button></div>";
+  var roles=me.canInvite||[],one=roles.length===1;
+  var roleField=one?'<input type="hidden" id="iRole" value="'+esc(roles[0])+'">':'<div><label class="f" for="iRole">'+esc(T("team.i.role","Role"))+'</label><select id="iRole">'+roles.map(function(r){return '<option value="'+r+'">'+esc(T("team.role."+r,ROLE[r]))+"</option>"}).join("")+"</select></div>";
+  var orgField=me.role==="admin"?'<div><label class="f" for="iOrg">'+esc(T("team.i.org","Organisation"))+'</label><select id="iOrg">'+orgs.map(function(o){return '<option value="'+o.code+'">'+esc(o.name)+"</option>"}).join("")+"</select></div>":'<input type="hidden" id="iOrg" value="'+esc(me.org)+'">';
+  var fixed=[];if(one)fixed.push(esc(T("team.i.role","Role"))+": <b>"+esc(T("team.role."+roles[0],ROLE[roles[0]]))+"</b>");if(me.role!=="admin")fixed.push(esc(T("team.i.org","Organisation"))+": <b>"+esc(org(me.org))+"</b>");
+  $("#inviteBox").innerHTML='<div class="inv"><div><label class="f" for="iEmail">'+esc(T("team.i.email","Email"))+'</label><input type="email" id="iEmail" autocomplete="off" placeholder="name@organisation.org"></div>'+
+   roleField+orgField+(fixed.length?'<div class="fx">'+fixed.map(function(x){return '<span class="tag">'+x+"</span>"}).join("")+"</div>":"")+
+   '<div class="forms"><label class="f">'+esc(T("team.i.forms","Forms"))+"</label>"+me.forms.map(function(f){return '<label><input type="checkbox" class="iForm" value="'+f+'" checked> '+esc(T("team.form."+f,f==="grief"?"Grief conversations":"Referral directory"))+"</label>"}).join("")+"</div>"+
+   '<button class="btn" id="iGo">'+esc(T("team.i.go","Give access"))+"</button></div>";
+  var im=function(t,ok){var m=$("#iMsg");m.textContent=t||"";m.style.color=ok===true?"#1a7f37":ok===false?"#a3221c":"#52647a"};
   $("#iGo").onclick=async function(){
     var b={email:$("#iEmail").value.trim(),org:$("#iOrg").value,role:$("#iRole").value,forms:[].slice.call(document.querySelectorAll(".iForm:checked")).map(function(x){return x.value})};
-    if(!b.forms.length){msg(T("team.i.noForm","Choose at least one form."),false);return}
-    try{var r=await A.invite(b);msg((r.state==="updated"?T("team.i.updated","Access updated for"):T("team.i.done","Access ready for"))+" "+r.email+". "+T("team.i.tell","Tell them to open the field forms and sign in with this email."),true);$("#iEmail").value="";team=await A.team();renderPeople()}
-    catch(e){msg(e.message,false)}
+    if(!b.email){im(T("team.add.noEmail","Type their work email first."),false);return}
+    if(!b.forms.length){im(T("team.i.noForm","Choose at least one form."),false);return}
+    var btn=this;btn.disabled=true;
+    try{var r=await A.invite(b);im((r.state==="updated"?T("team.i.updated","Access updated for"):T("team.i.done","Access ready for"))+" "+r.email+". "+T("team.add.next","Now send them the message in step 2."),true);$("#iEmail").value="";step2(r.email);team=await A.team();renderTable()}
+    catch(e){im(e.message,false)}finally{btn.disabled=false}
   };
+  sendBox("");renderTable();
+}
+function renderTable(){
   var ppl=team.people.map(function(p){return Object.assign({state:p.enabled?"active":"disabled"},p)}).concat(team.invitations.map(function(i){return Object.assign({state:"invited"},i)}));
+  ppl.sort(function(a,b){var o={invited:0,active:1,disabled:2};return (o[a.state]-o[b.state])||String(a.email).localeCompare(b.email)});
   $("#people").innerHTML="<thead><tr><th>"+esc(T("team.c.person","Person"))+"</th><th>"+esc(T("team.c.org","Organisation"))+"</th><th>"+esc(T("team.i.role","Role"))+"</th><th>"+esc(T("team.c.state","Status"))+"</th><th></th></tr></thead><tbody>"+
    ppl.map(function(p,i){var lower=me.role==="admin"||(me.canInvite.indexOf(p.role)>=0&&p.org===me.org);
-     return "<tr><td>"+esc(p.email)+"</td><td>"+esc(org(p.org))+"</td><td>"+esc(T("team.role."+p.role,ROLE[p.role]||p.role))+"</td><td>"+esc(T("team.s."+p.state,{active:"Active",disabled:"Turned off",invited:"Waiting for first sign-in"}[p.state]))+(p.source==="5Ws account"?" <small>(5Ws)</small>":"")+"</td><td>"+(lower&&p.state!=="disabled"&&p.email!==me.email&&p.source!=="5Ws account"?'<button class="btn ghost" data-off="'+i+'">'+esc(T("team.off","Turn off"))+"</button>":"")+"</td></tr>"}).join("")+"</tbody>";
-  $("#people").querySelectorAll("[data-off]").forEach(function(b){b.onclick=async function(){var p=ppl[+b.dataset.off];try{await A.disable(p.email);msg(T("team.offDone","Access turned off for")+" "+p.email,true);team=await A.team();renderPeople()}catch(e){msg(e.message,false)}}});
+     var acts=(p.state==="invited"?'<button class="btn" data-msg="'+i+'">'+esc(T("team.add.resend","Send sign-in message"))+"</button>":"")+(lower&&p.state!=="disabled"&&p.email!==me.email&&p.source!=="5Ws account"?'<button class="btn ghost" data-off="'+i+'">'+esc(T("team.off","Turn off"))+"</button>":"");
+     return "<tr><td>"+esc(p.email)+"</td><td>"+esc(org(p.org))+"</td><td>"+esc(T("team.role."+p.role,ROLE[p.role]||p.role))+'</td><td><span class="st '+p.state+'">'+esc(T("team.s."+p.state,{active:"Active",disabled:"Turned off",invited:"Waiting for first sign-in"}[p.state])).replace(/-/g,"\u2011")+"</span>"+(p.source==="5Ws account"?" <small>(5Ws)</small>":"")+"</td><td>"+acts+"</td></tr>"}).join("")+"</tbody>";
+  $("#people").querySelectorAll("[data-msg]").forEach(function(b){b.onclick=function(){var p=ppl[+b.dataset.msg];step2(p.email);$("#step2").scrollIntoView({behavior:"smooth",block:"center"})}});
+  $("#people").querySelectorAll("[data-off]").forEach(function(b){b.onclick=async function(){var p=ppl[+b.dataset.off];try{await A.disable(p.email);msg(T("team.offDone","Access turned off for")+" "+p.email,true);team=await A.team();renderTable()}catch(e){msg(e.message,false)}}});
 }
 var GL={setting:{HOME:"Home visit",GROUP:"Group",IND:"Individual session",HF:"Health facility",HC:"Holding centre",OTH:"Other"},rites:{completed:"Completed",adapted:"Adapted",waiting:"Waiting",blocked:"Blocked",na:"Not applicable"},triage:{normal:"Normal grief",acute:"Acute stress",ptsd:"PTSD symptoms",redflag:"Red flag"},functioning:{usual:"As usual",difficulty:"Some difficulty",unable:"Unable"}};
 function detail(r){
