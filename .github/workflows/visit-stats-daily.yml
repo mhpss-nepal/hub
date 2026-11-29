@@ -1,0 +1,70 @@
+name: Visit statistics (daily)
+
+# Once a day: read the GoatCounter totals for the site "mhpss-nepal" and
+# publish ONE small summary file, visits-summary.json, on the branch
+# visit-stats. hub/visits.html reads that file. The summary holds totals only
+# (visits per page per day, top referring hosts, device sizes, countries);
+# addresses are cleaned before writing (tools/visit-stats/fetch_goatcounter.py).
+#
+# Why a separate branch: main is protected (changes through a pull request),
+# and a daily data refresh is not a code change. The branch carries one
+# commit, replaced every day, so it never grows.
+#
+# The API key is the repository secret GOATCOUNTER_TOKEN (read statistics
+# only). Until it exists the job says so and stops without failing.
+
+on:
+  schedule:
+    # 00:20 UTC = 06:05 NPT / 07:20 WIB, before the working day in Kathmandu.
+    - cron: '20 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: visit-stats-daily
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        # Pinned to the v5.0.0 commit SHA; never a floating tag.
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          persist-credentials: false
+
+      - name: Guard tests (address cleaning, page contract)
+        run: python3 -m unittest -v test_visit_stats.py
+
+      - name: Read GoatCounter
+        id: fetch
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          if [ -z "${GOATCOUNTER_TOKEN}" ]; then
+            echo "::notice::The secret GOATCOUNTER_TOKEN is not set yet, so nothing was read. Add it in Settings > Secrets and variables > Actions."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 tools/visit-stats/fetch_goatcounter.py "$RUNNER_TEMP/visits-summary.json"
+          python3 -c "import json,sys; d=json.load(open(sys.argv[1])); assert d['schema']==1 and isinstance(d['pages'],list)" "$RUNNER_TEMP/visits-summary.json"
+          echo "ready=yes" >> "$GITHUB_OUTPUT"
+
+      - name: Publish on the visit-stats branch
+        if: steps.fetch.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out"
+          git init -q -b visit-stats
+          cp "$RUNNER_TEMP/visits-summary.json" visits-summary.json
+          printf '%s\n' "Daily visit summary for hub/visits.html, written by .github/workflows/visit-stats-daily.yml on main." "Do not edit: the branch is replaced every day." > README.md
+          git add README.md visits-summary.json
+          git -c user.name="mhpss-nepal automation" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "data: visit summary $(date -u +%Y-%m-%d)"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:visit-stats
+          echo "Published visits-summary.json on visit-stats."

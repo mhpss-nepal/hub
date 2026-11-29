@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title data-i18n="vst.title">Visit statistics — MHPSS Nepal</title>
+<!-- 29 Nov 2026. Visit statistics for the public website, the field forms and
+     this dashboard, from the GoatCounter visit meter. The page reads one daily
+     summary (visits-summary.json on the visit-stats branch, written by
+     .github/workflows/visit-stats-daily.yml). No API key, no sign-in, no
+     personal data: totals only. Not loaded with the visit meter on purpose,
+     so checking the numbers does not add to them. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--deep:#0e3b43;--cream:#f6efe3;--paper:#fbf8f2;--ink:#1d2b2f;--muted:#55666a;--line:#e4dccd;--amber:#e8a33d;
+  --g-site:#00897b;--g-forms:#bd6f00;--g-hub:#6a5fd1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Mukta,'Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif}
+.vw{max-width:none;margin:0 auto;padding:22px clamp(14px,3.2vw,40px) 64px}
+.vw p,.vw li,.vw dd{text-align:justify;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted);overflow-wrap:break-word;text-align:left}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--deep);background:#f3dfb8;border-radius:999px;padding:3px 12px;margin:0 0 10px}
+h1{font-size:clamp(26px,3.2vw,36px);line-height:1.15;margin:0 0 8px;color:var(--deep);font-weight:800}
+.lead{margin:0 0 6px;color:#33464a;font-size:16.5px}
+.meta{margin:0 0 18px;color:var(--muted);font-size:14px;text-align:left!important}
+.meta b{color:var(--ink)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;margin:0 0 16px;scrollbar-width:thin}
+.chip{flex:0 0 auto;font:inherit;font-weight:700;font-size:14px;border:1px solid #c9bda6;background:#fff;color:var(--deep);border-radius:999px;padding:6px 16px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:var(--cream)}
+.chip:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+@media(min-width:900px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c,var(--deep));border-radius:12px;padding:12px 16px 14px;min-width:0}
+.kpi .n{display:block;font-size:clamp(28px,3vw,36px);font-weight:800;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .l{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--ink);margin-top:2px}
+.kpi .l i{width:10px;height:10px;border-radius:3px;background:var(--c,var(--deep));flex:0 0 auto}
+.kpi .s{display:block;font-size:13px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;min-width:0}
+.card h2{font-size:19px;margin:0 0 4px;color:var(--deep);font-weight:800}
+.card .sub{margin:0 0 12px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.grid>*{min-width:0}
+@media(min-width:1100px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 8px;font-size:14px;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chart{position:relative;width:100%}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .ax{font:12px Mukta,system-ui,sans-serif;fill:#6b7a7d}
+.chart .gl{stroke:#ece5d8;stroke-width:1}
+.chart .base{stroke:#b9ad97;stroke-width:1}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover,.chart .hit:focus{fill:rgba(14,59,67,.06);outline:none}
+.tip{position:absolute;pointer-events:none;background:var(--deep);color:var(--cream);border-radius:8px;padding:8px 11px;font-size:13px;line-height:1.4;min-width:150px;box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:5;display:none;text-align:left}
+.tip b{display:block;font-size:13.5px;margin-bottom:2px}
+.tip .r{display:flex;justify-content:space-between;gap:14px}
+.tip .r span:first-child{display:flex;align-items:center;gap:6px}
+.tip i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+details.tbl{margin-top:10px}
+details.tbl summary,details.about summary{cursor:pointer;font-weight:700;color:var(--deep);font-size:14.5px;min-height:32px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{text-align:left;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:2px solid var(--line)}
+table.t td{padding:8px;border-bottom:1px solid #efe8db;vertical-align:middle;text-align:justify;hyphens:none;overflow-wrap:normal}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+.pg b{display:block;font-weight:700}
+.part{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.part i{width:9px;height:9px;border-radius:2px}
+.bar{height:8px;border-radius:4px;background:#efe8db;min-width:60px}
+.bar span{display:block;height:8px;border-radius:4px}
+.ls{list-style:none;margin:0;padding:0}
+.ls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:7px 0;border-bottom:1px solid #efe8db;text-align:justify;hyphens:none}
+.ls li .bar{grid-column:1/-1;background:#f3eee4}
+.ls li .bar span{background:var(--deep);opacity:.75}
+.ls .v{font-variant-numeric:tabular-nums;font-weight:700}
+.ls .empty{color:var(--muted);display:block}
+.side h3{font-size:16px;margin:16px 0 4px;color:var(--deep)}
+.side h3:first-child{margin-top:0}
+.state{background:#fff;border:1px dashed #c9bda6;border-radius:14px;padding:22px;color:#33464a}
+.state h2{margin:0 0 6px;font-size:19px;color:var(--deep)}
+details.about{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+details.about dl{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 18px;margin:10px 0 2px}
+@media(min-width:760px){details.about dl{grid-template-columns:minmax(150px,max-content) minmax(0,1fr)}}
+details.about dt{font-weight:700;color:var(--deep)}
+details.about dd{margin:0 0 8px}
+.hidden{display:none!important}
+@media(max-width:600px){.vw{padding:14px 14px 44px}.card{padding:14px}.kpi{padding:10px 12px 12px}
+  table.pages thead{display:none}table.pages,table.pages tbody{display:block}
+  table.pages tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0;border-bottom:1px solid #efe8db}
+  table.pages td{border:0;padding:0}table.pages td.barc{grid-column:1/-1}table.pages td.partc{grid-column:1/-1;order:3}}
+</style>
+</head>
+<body data-l2-page="visits">
+<script src="assets/system-bar.js"></script>
+<main class="vw" id="main">
+  <span class="eyebrow" data-i18n="vst.eyebrow">Visit statistics</span>
+  <h1 data-i18n="vst.h1">How often the website and the tools are opened</h1>
+  <p class="lead" data-i18n="vst.lead">Visits to the public website, the field forms and this dashboard, counted by GoatCounter. No cookies, no names and no stored IP addresses: totals only. The numbers are refreshed once a day.</p>
+  <p class="meta" id="meta" aria-live="polite"></p>
+
+  <div class="state" id="loading"><p data-i18n="vst.loading">Loading the daily summary…</p></div>
+  <div class="state hidden" id="nodata" role="status">
+    <h2 data-i18n="vst.nodata.h">The first daily summary has not been written yet</h2>
+    <p data-i18n="vst.nodata.p">Visits are being counted since 29 November 2026. A summary appears here the morning after the GoatCounter key is added to the hub repository (repository secret GOATCOUNTER_TOKEN, read statistics only); after that it is refreshed every day at about 06:05 Nepal time.</p>
+  </div>
+  <div class="state hidden" id="failed" role="alert">
+    <h2 data-i18n="vst.failed.h">The daily summary could not be loaded</h2>
+    <p data-i18n="vst.failed.p">Check the connection and reload the page. If it keeps failing, the daily refresh may have stopped: see Actions in the hub repository.</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="chips" role="group" aria-label="Period" data-i18n-aria="vst.period">
+      <button class="chip" type="button" data-w="7" aria-pressed="false" data-i18n="vst.w7">Last 7 days</button>
+      <button class="chip" type="button" data-w="30" aria-pressed="true" data-i18n="vst.w30">Last 30 days</button>
+      <button class="chip" type="button" data-w="all" aria-pressed="false" data-i18n="vst.wall">Since counting began</button>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><span class="n" id="kTotal">0</span><span class="l" data-i18n="vst.k.total">All visits</span><span class="s" id="kTotalS"></span></div>
+      <div class="kpi" style="--c:var(--g-site)"><span class="n" id="kSite">0</span><span class="l"><i></i><span data-i18n="vst.g.site">Public website</span></span><span class="s" id="kSiteS"></span></div>
+      <div class="kpi" style="--c:var(--g-forms)"><span class="n" id="kForms">0</span><span class="l"><i></i><span data-i18n="vst.g.forms">Field forms</span></span><span class="s" id="kFormsS"></span></div>
+      <div class="kpi" style="--c:var(--g-hub)"><span class="n" id="kHub">0</span><span class="l"><i></i><span data-i18n="vst.g.hub">Dashboard</span></span><span class="s" id="kHubS"></span></div>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="vst.daily.h">Visits per day</h2>
+      <p class="sub" data-i18n="vst.daily.sub">Each bar is one day, split into the three parts of the system. Point at a bar for the numbers.</p>
+      <ul class="legend">
+        <li><i style="background:var(--g-site)"></i><span data-i18n="vst.g.site">Public website</span></li>
+        <li><i style="background:var(--g-forms)"></i><span data-i18n="vst.g.forms">Field forms</span></li>
+        <li><i style="background:var(--g-hub)"></i><span data-i18n="vst.g.hub">Dashboard</span></li>
+      </ul>
+      <div class="chart" id="chart"><div class="tip" id="tip" role="status"></div></div>
+      <details class="tbl"><summary data-i18n="vst.daily.table">Show the numbers as a table</summary>
+        <div class="scroll"><table class="t" id="dayTable"></table></div></details>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2 data-i18n="vst.pages.h">Most opened pages</h2>
+        <p class="sub" data-i18n="vst.pages.sub">Visits per page in the selected period. Dashboard views are listed separately.</p>
+        <div class="scroll"><table class="t pages" id="pages"></table></div>
+      </section>
+      <section class="card side">
+        <h3 data-i18n="vst.refs.h">Where visitors came from</h3>
+        <ul class="ls" id="refs"></ul>
+        <h3 data-i18n="vst.sizes.h">Screen sizes</h3>
+        <ul class="ls" id="sizes"></ul>
+        <h3 data-i18n="vst.loc.h">Countries</h3>
+        <ul class="ls" id="locs"></ul>
+        <p class="note" data-i18n="vst.side.note">Referring sites are shown by name only. “(unknown)” is how GoatCounter labels visits whose origin it cannot tell.</p>
+      </section>
+    </div>
+
+    <details class="about">
+      <summary data-i18n="vst.about.h">About these numbers</summary>
+      <dl>
+        <dt data-i18n="vst.about.visit.t">A visit</dt>
+        <dd data-i18n="vst.about.visit.d">GoatCounter counts the first time someone opens a page. Reloading the page, or coming back to it within about eight hours, is not counted again. Opening three pages counts as three visits, one on each page.</dd>
+        <dt data-i18n="vst.about.priv.t">Privacy</dt>
+        <dd data-i18n="vst.about.priv.d">No cookies are set and no IP address is stored. On the field forms and this dashboard the counter sends only the page address, without anything that follows a question mark (except the dashboard view), and without the referring page.</dd>
+        <dt data-i18n="vst.about.when.t">Since when</dt>
+        <dd data-i18n="vst.about.when.d">The public website has been counted since 29 November 2026, and the field forms and the dashboard since the same day. Visits made while the counter was being set up and tested on 29 November are included.</dd>
+        <dt data-i18n="vst.about.upd.t">Updates</dt>
+        <dd data-i18n="vst.about.upd.d">A summary is written once a day at about 06:05 Nepal time. The full GoatCounter dashboard, with hourly detail, is open to the account holder.</dd>
+      </dl>
+    </details>
+  </div>
+</main>
+<script src="assets/i18n-strings.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/visits.js"></script>
+</body>
+</html>
