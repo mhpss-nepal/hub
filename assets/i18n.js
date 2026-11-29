@@ -463,12 +463,15 @@
     if (MARKS) document.documentElement.setAttribute("data-i18n-marks", "on");
     else document.documentElement.removeAttribute("data-i18n-marks");
 
-    var kept = 0, machine = 0, human = 0, validated = 0;
+    var kept = 0, machine = 0, human = 0, validated = 0, unchecked = 0;
     root.querySelectorAll("[data-i18n]").forEach(function (el) {
       var key = el.getAttribute("data-i18n");
       var r = look(key);
       if (r.kept) kept++;
-      else if (r.prov === "machine") machine++;
+      else if (r.prov === "machine") {
+        machine++;
+        if ((SRC.checked || []).indexOf(key) < 0) unchecked++;
+      }
       else if (r.prov === "human") {
         human++;
         /* The published instrument, as opposed to a translator's draft. The
@@ -479,7 +482,8 @@
     });
     return { total: total, missing: missing, untranslated: untranslated,
              translated: total - untranslated.length,
-             kept: kept, machine: machine, human: human, validated: validated };
+             kept: kept, machine: machine, human: human, validated: validated,
+             unchecked: unchecked };
   }
 
   function setLang(next) {
@@ -703,6 +707,16 @@
        authoritative; the Nepali line reuses the existing authoritative line, so
        no new unreviewed Nepali is introduced by the notice itself. */
     if (keyed && cov.human && cov.human > (cov.machine || 0)) kind = "reviewed";
+    /* 29 Nov 2026 (owner decision): the machine-translation notice is dropped where every
+       machine-drafted string on the page passed the re-test against the proofreading lessons
+       (_meta.source.checked, produced by tools/nepali-lessons-check.py). Only the lines that
+       still say something true and specific stay: clinical wording kept in English, and the
+       published PHQ-9 wording. A page with nothing of that kind shows no notice. A page that
+       still carries an unchecked machine draft keeps the full notice. */
+    if (kind === "full" && !cov.unchecked) {
+      if (!cov.kept && !cov.validated) return;
+      kind = "checked";
+    }
     var WORDS = {
       /* The "clinical wording is kept in English" sentence is added only
          when this page actually HAS a string kept in English. Claiming it
@@ -728,6 +742,10 @@
                 ["mt.reviewed.en", "mt.authoritative.en"].concat(
                   (cov && cov.kept) ? ["mt.clinicalKept.en"] : []).concat(
                   (cov && cov.validated) ? ["mt.validated.en"] : [])],
+      checked: [[].concat((cov && cov.kept) ? ["mt.clinicalKept.ne"] : []).concat(
+                  (cov && cov.validated) ? ["mt.validated.ne"] : []),
+                [].concat((cov && cov.kept) ? ["mt.clinicalKept.en"] : []).concat(
+                  (cov && cov.validated) ? ["mt.validated.en"] : [])],
       partial: [["mt.partial.ne", "mt.partial.auth.ne"],
                 ["mt.partial.en", "mt.partial.auth.en"]],
       notyet:  [["mt.notyet.ne", "mt.notyet.auth.ne"],
@@ -735,7 +753,7 @@
     };
     var ne = WORDS[kind][0].map(t);
     var en = WORDS[kind][1].map(t);
-    var partial = kind !== "full" && kind !== "reviewed";
+    var partial = kind !== "full" && kind !== "reviewed" && kind !== "checked";
 
     var n = document.createElement("div");
     n.id = "mtnote";
