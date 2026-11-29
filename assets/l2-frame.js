@@ -18,7 +18,7 @@
     ["5ws", "5Ws Reports", "Activities by place and type", "index.html?view=dashboard&house=5ws"],
     ["directory", "Referral Directory", "Who offers what, by palika", "directory.html"],
     ["grief", "Grief Mapping", "By palika · totals only", "grief.html"],
-    ["team", "Team and checking", "Who entered · records to check", "team.html"],
+    ["team", "Team and access", "Add field staff · check records", "team.html"],
     ["training", "Training & orientation", "Sessions and participants", "index.html?view=dashboard&house=training"],
     ["providers", "Provider register", "Registrations for review", "index.html?view=dashboard&house=providers"],
     ["servicepoints", "Service points", "Registrations for review", "index.html?view=dashboard&house=servicepoints"],
