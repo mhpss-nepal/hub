@@ -35,9 +35,14 @@
   document.body.classList.remove("l2-shell");
   document.body.classList.add("l2-frame");
 
+  /* 29 Nov 2026: the language switch now lives in the shared system bar
+     (assets/system-bar.js), so this frame no longer builds its own dark strip.
+     The slot stays as a fallback for a page that does not load the bar; the
+     bar's CSS hides it whenever it is empty. */
   var lang = el("div", "l2f-lang"); lang.setAttribute("data-i18n-toggle", "");
   var bar = el("div", "l2f-bar");
-  var back = el("a", "l2f-back", "← Back to Home"); back.href = BASE;
+  var back = el("a", "l2f-back", "← Dashboard home"); back.href = BASE;
+  back.setAttribute("data-i18n", "nav.dashHome");
   bar.append(back, el("p", null, "Coordination dashboard"));
   var layout = el("div", "l2f-layout");
   var side = el("aside", "l2f-side"); side.id = "l2f-sidebar"; side.setAttribute("aria-label", "Dashboard sections");
