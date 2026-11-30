@@ -36,7 +36,7 @@ window.I18N_STRINGS = {
     // Nepali) after the field landed on the 5Ws form; the rest of the form's
     // machine Nepali was deliberately NOT imported (see i18n gate + the
     // Layer 1→2 handoff).
-    revision: "2026-11-29",
+    revision: "2026-11-30",
 
     /* ---- strings that NO machine may translate --------------------------
        Matched as prefixes, so a PHQ-9 item added next month is protected
@@ -2925,6 +2925,10 @@ window.I18N_STRINGS = {
     "grief.007": "Use this only for adults (18 and over) during a visit or session you are already doing. For a child who lost a parent or carer, follow your child protection pathway instead.",
     "consent.grief.script.01": "Draft wording for review",
     "consent.grief.script.02": "\"Many families here lost someone or something important in the flood. I would like to ask a few questions about how you and your family are managing, so that we can plan support in this area. It takes about ten minutes. You can choose whether we write down your name and phone number so that we can contact you again, or keep only a code without your name. You can stop or skip any question at any time, and saying no will not change any help you receive.\"",
+    /* 30 Nov 2026 (decisions Q2A and Q4): who can see a name and number, and when they are deleted.
+       English only until a native Nepali reviewer supplies the wording (consent.* is never machine-translated). */
+    "consent.grief.script.03": "\"If you give your name and number, only our organisation can see them. They are kept safely, and they are deleted when the follow-up is finished. You can ask us to remove them at any time.\"",
+    "consent.grief.staffNote": "Name and phone number are written only if the person chooses it. Only your organisation and the system administrators can see them; the coordination team sees totals only. They are stored securely online (Google Cloud, outside Nepal) and deleted when follow-up has finished [retention period: pending agreement with EDCD]. They are never published or shown on any dashboard.",
     "grief.008": "Does the person agree to continue?",
     "grief.009": "Yes",
     "grief.010": "No — stop here",

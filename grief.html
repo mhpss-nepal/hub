@@ -149,27 +149,44 @@ const L=(k,en,v)=>{let s="";try{if(NE())s=I18N.t(k,v)}catch(e){}if(!s){s=en;if(v
 const lc=x=>NE()?x:x.toLowerCase();
 const LB={rx:k=>L("grief.rx."+k,Object.fromEntries(RX)[k]||k),obs:k=>L("grief.o.obstacles."+k,OBS[k]||k),needs:k=>L("grief.o.needs."+k,NEEDS[k]||k)};
 const pctN=(a,b)=>b?Math.round(100*a/b):0;const gl=v=>v>=50?"g3":v>=25?"g2":"g1";
-function groups(){const by={};DATA.forEach(r=>{const g=by[r.palika]=by[r.palika]||{n:0,dec:0,miss:0,rites:0,obs:{},func:0,ref:0,needs:{}};if(r.consent!=="yes"){g.dec++;return}g.n++;if(r.nMissing)g.miss++;if(r.rites==="waiting"||r.rites==="blocked")g.rites++;r.obstacles.forEach(o=>g.obs[o]=(g.obs[o]||0)+1);if(r.functioning!=="usual")g.func++;if(r.referred)g.ref++;r.needs.forEach(o=>g.needs[o]=(g.needs[o]||0)+1)});return by}
-const topOf=(o,M)=>{const k=Object.entries(o).sort((a,b)=>b[1]-a[1])[0];return k?M(k[0]):"—"};
-function bars(el,o,M,n,c){const e=Object.entries(o).sort((a,b)=>b[1]-a[1]);$(el).innerHTML=e.length?e.map(([k,v],i)=>{const p=pctN(v,n);return`<div class="gm-row${i<3?" lead":""}"><span class="nm">${M(k)}</span><span class="tr"><i style="width:${Math.max(2,p)}%;background:${c}"></i></span><span class="nb"><b>${p}%</b> · ${v}</span></div>`}).join(""):"<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>"}
-function render(){const by=groups();const l=DATA.filter(r=>!SELP||r.palika===SELP),A=l.filter(r=>r.consent==="yes");const small=SELP&&A.length<MIN;
- {const named=Object.entries(by).filter(([k,g])=>g.n>=MIN).sort((a,b)=>b[1].n-a[1].n);$("#gTags").innerHTML=[["",L("gmd.all","All palikas")]].concat(named.map(([k])=>[k,pal(k)])).map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${SELP===k}">${t}</button>`).join("")}$("#gClear").hidden=true;
- $("#kpis").innerHTML=(small?[]:[[A.length,L("gmd.k.conv","Conversations"),L("gmd.k.convS","adults who agreed"),"#5b4a8b"],[l.length-A.length,L("gmd.k.dec","Declined"),L("gmd.k.decS","or asked to talk later"),"#52647a"],[A.filter(r=>r.nMissing>0).length,L("gmd.k.miss","Relative still missing"),"ambiguous loss","#a3346b"],[A.filter(r=>r.rites==="waiting"||r.rites==="blocked").length,L("gmd.k.rites","Ceremonies not yet held"),L("gmd.k.ritesS","waiting or something stopping them"),"#a35a00"],[A.filter(r=>r.red).length,L("gmd.k.red","Red flags"),L("gmd.k.redS","cared for the same day"),"#a3221c"]]).map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
- const rows=Object.entries(by).sort((a,b)=>b[1].n-a[1].n);const shown=rows.filter(([,g])=>g.n>=MIN),hid=rows.filter(([,g])=>g.n<MIN);
+/* 30 Nov 2026 (decisions Q3A and Q4): the page works from TOTALS ONLY, in the shape the server's
+   /grief/summary returns (grief-summary/1). Signed in, the page asks for that summary and never for
+   the records, so no name, phone number or single conversation is sent to this browser -- the
+   recording organisation and the administrators read records elsewhere; coordination reads totals.
+   The sample below is summarised by sampleSummary(), the same rules as the server's summarise():
+   fewer than MIN conversations overall shows nothing, a palika under MIN is counted but not named. */
+function sampleSummary(rows){const by={},t={conversations:0,declined:0,missing:0,ritesPending:0,redFlags:0,referred:0},obs={},nd={},rx={};let wo=0;RX.forEach(([k])=>rx[k]=0);
+ rows.forEach(r=>{const g=by[r.palika]=by[r.palika]||{palika:r.palika,n:0,declined:0,missing:0,ritesPending:0,dailyLifeAffected:0,referred:0,obstacles:{},needs:{}};
+  if(r.consent!=="yes"){g.declined++;t.declined++;return}g.n++;t.conversations++;
+  if(r.nMissing>0){g.missing++;t.missing++}if(r.rites==="waiting"||r.rites==="blocked"){g.ritesPending++;t.ritesPending++}if(r.referred){g.referred++;t.referred++}
+  if(r.functioning!=="usual")g.dailyLifeAffected++;if(r.red)t.redFlags++;if(r.obstacles.length)wo++;
+  r.obstacles.forEach(o=>{g.obstacles[o]=(g.obstacles[o]||0)+1;obs[o]=(obs[o]||0)+1});r.needs.forEach(o=>{g.needs[o]=(g.needs[o]||0)+1;nd[o]=(nd[o]||0)+1});RX.forEach(([k])=>{if(r.rx[k]===2)rx[k]++})});
+ const all=Object.values(by);if(t.conversations<MIN)return{suppressed:true,palikas:[],palikasHidden:all.length};
+ return{suppressed:false,totals:t,palikas:all.filter(g=>g.n>=MIN),palikasHidden:all.filter(g=>g.n<MIN).length,reactionsMostDays:rx,obstacles:obs,conversationsWithObstacle:wo,needs:nd}}
+let S=sampleSummary(DATA);
+const topOf=(o,M)=>{const k=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return k?M(k[0]):"—"};
+function bars(el,o,M,n,c,pre){const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);$(el).innerHTML=(pre?"<p class='src' style='margin:0 0 6px'>"+pre+"</p>":"")+(e.length?e.map(([k,v],i)=>{const p=pctN(v,n);return`<div class="gm-row${i<3?" lead":""}"><span class="nm">${M(k)}</span><span class="tr"><i style="width:${Math.max(2,p)}%;background:${c}"></i></span><span class="nb"><b>${p}%</b> · ${v}</span></div>`}).join(""):"<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>")}
+function render(){const none="<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>";
+ const hidRow=n=>n?`<tr class="hid"><td colspan="8">${L("gmd.hid","{n} palika(s) with fewer than {m} conversations — not shown by name.",{n:n,m:MIN})}</td></tr>`:"";
+ if(!S||S.suppressed){$("#gTags").innerHTML="";$("#gClear").hidden=true;$("#kpis").innerHTML="";$("#heat").innerHTML="<tbody>"+hidRow(S?S.palikasHidden:0)+"</tbody>";["#rx","#obs","#needs"].forEach(e=>$(e).innerHTML=none);$("#find").innerHTML="";return}
+ const P=Object.fromEntries(S.palikas.map(g=>[g.palika,g]));if(SELP&&!P[SELP])SELP="";const G=SELP?P[SELP]:null,T=S.totals;
+ {const named=Object.entries(P).filter(([k,g])=>g.n>=MIN).sort((a,b)=>b[1].n-a[1].n);$("#gTags").innerHTML=[["",L("gmd.all","All palikas")]].concat(named.map(([k])=>[k,pal(k)])).map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${SELP===k}">${t}</button>`).join("")}$("#gClear").hidden=true;
+ const K=G?[[G.n,G.declined,G.missing,G.ritesPending,null]]:[[T.conversations,T.declined,T.missing,T.ritesPending,T.redFlags]];const [kn,kd,km,kr,kf]=K[0];
+ $("#kpis").innerHTML=[[kn,L("gmd.k.conv","Conversations"),L("gmd.k.convS","adults who agreed"),"#5b4a8b"],[kd,L("gmd.k.dec","Declined"),L("gmd.k.decS","or asked to talk later"),"#52647a"],[km,L("gmd.k.miss","Relative still missing"),"ambiguous loss","#a3346b"],[kr,L("gmd.k.rites","Ceremonies not yet held"),L("gmd.k.ritesS","waiting or something stopping them"),"#a35a00"]].concat(kf==null?[]:[[kf,L("gmd.k.red","Red flags"),L("gmd.k.redS","cared for the same day"),"#a3221c"]]).map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
+ const shown=S.palikas.slice().sort((a,b)=>b.n-a.n);
  const cell=(a,n,lb)=>{const v=pctN(a,n);return`<td class="${gl(v)}" data-l="${lb}"><b>${v}%</b><small>${L("gmd.aofn","{a} of {n}",{a:a,n:n})}</small></td>`};
  const C={pal:L("gmd.c.pal","Palika"),conv:L("gmd.k.conv","Conversations"),miss:L("gmd.k.miss","Relative still missing"),rites:L("gmd.k.rites","Ceremonies not yet held"),func:L("gmd.c.func","Daily life affected"),ref:L("gmd.c.ref","Referred"),obs:L("gmd.c.obs","Main obstacle to ceremonies"),help:L("gmd.c.help","Most asked-for help")};
- $("#heat").innerHTML="<thead><tr>"+[C.pal,C.conv,C.miss,C.rites,C.func,C.ref,C.obs,C.help].map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+shown.map(([k,g])=>`<tr class="hit${SELP===k?" sel":""}" data-p="${k}" tabindex="0"><td class="pn">${pal(k)}</td><td class="n"><b>${g.n}</b><small>${L("gmd.convDec","conversations · {d} declined",{d:g.dec})}</small></td>${cell(g.miss,g.n,C.miss)}${cell(g.rites,g.n,C.rites)}${cell(g.func,g.n,C.func)}${cell(g.ref,g.n,C.ref)}<td class="tx" data-l="${C.obs}">${topOf(g.obs,LB.obs)}</td><td class="tx" data-l="${C.help}">${topOf(g.needs,LB.needs)}</td></tr>`).join("")+(hid.length?`<tr class="hid"><td colspan="8">${L("gmd.hid","{n} palika(s) with fewer than {m} conversations — not shown by name.",{n:hid.length,m:MIN})}</td></tr>`:"")+"</tbody>";
- if(small){["#rx","#obs","#needs"].forEach(e=>$(e).innerHTML=`<p class='src' style='margin:0'>${L("gmd.small","Fewer than {m} conversations in this palika — totals hidden.",{m:MIN})}</p>`);$("#find").innerHTML="";return}
- const rx={};RX.forEach(([k])=>rx[k]=A.filter(r=>r.rx[k]===2).length);bars("#rx",rx,LB.rx,A.length,"#5b4a8b");
- const obs={};A.forEach(r=>r.obstacles.forEach(o=>obs[o]=(obs[o]||0)+1));const wr=A.filter(r=>r.obstacles.length).length;bars("#obs",obs,LB.obs,wr,"#a35a00");
- const nd={};A.forEach(r=>r.needs.forEach(o=>nd[o]=(nd[o]||0)+1));bars("#needs",nd,LB.needs,A.length,"#0f7a6b");
+ $("#heat").innerHTML="<thead><tr>"+[C.pal,C.conv,C.miss,C.rites,C.func,C.ref,C.obs,C.help].map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+shown.map(g=>`<tr class="hit${SELP===g.palika?" sel":""}" data-p="${g.palika}" tabindex="0"><td class="pn">${pal(g.palika)}</td><td class="n"><b>${g.n}</b><small>${L("gmd.convDec","conversations · {d} declined",{d:g.declined})}</small></td>${cell(g.missing,g.n,C.miss)}${cell(g.ritesPending,g.n,C.rites)}${cell(g.dailyLifeAffected,g.n,C.func)}${cell(g.referred,g.n,C.ref)}<td class="tx" data-l="${C.obs}">${topOf(g.obstacles,LB.obs)}</td><td class="tx" data-l="${C.help}">${topOf(g.needs,LB.needs)}</td></tr>`).join("")+hidRow(S.palikasHidden)+"</tbody>";
+ /* reactions are summarised for the whole scope, not per palika: say so when a palika is picked */
+ const across=L("gmd.f.across","Across the palikas shown");const rx=S.reactionsMostDays||{};bars("#rx",rx,LB.rx,T.conversations,"#5b4a8b",G?across:"");
+ const obs=G?G.obstacles:S.obstacles,wr=G?G.ritesPending:S.conversationsWithObstacle;bars("#obs",obs,LB.obs,wr,"#a35a00");
+ const nd=G?G.needs:S.needs;bars("#needs",nd,LB.needs,G?G.n:T.conversations,"#0f7a6b");
  const F=[];const rxs=Object.entries(rx).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>lc(LB.rx(k)));
- const where=SELP?L("gmd.f.in","In {p}",{p:pal(SELP)}):L("gmd.f.across","Across the palikas shown");
- F.push(L("gmd.f1","{where}, the reactions reported most often on most days are {list} and {last}.",{where:where,list:rxs.slice(0,-1).join(", "),last:rxs.slice(-1)}));
- const m=A.filter(r=>r.nMissing>0).length,rw=A.filter(r=>r.rites==="waiting"||r.rites==="blocked").length;
- F.push(L("gmd.f2","<b>{m}%</b> of conversations involve a relative who is still missing; in <b>{r}%</b> the funeral or mourning ceremonies have not yet been held{why}.",{m:pctN(m,A.length),r:pctN(rw,A.length),why:wr?L("gmd.f2why",", most often because of: <b>{o}</b>",{o:lc(topOf(obs,LB.obs))}):""}));
- F.push(L("gmd.f3","The help asked for most is <b>{h}</b>.",{h:lc(topOf(nd,LB.needs))}));
- if(!SELP&&shown.length>1){const hi=shown.slice().sort((a,b)=>pctN(b[1].miss,b[1].n)-pctN(a[1].miss,a[1].n))[0];F.push(L("gmd.f4","The share with a relative still missing is highest in <b>{p}</b> ({v}%).",{p:pal(hi[0]),v:pctN(hi[1].miss,hi[1].n)}))}
+ F.push(L("gmd.f1","{where}, the reactions reported most often on most days are {list} and {last}.",{where:across,list:rxs.slice(0,-1).join(", "),last:rxs.slice(-1)}));
+ const base=G?G.n:T.conversations,m=G?G.missing:T.missing,rw=G?G.ritesPending:T.ritesPending;const where=G?L("gmd.f.in","In {p}",{p:pal(SELP)})+": ":"";
+ F.push(where+L("gmd.f2","<b>{m}%</b> of conversations involve a relative who is still missing; in <b>{r}%</b> the funeral or mourning ceremonies have not yet been held{why}.",{m:pctN(m,base),r:pctN(rw,base),why:Object.keys(obs||{}).length?L("gmd.f2why",", most often because of: <b>{o}</b>",{o:lc(topOf(obs,LB.obs))}):""}));
+ F.push(where+L("gmd.f3","The help asked for most is <b>{h}</b>.",{h:lc(topOf(nd,LB.needs))}));
+ if(!G&&shown.length>1){const hi=shown.slice().sort((a,b)=>pctN(b.missing,b.n)-pctN(a.missing,a.n))[0];F.push(L("gmd.f4","The share with a relative still missing is highest in <b>{p}</b> ({v}%).",{p:pal(hi.palika),v:pctN(hi.missing,hi.n)}))}
  $("#find").innerHTML=F.map(f=>`<li>${f}</li>`).join("")}
 function choose(k){SELP=SELP===k?"":k;render();window.scrollTo({top:0,behavior:"smooth"})}
 $("#heat").addEventListener("click",e=>{const r=e.target.closest("tr.hit");if(r)choose(r.dataset.p)});
@@ -184,21 +201,15 @@ document.addEventListener("i18n:changed",()=>{try{render()}catch(e){}});
 <script src="review-current-v51/current-auth.js"></script>
 <script src="assets/access-api.js"></script>
 <script>
-/* Live data (19 Nov 2026): a signed-in card holder sees the conversations within their access scope
-   in place of the sample. Totals only on this page; fewer than five per palika stay hidden (MIN). */
-(function(){var show=function(){document.body.classList.remove("gm-wait")};setTimeout(show,8000);if(!window.BaselineAuth||!window.AccessAPI){show();return}var busy=false;
-BaselineAuth.onChange(async function(u,st){if(!u){if(!st||st.restoration!=="restoring")show();return}if(busy)return;busy=true;
- try{var me=await AccessAPI.me();if(!me.role||me.forms.indexOf("grief")<0){busy=false;show();return}
-  var g=await AccessAPI.griefEntries(me.role==="admin"?"":me.org);DATA.length=0;var redn=0;
-  g.rows.forEach(function(r){var p=r.payload;if(p.triage==="redflag"||p.selfharm==="yes")redn++;
-   if(p.consent!=="yes"){DATA.push({palika:p.palika,consent:p.consent});return}
-   DATA.push({palika:p.palika,consent:"yes",nMissing:p.nMissing,nDied:p.nDied,rites:p.rites,obstacles:p.obstacles||[],rx:p.rx,functioning:p.functioning,needs:p.needs||[],red:p.triage==="redflag"||p.selfharm==="yes",referred:(p.action||[]).some(function(a){return a==="referred"||a==="urgent"})})});
-  var scope=g.scope==="all"?"all organisations":g.scope==="org"?(me.org||""):"your own records";
-  var b=document.querySelector(".sample");if(b){b.removeAttribute("data-i18n");b.removeAttribute("data-i18n-html");b.style.background="#e6f5ec";b.style.borderColor="#b8e0c9";b.style.color="#1e7a4c";
-   b.innerHTML="<b>Live data</b> &mdash; "+g.rows.length+" record"+(g.rows.length===1?"":"s")+" from the Grief Conversation form ("+scope+"), "+redn+" marked Red flag. Totals only; a palika with fewer than five conversations is not shown by name."}
-  SELP="";render();show();
- }catch(e){busy=false;show()}});})();
-</script>
+/* Live data (19 Nov 2026; totals only since 30 Nov 2026, decisions Q3A and Q4): a signed-in card holder
+   sees the totals within their access scope in place of the sample. The page calls the summary route,
+   never the record list: records, names and phone numbers stay on the server. */
+(function(){var show=function(){document.body.classList.remove("gm-wait")};setTimeout(show,8000);if(!window.BaselineAuth||!window.AccessAPI){show();return}var busy=false;BaselineAuth.onChange(async function(u,st){if(!u){if(!st||st.restoration!=="restoring")show();return}if(busy)return;busy=true; try{var me=await AccessAPI.me();if(!me.role||me.forms.indexOf("grief")<0){busy=false;show();return}
+  var s=await AccessAPI.griefSummary(me.role==="admin"?"":me.org);if(!s||s.protocol!=="grief-summary/1")throw new Error("unexpected summary");S=s;
+  var scope=s.scope||"";var b=document.querySelector(".sample");if(b){b.removeAttribute("data-i18n");b.removeAttribute("data-i18n-html");b.style.background="#e6f5ec";b.style.borderColor="#b8e0c9";b.style.color="#1e7a4c";
+   if(s.suppressed){b.innerHTML="<b>Live data</b> &mdash; Grief Conversation form ("+AccessAPI.esc(scope)+"): fewer than "+MIN+" conversations so far, so no totals are shown yet."}
+   else{var t=s.totals,rv=s.review||{};b.innerHTML="<b>Live data</b> &mdash; "+t.conversations+" conversation"+(t.conversations===1?"":"s")+" and "+t.declined+" declined, from the Grief Conversation form ("+AccessAPI.esc(scope)+"); "+t.redFlags+" marked Red flag"+(rv.pending?"; "+rv.pending+" not yet checked by a coordinator":"")+". Totals only: no name, phone number or single record is sent to this page, and a palika with fewer than five conversations is not shown by name."}}
+  SELP="";render();show(); }catch(e){busy=false;show()}});})();</script>
 <script src="assets/visit-meter.js" defer></script>
 <script src="assets/i18n-strings.js"></script>
 <script src="assets/i18n.js"></script>
