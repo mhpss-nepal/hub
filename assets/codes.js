@@ -1347,6 +1347,25 @@ const MSP_ACTIVITIES = {
   "3.14": "Protect and care for people in psychiatric hospitals and other institutions",
 };
 
+/* Referral Directory service groups, following the three groups of MSP Section 3 (MSP 2022, summary
+   p. 24; titles verbatim). Colours are taken from the MSP's own palette on that page: the section
+   blues and the sector icon colours (sampled from the PDF, 2 Dec 2026). Code 8 and 12 have no exact
+   MSP activity and sit with focused support by nature; 10 Other stands apart. */
+const DIRECTORY_GROUPS = [
+  { id: "orient",    title: "Orient humanitarian actors and community members on MHPSS", short: "Basic psychosocial support", msp: "MSP 3.2", colour: "#376dbe", tint: "#eaf1fa", codes: ["11"] },
+  { id: "community", title: "Strengthen self-help and provide support to communities", short: "Community and self-help support", msp: "MSP 3.4–3.9", colour: "#24846c", tint: "#e8f4f0", codes: ["1", "2", "3", "4", "5"] },
+  { id: "focused",   title: "Provide focused support for people impaired by distress or mental health conditions", short: "Focused care", msp: "MSP 3.10–3.14", colour: "#842490", tint: "#f4eaf6", codes: ["6", "7", "8", "9", "12"] },
+  { id: "other",     title: "Other services", short: "Other", msp: "", colour: "#62828b", tint: "#eef2f3", codes: ["10"] },
+];
+
+/* Types or methods offered as choices for codes 7, 11 and 12 (named interventions as published by WHO
+   for PM+, Group PM+, SH+ and IPT). "Other" opens a text field. */
+const DIRECTORY_METHODS = {
+  "7":  ["Problem Management Plus (PM+)", "Group Problem Management Plus (Group PM+)", "Self-Help Plus (SH+)", "Interpersonal Psychotherapy (IPT)", "CBT-based intervention"],
+  "11": ["Psychological first aid (PFA)", "Basic psychosocial support, individual", "Basic psychosocial support, group"],
+  "12": ["Individual counselling", "Group counselling", "Family counselling", "Telephone or helpline counselling"],
+};
+
 /* Organisations and programmes of the Referral Directory, with fixed IDs
    (admin master, 2 Dec 2026). `fivews` = the ORGS code of the same
    organisation in 5Ws reporting, where there is one. `route` = how its
@@ -1513,7 +1532,7 @@ window.CODES = {
   META, DISTRICTS, PALIKAS, SITES, ACTIVITIES, ACTIVITY_GROUPS, ACTIVITIES_V03, IASC_4WS_SUBCODES, ORGS, DONORS, CADRES, CADRE_RANK,
   TARGET_GROUPS, MODALITIES, STATUS,
   siteByCode, orgByCode, districtByCode, activityByCode, activityGroupByCode, palikaByCode,
-  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_ORGS, MSP_ACTIVITIES,
+  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_ORGS, MSP_ACTIVITIES, DIRECTORY_GROUPS, DIRECTORY_METHODS,
   activityResolve, activityIasc,
   label, labelOf, palikaName, ph, npCoverage
 };

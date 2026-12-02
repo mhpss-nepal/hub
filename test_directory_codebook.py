@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 
 def load():
     js = ('global.window={};eval(require("fs").readFileSync(process.argv[1],"utf8"));'
-          'const C=window.CODES;console.log(JSON.stringify({s:C.DIRECTORY_SERVICES,o:C.DIRECTORY_ORGS,m:C.MSP_ACTIVITIES,'
+          'const C=window.CODES;console.log(JSON.stringify({s:C.DIRECTORY_SERVICES,o:C.DIRECTORY_ORGS,m:C.MSP_ACTIVITIES,g:C.DIRECTORY_GROUPS,me:C.DIRECTORY_METHODS,'
           'orgs:C.ORGS.map(x=>x.code)}))')
     return json.loads(subprocess.check_output(['node', '-e', js, str(ROOT / 'assets' / 'codes.js')], text=True))
 
@@ -63,6 +63,15 @@ class Codebook(unittest.TestCase):
             for m in x['msp']:
                 self.assertIn(m, self.d['m'], x['code'])
         self.assertTrue(self.d['m']['3.12'].startswith('Initiate or strengthen the provision of psychological interventions'))
+
+
+    def test_groups_cover_every_code_once(self):
+        codes = [c for g in self.d['g'] for c in g['codes']]
+        self.assertEqual(sorted(codes, key=int), [str(i) for i in range(1, 13)])
+        self.assertTrue(self.d['g'][2]['title'].startswith('Provide focused support for people impaired'))
+
+    def test_methods_for_7_11_12_only(self):
+        self.assertEqual(sorted(self.d['me'], key=int), ['7', '11', '12'])
 
 
 if __name__ == '__main__':
