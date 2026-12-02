@@ -164,9 +164,28 @@ def build(api, now=None):
 
     # visits per page per day
     pages, seen, truncated = {}, [], False
-    for _ in range(20):
-        d = api.get("/stats/hits", start=iso(start), end=iso(end), limit=100,
-                    exclude_paths=",".join(str(i) for i in seen) or None) or {}
+    paging_note = None
+    for page_no in range(20):
+        try:
+            d = api.get("/stats/hits", start=iso(start), end=iso(end), limit=100,
+                        exclude_paths=",".join(str(i) for i in seen) or None) or {}
+        except GoatCounterError as e:
+            # 1 Dec 2026: a later page answered 404 (the first page and every
+            # probe were fine). One retry with the ids as repeated parameters;
+            # if that fails too, keep the pages already read, mark the summary
+            # as truncated and say why, instead of publishing nothing.
+            if page_no == 0 or e.code != 404:
+                raise
+            try:
+                d = api.get("/stats/hits", start=iso(start), end=iso(end), limit=100,
+                            exclude_paths=[str(i) for i in seen]) or {}
+            except GoatCounterError as e2:
+                if e2.code != 404:
+                    raise
+                truncated = True
+                paging_note = "page %d of /stats/hits answered HTTP 404; %d paths read before it" % (page_no + 1, len(seen))
+                print("GoatCounter paging stopped: " + paging_note, file=sys.stderr)
+                break
         hits = d.get("hits") or []
         for h in hits:
             if h.get("event"):
@@ -199,6 +218,7 @@ def build(api, now=None):
         "range": {"start": iso(start), "end": iso(end)},
         "total": total,
         "pages_truncated": truncated,
+        "paging_note": paging_note,
         "pages": sorted(({"path": p, "group": group_of(p), "daily": dict(sorted(d.items()))}
                          for p, d in pages.items() if d), key=lambda r: -sum(r["daily"].values())),
         "windows": windows,

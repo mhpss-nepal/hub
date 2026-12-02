@@ -124,6 +124,36 @@ class Summary(unittest.TestCase):
         self.assertEqual(sum(sum(p["daily"].values()) for p in self.S["pages"]), 15)
 
 
+class PagingAfter404(unittest.TestCase):
+    """1 Dec 2026 run failed: page 2 of /stats/hits answered 404 although page 1
+    and every probe were fine. The summary must still be written, flagged
+    as truncated with the reason, and a 404 on page 1 must still fail."""
+    class TwoPages(FakeAPI):
+        def __init__(self, fail_first=False):
+            self.fail_first, self.calls = fail_first, 0
+        def get(self, path, **q):
+            if path == "/stats/hits":
+                self.calls += 1
+                if q.get("exclude_paths") or self.fail_first:
+                    raise fg.GoatCounterError(path, 404, "not found")
+                d = FakeAPI.get(self, path, **q); d["more"] = True; return d
+            return FakeAPI.get(self, path, **q)
+
+    def test_later_page_404_keeps_what_was_read(self):
+        import datetime as dt
+        fg.PAUSE = 0
+        S = fg.build(self.TwoPages(), now=dt.datetime(2026, 12, 1, 16, 0, tzinfo=dt.timezone.utc))
+        self.assertTrue(S["pages_truncated"])
+        self.assertIn("404", S["paging_note"])
+        self.assertEqual(sum(sum(p["daily"].values()) for p in S["pages"]), 15)
+
+    def test_first_page_404_still_fails(self):
+        import datetime as dt
+        fg.PAUSE = 0
+        with self.assertRaises(fg.GoatCounterError):
+            fg.build(self.TwoPages(fail_first=True), now=dt.datetime(2026, 12, 1, 16, 0, tzinfo=dt.timezone.utc))
+
+
 class Workflow(unittest.TestCase):
     def setUp(self):
         self.y = read(".github/workflows/visit-stats-daily.yml")

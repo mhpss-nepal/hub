@@ -208,7 +208,7 @@ document.addEventListener("i18n:changed",()=>{try{render()}catch(e){}});
   var s=await AccessAPI.griefSummary(me.role==="admin"?"":me.org);if(!s||s.protocol!=="grief-summary/1")throw new Error("unexpected summary");S=s;
   var scope=s.scope||"";var b=document.querySelector(".sample");if(b){b.removeAttribute("data-i18n");b.removeAttribute("data-i18n-html");b.style.background="#e6f5ec";b.style.borderColor="#b8e0c9";b.style.color="#1e7a4c";
    if(s.suppressed){b.innerHTML="<b>Live data</b> &mdash; Grief Conversation form ("+AccessAPI.esc(scope)+"): fewer than "+MIN+" conversations so far, so no totals are shown yet."}
-   else{var t=s.totals,rv=s.review||{};b.innerHTML="<b>Live data</b> &mdash; "+t.conversations+" conversation"+(t.conversations===1?"":"s")+" and "+t.declined+" declined, from the Grief Conversation form ("+AccessAPI.esc(scope)+"); "+t.redFlags+" marked Red flag"+(rv.pending?"; "+rv.pending+" not yet checked by a coordinator":"")+". Totals only: no name, phone number or single record is sent to this page, and a palika with fewer than five conversations is not shown by name."}}
+   else{var t=s.totals;b.innerHTML="<b>Live data</b> &mdash; "+t.conversations+" conversation"+(t.conversations===1?"":"s")+" and "+t.declined+" declined, from the Grief Conversation form ("+AccessAPI.esc(scope)+"); "+t.redFlags+" marked Red flag. Totals only: no name, phone number or single record is sent to this page, and a palika with fewer than five conversations is not shown by name."}}
   SELP="";render();show(); }catch(e){busy=false;show()}});})();</script>
 <script src="assets/visit-meter.js" defer></script>
 <script src="assets/i18n-strings.js"></script>
