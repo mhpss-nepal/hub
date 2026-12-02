@@ -1328,6 +1328,25 @@ const DIRECTORY_SERVICES = [
   { code: "12", name: "Psychosocial counselling", covers: "Individual, group or family counselling; name the type or method", msp: [], mspNote: "basic counselling; MSP 3.12 only for named, manualised interventions (code 7)", iasc2012: "8.1, 8.2", toolkit2024: "24", addition: true, method: true },
 ];
 
+/* MSP activity titles used by the Referral Directory, verbatim from the IASC MHPSS Minimum Service
+   Package (2022), table of contents p. III-IV (via the project digest "IASC MHPSS Minimum Service
+   Package - Digest.md"). Shown next to each service code so partners see which MSP activity a service
+   belongs to. 3.2 is an orientation activity; code 11 maps to it through the MSP 4Ws appendix (2022). */
+const MSP_ACTIVITIES = {
+  "3.2":  "Orient frontline workers and community leaders in basic psychosocial support skills",
+  "3.4":  "Support new and pre-existing group-based community MHPSS activities",
+  "3.5":  "Provide early childhood development (ECD) activities to support young children and their caregivers",
+  "3.6":  "Provide group activities for children's mental health and psychosocial well-being",
+  "3.7":  "Promote caregivers' mental health and psychosocial well-being and strengthen their capacity to support children",
+  "3.8":  "Promote the mental health and psychosocial well-being of education personnel and strengthen their capacity to support children",
+  "3.9":  "Provide MHPSS through women and girls safe spaces",
+  "3.10": "Provide mental health care as part of general health services",
+  "3.11": "Provide MHPSS as part of clinical care for survivors of sexual violence and intimate partner violence",
+  "3.12": "Initiate or strengthen the provision of psychological interventions",
+  "3.13": "Provide MHPSS through case management services",
+  "3.14": "Protect and care for people in psychiatric hospitals and other institutions",
+};
+
 /* Organisations and programmes of the Referral Directory, with fixed IDs
    (admin master, 2 Dec 2026). `fivews` = the ORGS code of the same
    organisation in 5Ws reporting, where there is one. `route` = how its
@@ -1494,7 +1513,7 @@ window.CODES = {
   META, DISTRICTS, PALIKAS, SITES, ACTIVITIES, ACTIVITY_GROUPS, ACTIVITIES_V03, IASC_4WS_SUBCODES, ORGS, DONORS, CADRES, CADRE_RANK,
   TARGET_GROUPS, MODALITIES, STATUS,
   siteByCode, orgByCode, districtByCode, activityByCode, activityGroupByCode, palikaByCode,
-  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_ORGS,
+  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_ORGS, MSP_ACTIVITIES,
   activityResolve, activityIasc,
   label, labelOf, palikaName, ph, npCoverage
 };
