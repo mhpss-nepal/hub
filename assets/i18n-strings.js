@@ -4550,6 +4550,8 @@ window.I18N_STRINGS = {
     "vst.about.upd.d": "A summary is written once a day at about 06:05 Nepal time. The full GoatCounter dashboard, with hourly detail, is open to the account holder.",
     "l2f.visits.t": "Visit statistics",
     "l2f.visits.s": "Website, forms and dashboard",
+    "l2f.msp-tot.t": "MSP ToT registration",
+    "l2f.msp-tot.s": "9-11 Dec · attendance and surveys",
     "vst.signin.h": "Sign in as an administrator",
     "vst.signin.p": "Visit statistics are for the coordination team's administrators. Sign in with the same work email as for the dashboard.",
     "vst.noadmin.h": "For administrators only",
