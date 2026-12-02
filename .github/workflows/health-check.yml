@@ -1,0 +1,44 @@
+name: Health check (every 6 hours)
+
+# Added 2 Dec 2026. Replaces mhpss-health on the Thar Lay server, which only
+# wrote local dry-run alerts and had failed every 15 minutes since its October
+# page fingerprints went stale. This check runs on GitHub, so it needs neither
+# Thar Lay nor Luna, and GitHub emails the repository owner when it fails.
+#
+# It reads only public pages and the receiver's sign-in boundary: no record,
+# no key. A failure means: a public page is down, the offline file is missing,
+# or the receiver answers requests without sign-in.
+
+on:
+  schedule:
+    # 6-hourly, at minute 37 to avoid the top-of-hour queue.
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Public pages, offline file, receiver boundary
+        run: |
+          fail=0
+          check() { # url expected-status
+            code=$(curl -s -o /dev/null -m 25 -w '%{http_code}' "$1" || echo 000)
+            if [ "$code" = "$2" ]; then echo "OK   $code $1"; else echo "::error::$1 answered $code, expected $2"; fail=1; fi
+          }
+          S=https://mhpss-nepal.github.io
+          check "$S/" 200
+          check "$S/referral-directory.html" 200
+          check "$S/hub/" 200
+          check "$S/hub/directory.html" 200
+          check "$S/hub/grief.html" 200
+          check "$S/form/" 200
+          check "$S/form/sw.js" 200
+          R=https://mhpss5ws-tdp3xtfnsq-as.a.run.app
+          check "$R/access/me" 401
+          check "$R/grief/summary" 401
+          exit $fail
