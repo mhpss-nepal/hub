@@ -1298,6 +1298,60 @@ const STATUS = [
    have no code and are entered as OTH until ruled. */
 const CADRE_RANK = ["PSYT", "CPSY", "PSY", "PNUR", "MO", "HW", "PSC", "CPSW", "SW", "FCHV", "VOL", "OTH"];
 
+/* REFERRAL DIRECTORY CODEBOOK (decided by the Coordinator, 2 Dec 2026).
+   One list for the Referral Directory form, the partner confirmation links,
+   the hub directory page and the public website finder. Codes 1-10 are the
+   service list of Tool 3B (simplified MHPSS 4Ws mapping for referral
+   pathways and service directories), Multi-sectoral MHPSS assessment
+   toolkit, field test 2024. Codes 11 and 12 are Nepal additions outside
+   Tool 3B (`addition: true`): PFA and basic counselling are the main
+   services of this response. Code 12 is NOT MSP 3.12 (basic counselling,
+   toolkit code 24); only named, manualised interventions are code 7.
+   `method: true` = the provider names the type or method of counselling.
+   `sensitive: true` = never a public pin. Source: Kerangka Kode Layanan
+   Referral Directory 5W dan MSP 2Des2026.docx §6 and the "12 service
+   codes" sheet of the partner validation workbook (2 Dec 2026).
+   Cross-sector services (case management, CMR, safe houses, legal, police,
+   tracing) keep their own section of the form; they are not in this list. */
+const DIRECTORY_SERVICES = [
+  { code: "1",  name: "Early childhood development", covers: "Activities for young children and their caregivers, e.g. mother–baby spaces", msp: ["3.5"], iasc2012: "3.6", toolkit2024: "16" },
+  { code: "2",  name: "Group activities for children", covers: "Recreational, creative or structured group activities, including child-friendly spaces", msp: ["3.6"], iasc2012: "3.5, 4.1", toolkit2024: "17" },
+  { code: "3",  name: "Group activities for adults and caregivers", covers: "Community support groups; parenting and caregiver sessions", msp: ["3.4", "3.7"], iasc2012: "3.1–3.4", toolkit2024: "15, 18" },
+  { code: "4",  name: "Women and girls safe spaces", covers: "MHPSS activities in women and girls safe spaces (never shown on the public map)", msp: ["3.9"], iasc2012: "4.2", toolkit2024: "20", sensitive: true },
+  { code: "5",  name: "Psychosocial support in education", covers: "Support to students, classes or teachers at schools and learning spaces", msp: ["3.8"], iasc2012: "5.1, 5.2", toolkit2024: "19" },
+  { code: "6",  name: "Mental health care in general health services", covers: "Care by general health workers using guidelines such as mhGAP-HIG", msp: ["3.10"], iasc2012: "9.1–9.3", toolkit2024: "26" },
+  { code: "7",  name: "Structured psychological interventions", covers: "Named, manualised interventions, e.g. Problem Management Plus", msp: ["3.12"], iasc2012: "8.1, 8.2, 8.4", toolkit2024: "25", method: true },
+  { code: "8",  name: "Specialised mental health care outside psychiatric hospitals", covers: "Psychiatrists or clinical psychologists at general hospitals, clinics or camps", msp: [], iasc2012: "10.1, 10.2", toolkit2024: "31" },
+  { code: "9",  name: "Psychiatric hospitals and institutions", covers: "Inpatient psychiatric care", msp: ["3.14"], iasc2012: "10.3", toolkit2024: "32" },
+  { code: "10", name: "Other", covers: "Another focused MHPSS service; describe it", msp: [], iasc2012: "", toolkit2024: "23, 33" },
+  { code: "11", name: "Psychological first aid / basic psychosocial support", covers: "PFA and other first, supportive contact with people in distress", msp: ["3.2"], mspNote: "MSP 4Ws appendix 2022; the 2024 toolkit codes PFA orientation only", iasc2012: "7.1", toolkit2024: "", addition: true, method: true },
+  { code: "12", name: "Psychosocial counselling", covers: "Individual, group or family counselling; name the type or method", msp: [], mspNote: "basic counselling; MSP 3.12 only for named, manualised interventions (code 7)", iasc2012: "8.1, 8.2", toolkit2024: "24", addition: true, method: true },
+];
+
+/* Organisations and programmes of the Referral Directory, with fixed IDs
+   (admin master, 2 Dec 2026). `fivews` = the ORGS code of the same
+   organisation in 5Ws reporting, where there is one. `route` = how its
+   confirmation reaches it. Contacts are never kept here (internal only). */
+const DIRECTORY_ORGS = [
+  { id: "ORG-01", name: "CMC-Nepal", role: "Service provider", fivews: "CMC", route: "link" },
+  { id: "ORG-02", name: "TPO Nepal", role: "Service provider", fivews: "TPO", route: "link" },
+  { id: "ORG-03", name: "CWIN Nepal", role: "Service provider", fivews: "CWIN", route: "link" },
+  { id: "ORG-04", name: "KOSHISH", role: "Service provider", fivews: "KOS", route: "link" },
+  { id: "ORG-05", name: "Nepal Red Cross Society", role: "Service provider", fivews: "NRCS", route: "link" },
+  { id: "ORG-06", name: "Unity in Health (School Health Nurse programme)", role: "Programme: 106 schools", fivews: "", route: "school" },
+  { id: "ORG-07", name: "Palika psychosocial counsellors", role: "Government (palika)", fivews: "", route: "to decide" },
+  { id: "ORG-08", name: "Safer Migration (SaMi)", role: "Service provider (with palikas)", fivews: "SAMI", route: "link" },
+  { id: "ORG-09", name: "Kathmandu Medical College", role: "Service provider", fivews: "", route: "link" },
+  { id: "ORG-10", name: "Vidushi Psychological Support Center", role: "Service provider", fivews: "VID", route: "link" },
+  { id: "ORG-11", name: "One Heart Worldwide", role: "Service provider", fivews: "", route: "link" },
+  { id: "ORG-12", name: "RUDEC Nepal", role: "Service provider", fivews: "", route: "link" },
+  { id: "ORG-13", name: "Trishuli Hospital", role: "Health facility (official tier)", fivews: "", route: "none" },
+  { id: "ORG-14", name: "UNICEF and child protection partners (CFS)", role: "Supporter with implementing partners", fivews: "", route: "to decide" },
+  { id: "ORG-15", name: "UNFPA-supported services (mobile teams, OCMC, safe house)", role: "Supporter with service providers", fivews: "", route: "to decide" },
+  { id: "ORG-16", name: "Protection Cluster partners (collective)", role: "Collective reporting", fivews: "", route: "none" },
+  { id: "ORG-17", name: "EDCD / MoHFS / HEOC with WHO Nepal", role: "Government coordination", fivews: "", route: "none" },
+];
+
 /* Convenience lookups */
 const siteByCode = Object.fromEntries(SITES.map((s) => [s.code, s]));
 const orgByCode = Object.fromEntries(ORGS.map((o) => [o.code, o]));
@@ -1440,7 +1494,7 @@ window.CODES = {
   META, DISTRICTS, PALIKAS, SITES, ACTIVITIES, ACTIVITY_GROUPS, ACTIVITIES_V03, IASC_4WS_SUBCODES, ORGS, DONORS, CADRES, CADRE_RANK,
   TARGET_GROUPS, MODALITIES, STATUS,
   siteByCode, orgByCode, districtByCode, activityByCode, activityGroupByCode, palikaByCode,
-  ROSTER_SITES, FORM_SITES,
+  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_ORGS,
   activityResolve, activityIasc,
   label, labelOf, palikaName, ph, npCoverage
 };
