@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>MSP Workshop (ToT 1) · Registration desk — MHPSS Nepal</title>
+<!-- 2 Dec 2026 (owner decisions). Registration desk for the MSP workshop (ToT 1, Nagarkot,
+     9-11 Dec 2026). Participants register and check in on their own phones
+     (adib-psych.github.io/msp-treasure-hunt/tot1/survey.html); this page reads, after sign-in, the
+     registrations, daily check-ins and pre/post survey status straight from Firestore
+     (collections msptot_*). Who may read is set in the Firestore rules (mspDesk): Adib, Bibeka Thapa,
+     Laxman Nath and Sumesh Bhattarai. The evaluation is anonymous: only a count is shown here. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/l2-frame.css">
+<style>
+:root{--deep:#0A242D;--teal:#41B7B2;--paper:#F3F7F8;--ink:#22303C;--muted:#5B6B75;--line:#D9E3E6;--ok:#2E7D32;--no:#B9C4C8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Mukta,system-ui,-apple-system,'Segoe UI',sans-serif}
+.dw{padding:22px clamp(14px,3.2vw,40px) 64px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--deep);border-radius:999px;padding:3px 12px;margin:0 0 10px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.15;margin:0 0 6px;color:var(--deep);font-weight:800}
+.lead{margin:0 0 6px;color:#33464a}.meta{margin:0 0 16px;color:var(--muted);font-size:14px}
+.hidden{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1200px){.kpis{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c,var(--teal));border-radius:12px;padding:10px 14px}
+.kpi .n{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:14px;font-weight:700}.kpi .s{display:block;font-size:12.5px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 16px;min-width:0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.chip{font:inherit;font-weight:700;font-size:14px;border:1px solid #b9c7cb;background:#fff;color:var(--deep);border-radius:999px;padding:5px 14px;min-height:38px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.search{flex:1 1 200px;min-width:160px;font:inherit;padding:7px 12px;border:1px solid #b9c7cb;border-radius:10px}
+.btn{font:inherit;font-weight:700;font-size:14px;border:0;background:var(--teal);color:#fff;border-radius:10px;padding:8px 14px;cursor:pointer;min-height:38px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);white-space:nowrap}
+td.c,th.c{text-align:center}
+.id{font-family:ui-monospace,Menlo,monospace;font-weight:700;letter-spacing:.06em}
+.y{color:var(--ok);font-weight:800}.no{color:var(--no)}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;border-radius:99px;padding:1px 8px;background:#FFF3D6;color:#7A5A00}
+.note{font-size:13px;color:var(--muted)}
+@media(max-width:700px){
+  table thead{display:none}table,tbody{display:block}
+  tr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+  td{border:0;padding:0}td.nm{grid-column:1/2;font-weight:700}td.idc{grid-column:2/3;text-align:right}
+  td.sub{grid-column:1/-1;color:var(--muted);font-size:13.5px}td.c{display:inline-block}
+  td.marks{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap;font-size:13.5px}
+}
+@media(min-width:701px){td.marks{display:none}}
+@media(max-width:700px){td.c{display:none}}
+</style>
+</head>
+<body data-l2-page="msp-tot">
+<script src="assets/system-bar.js"></script>
+<main class="dw" id="dashboard-main">
+  <span class="eyebrow">MSP Workshop (ToT 1) · 9–11 December 2026</span>
+  <h1>Registration desk</h1>
+  <p class="lead">Participants register and check in on their own phones. Names, check-ins and survey status appear here automatically.</p>
+  <p class="meta" id="meta" aria-live="polite"></p>
+  <div class="card" id="loading"><p>Loading…</p></div>
+  <div class="card hidden" id="signedOut"><h2>Sign in</h2><p class="lead">For the workshop organisers. Sign in with your work email; a sign-in link is sent to it.</p><div id="signin"></div></div>
+  <div class="card hidden" id="noAccess" role="status"><h2>No access with this account</h2><p>This page is open to the workshop organisers named by the coordination team. Ask Adib to add your email.</p></div>
+  <div class="card hidden" id="failed" role="alert"><h2>The list could not be loaded</h2><p id="failMsg">Check the connection and reload the page.</p></div>
+  <div id="app" class="hidden">
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="tools" role="group" aria-label="Show">
+        <button class="chip" data-v="all" aria-pressed="true">Everyone</button>
+        <button class="chip" data-v="today" aria-pressed="false">Not checked in today</button>
+        <button class="chip" data-v="pre" aria-pressed="false">Pre-survey missing</button>
+        <button class="chip" data-v="post" aria-pressed="false">Post-survey missing</button>
+        <input class="search" id="q" type="search" placeholder="Search name, organisation or ID">
+      </div>
+      <div class="scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Designation · Affiliation</th><th>Contact</th><th class="c">Day 1</th><th class="c">Day 2</th><th class="c">Day 3</th><th class="c">Pre</th><th class="c">Post</th></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="note" id="foot"></p>
+    </div>
+    <div class="card">
+      <h2 style="margin:0 0 6px;font-size:18px;color:var(--deep)">Downloads</h2>
+      <div class="tools">
+        <button class="btn" id="dlList">Attendance list (Excel, CSV)</button>
+        <button class="btn" id="dlSurvey">Pre/post answers by ID (CSV)</button>
+        <button class="btn" id="dlEval">Evaluation answers, anonymous (CSV)</button>
+        <label class="note"><input type="checkbox" id="tests"> Include test entries (made outside 9–11 December)</label>
+      </div>
+      <p class="note">Contact details are for the workshop organisers only: please do not forward the list or screenshots of it. Section B answer key (MSP team, Annex 3): 1 d · 2 a, b, d, e · 3 d · 4 c · 5 c.</p>
+    </div>
+  </div>
+</main>
+<script src="assets/l2-frame.js"></script>
+<script src="assets/fb-config.js"></script>
+<script src="review-current-v51/fb-config.js"></script>
+<script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
+<script src="review-current-v51/current-auth.js"></script>
+<script src="assets/access-api.js"></script>
+<script src="assets/i18n-strings.js"></script>
+<script src="assets/i18n.js"></script>
+<script>
+(function(){
+"use strict";
+var EVENT="tot1-nagarkot-2026-12", FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
+var KEYB={b1:"d",b2:"abde",b3:"d",b4:"c",b5:"c"};
+var data=null, view="all", started=false, timer=null;
+function $(i){return document.getElementById(i);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function show(id){["loading","signedOut","noAccess","failed","app"].forEach(function(k){$(k).classList.toggle("hidden",k!==id);});}
+function val(v){if(!v)return null;if("stringValue"in v)return v.stringValue;if("integerValue"in v)return +v.integerValue;if("timestampValue"in v)return v.timestampValue;if("mapValue"in v){var o={},f=v.mapValue.fields||{};Object.keys(f).forEach(function(k){o[k]=val(f[k]);});return o;}return null;}
+async function all(col){
+  var tok=await BaselineAuth.token();
+  var r=await fetch(FS+":runQuery",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+tok},
+    body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],where:{fieldFilter:{field:{fieldPath:"event"},op:"EQUAL",value:{stringValue:EVENT}}}}})});
+  if(r.status===403){var e=new Error("forbidden");e.status=403;throw e;}
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  var j=await r.json();
+  return j.filter(function(x){return x.document;}).map(function(x){var o={};Object.keys(x.document.fields).forEach(function(k){o[k]=val(x.document.fields[k]);});o._id=x.document.name.split("/").pop();return o;});
+}
+function npt(ts){if(!ts)return "";return new Date(ts).toLocaleString("en-GB",{timeZone:"Asia/Kathmandu",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+function todayNo(){var d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return({"2026-12-09":1,"2026-12-10":2,"2026-12-11":3})[d]||0;}
+async function load(){
+  var r=await Promise.all([all("msptot_people"),all("msptot_attendance"),all("msptot_responses")]);
+  var people=r[0],att=r[1],resp=r[2],by={};
+  people.forEach(function(p){p.days={};p.pre=null;p.post=null;by[p.code]=p;});
+  att.forEach(function(a){var p=by[a.code];if(p)p.days[a.day]=a.at;});
+  resp.forEach(function(x){if(x.pid&&by[x.pid]){var p=by[x.pid];if(!p[x.form]||x.at>p[x.form].at)p[x.form]=x;}});
+  people.forEach(function(p){p.test=!(p.days[1]||p.days[2]||p.days[3]);});
+  data={people:people.sort(function(a,b){return String(a.name).localeCompare(String(b.name));}),evals:resp.filter(function(x){return x.form==="eval";}),resp:resp,at:new Date()};
+  render();
+}
+function inc(){return $("tests").checked;}
+function render(){
+  if(!data)return;var P=data.people.filter(function(p){return inc()||!p.test;}),t=todayNo();
+  var c=function(f){return P.filter(f).length;};
+  var ev=data.evals.filter(function(e){return inc()||((e.at||"")>="2026-12-08T18:15:00Z"&&(e.at||"")<"2026-12-11T18:15:00Z");}).length;
+  var k=[["Registered",P.length,"","#0A242D"],["Day 1",c(function(p){return p.days[1];}),"Wed 9 Dec","#41B7B2"],["Day 2",c(function(p){return p.days[2];}),"Thu 10 Dec","#66AA6E"],["Day 3",c(function(p){return p.days[3];}),"Fri 11 Dec","#7C3781"],
+    ["Pre-survey",c(function(p){return p.pre;}),"of "+P.length+" registered","#E5C158"],["Post-survey",c(function(p){return p.post;}),"of "+P.length+" registered","#CF5C4E"],["Evaluations",ev,"anonymous: count only","#5B6B75"]];
+  $("kpis").innerHTML=k.map(function(x){return '<div class="kpi" style="--c:'+x[3]+'"><span class="n">'+x[1]+'</span><span class="l">'+x[0]+'</span><span class="s">'+esc(x[2])+'</span></div>';}).join("");
+  var q=$("q").value.trim().toLowerCase();
+  var rows=P.filter(function(p){
+    if(view==="today"&&(t===0||p.days[t]))return false; if(view==="pre"&&p.pre)return false; if(view==="post"&&p.post)return false;
+    if(!q)return true; return (p.name+" "+p.affiliation+" "+p.code+" "+(p.designation||"")).toLowerCase().indexOf(q)!==-1;});
+  function m(v){return v?'<span class="y" title="'+esc(typeof v==="string"?npt(v):npt(v.at))+'">✓</span>':'<span class="no">–</span>';}
+  $("rows").innerHTML=rows.map(function(p){
+    return '<tr><td class="idc"><span class="id">'+esc(p.code)+'</span></td><td class="nm">'+esc(p.name)+(p.test?' <span class="tag">test</span>':'')+'</td><td class="sub">'+esc(p.designation||"")+(p.designation?" · ":"")+esc(p.affiliation)+'</td><td class="sub">'+esc(p.phone||"")+(p.phone&&p.email?"<br>":"")+esc(p.email||"")+'</td>'+
+      '<td class="c">'+m(p.days[1])+'</td><td class="c">'+m(p.days[2])+'</td><td class="c">'+m(p.days[3])+'</td><td class="c">'+m(p.pre)+'</td><td class="c">'+m(p.post)+'</td>'+
+      '<td class="marks">D1 '+m(p.days[1])+' D2 '+m(p.days[2])+' D3 '+m(p.days[3])+' · Pre '+m(p.pre)+' Post '+m(p.post)+'</td></tr>';}).join("")||'<tr><td colspan="9" class="note">No one in this view.</td></tr>';
+  $("foot").textContent=rows.length+" shown. Point at a ✓ for the time (Nepal time).";
+  $("meta").textContent="Updated "+data.at.toLocaleTimeString("en-GB",{timeZone:"Asia/Kathmandu",hour:"2-digit",minute:"2-digit",second:"2-digit"})+" Nepal time · refreshes every 30 seconds.";
+}
+function csv(name,head,rows){
+  var s="﻿"+[head].concat(rows).map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");}).join("\r\n");
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function score(a){var n=0;Object.keys(KEYB).forEach(function(k){if(a&&a[k]===KEYB[k])n++;});return n;}
+function wire(){
+  [].forEach.call(document.querySelectorAll(".chip"),function(b){b.onclick=function(){view=b.getAttribute("data-v");[].forEach.call(document.querySelectorAll(".chip"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});
+  $("q").oninput=render;$("tests").onchange=render;
+  $("dlList").onclick=function(){var P=data.people.filter(function(p){return inc()||!p.test;});
+    csv("MSP ToT 1 Attendance 9-11Dec2026.csv",["ID","Full name","Designation","Affiliation","Contact number","Email","Registered (Nepal time)","Day 1","Day 2","Day 3","Pre-survey","Post-survey"],
+      P.map(function(p){return[p.code,p.name,p.designation,p.affiliation,p.phone,p.email,npt(p.at),p.days[1]?"Yes":"",p.days[2]?"Yes":"",p.days[3]?"Yes":"",p.pre?"Yes":"",p.post?"Yes":""];}));};
+  $("dlSurvey").onclick=function(){var codes={};data.people.forEach(function(p){if(inc()||!p.test)codes[p.code]=p;});
+    var head=["ID","Name","Survey","Sent (Nepal time)"].concat(["A1","A2","A3","A4","A5","A6","A7","A8","B1","B2","B3","B4","B5","Section B score (0-5)"]);
+    var rows=data.resp.filter(function(x){return x.form!=="eval"&&codes[x.pid];}).map(function(x){var a=x.answers||{};
+      return[x.pid,codes[x.pid].name,x.form,npt(x.at)].concat(["a1","a2","a3","a4","a5","a6","a7","a8","b1","b2","b3","b4","b5"].map(function(k){return a[k];})).concat([score(a)]);});
+    csv("MSP ToT 1 Pre and Post Survey Answers.csv",head,rows);};
+  $("dlEval").onclick=function(){var E=data.evals.filter(function(e){return inc()||((e.at||"")>="2026-12-08T18:15:00Z");});
+    var ks=["m1","m2","m3","m4","m5","m6","m7","m8","q1","q2","q3","c11","c12","c13","c14","c15","q16"];
+    csv("MSP ToT 1 Evaluation Answers (anonymous).csv",["M1","M2","M3","M4","M5","M6","M7","M8","Liked","Change","Other topics","C11","C12","C13","C14","C15","Comments"],
+      E.map(function(e){var a=e.answers||{};return ks.map(function(k){return a[k];});}));};
+}
+async function start(){
+  started=true;show("loading");
+  try{await load();show("app");wire();timer=setInterval(function(){load().catch(function(){});},30000);}
+  catch(e){started=false;if(e.status===403)show("noAccess");else{$("failMsg").textContent="Check the connection and reload the page. ("+esc(e.message)+")";show("failed");}}
+}
+function gate(){
+  var A=window.AccessAPI;if(!A||!window.BaselineAuth){show("failed");return;}
+  A.signInPanel($("signin"),function(){if(!started)start();});
+  BaselineAuth.onChange(function(u,st){if(u&&!started)start();if(!u){started=false;if(timer)clearInterval(timer);if(!st||st.restoration!=="restoring")show("signedOut");}});
+  setTimeout(function(){if(!started&&!$("loading").classList.contains("hidden"))show("signedOut");},8000);
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",gate);else gate();
+})();
+</script>
+</body>
+</html>
