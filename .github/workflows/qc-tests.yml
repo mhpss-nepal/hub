@@ -1,0 +1,44 @@
+name: QC tests
+
+# Added 2 Dec 2026 (QC after the Thar Lay transition). Runs every active test on
+# each pull request and on main, so mhpss_pr.py merges only what passed.
+# The form repository is checked out beside the hub because a few tests read
+# both (shared assets, wording locks). Retired tests in tests/retired are skipped.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out the hub
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          path: hub
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the form beside it
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+        with:
+          repository: mhpss-nepal/form
+          path: form
+          persist-credentials: false
+      - name: Run active tests
+        working-directory: hub
+        run: |
+          fail=0
+          for t in test_*.py tests/test_*.py; do
+            [ -f "$t" ] || continue
+            echo "::group::$t"
+            if python3 "$t"; then echo "PASS $t"; else echo "::error::FAIL $t"; fail=1; fi
+            echo "::endgroup::"
+          done
+          exit $fail
