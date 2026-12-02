@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 
 def load():
     js = ('global.window={};eval(require("fs").readFileSync(process.argv[1],"utf8"));'
-          'const C=window.CODES;console.log(JSON.stringify({s:C.DIRECTORY_SERVICES,o:C.DIRECTORY_ORGS,'
+          'const C=window.CODES;console.log(JSON.stringify({s:C.DIRECTORY_SERVICES,o:C.DIRECTORY_ORGS,m:C.MSP_ACTIVITIES,'
           'orgs:C.ORGS.map(x=>x.code)}))')
     return json.loads(subprocess.check_output(['node', '-e', js, str(ROOT / 'assets' / 'codes.js')], text=True))
 
@@ -56,6 +56,13 @@ class Codebook(unittest.TestCase):
             if o['fivews']:
                 self.assertIn(o['fivews'], self.d['orgs'], o['id'])
             self.assertNotIn('@', json.dumps(o))   # contacts are never in the codebook
+
+
+    def test_every_msp_code_has_its_title(self):
+        for x in self.d['s']:
+            for m in x['msp']:
+                self.assertIn(m, self.d['m'], x['code'])
+        self.assertTrue(self.d['m']['3.12'].startswith('Initiate or strengthen the provision of psychological interventions'))
 
 
 if __name__ == '__main__':
