@@ -33,6 +33,9 @@
   /* Kept in step with isOwner() in the security rules. The rules are what
      enforce it; this copy only lets a page explain itself without a read. */
   var OWNER = "asroriadib@gmail.com";
+  // 3 Dec 2026 (owner request): the owner signs in with Gmail (backup) or WHO (primary); both are owner,
+  // as in the receiver and in the Firestore rules v12.
+  var OWNERS = [OWNER, "adib.asrori@who.int"];
   var ROLE_LIST = [
     ["admin",       "Full access. Can read and delete records, and can grant access to others."],
     ["coordinator", "Can read every record, and can publish the public aggregates and the site list."],
@@ -377,7 +380,7 @@
   function myRole() {
     if (!state.ready || !state.user) return Promise.resolve(null);
     var mail = state.user.email || "";
-    if (mail === OWNER) return Promise.resolve({ role: "admin", owner: true });
+    if (OWNERS.indexOf(mail) >= 0) return Promise.resolve({ role: "admin", owner: true });
     return api.getDoc(api.doc(db, "roles", mail))
       .then(function (d) { return d.exists() ? d.data() : null; })
       .catch(function () { return null; });
