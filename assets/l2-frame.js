@@ -25,7 +25,8 @@
     ["baseline", "Historical Baseline", "Available", "review-analytics-v48/?source=historical", true],
     ["sample", "Sample Data", "Available", "legacy-dashboard.html?source=demo", true],
     ["visits", "Visit statistics", "Website, forms and dashboard", "visits.html", true],
-    ["msp-tot", "MSP ToT registration", "9-11 Dec · attendance and surveys", "msp-tot.html", true]
+    ["msp-tot", "MSP ToT registration", "9-11 Dec · attendance and surveys", "msp-tot.html", true],
+    ["dir-links", "Service Directory links", "Partner and school links · status", "directory-links.html", true]
   ];
   function el(tag, cls, text, key) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (key) n.setAttribute("data-i18n", key); return n; }
   var title = (content.querySelector("h1") || {}).textContent || document.title;

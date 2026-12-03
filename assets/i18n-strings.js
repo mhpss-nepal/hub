@@ -4570,6 +4570,8 @@ window.I18N_STRINGS = {
     "l2f.visits.s": "Website, forms and dashboard",
     "l2f.msp-tot.t": "MSP ToT registration",
     "l2f.msp-tot.s": "9-11 Dec · attendance and surveys",
+    "l2f.dir-links.t": "Service Directory links",
+    "l2f.dir-links.s": "Partner and school links · status",
     "vst.signin.h": "Sign in as an administrator",
     "vst.signin.p": "Visit statistics are for the coordination team's administrators. Sign in with the same work email as for the dashboard.",
     "vst.noadmin.h": "For administrators only",
