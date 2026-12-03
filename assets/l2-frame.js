@@ -1,6 +1,6 @@
 /* =====================================================================
    MHPSS Nepal — one frame for every Layer 2 page (QC 20 Nov 2026)
-   Wraps a stand-alone Layer 2 page (Referral Directory, Grief Mapping,
+   Wraps a stand-alone Layer 2 page (Service Directory, Grief Mapping,
    Team and checking) in the same frame as the main dashboard, so the top
    bar, back bar and sidebar stay in the same place when moving between
    sections. Presentation only: no data, no storage. The menu mirrors
@@ -16,7 +16,7 @@
   if (!page || !content) return;
   var ITEMS = [
     ["5ws", "5Ws Reports", "Activities by place and type", "index.html?view=dashboard&house=5ws"],
-    ["directory", "Referral Directory", "Who offers what, by palika", "directory.html"],
+    ["directory", "Service Directory", "Who offers what, by palika", "directory.html"],
     ["grief", "Grief Mapping", "By palika · totals only", "grief.html"],
     ["team", "Team and access", "Add field staff · check records", "team.html"],
     ["training", "Training & orientation", "Sessions and participants", "index.html?view=dashboard&house=training"],

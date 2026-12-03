@@ -34,5 +34,13 @@ class DirectoryLinks(unittest.TestCase):
         self.assertIn('href="directory-links.html"', (HERE / "directory.html").read_text(encoding="utf-8"))
 
 
+    def test_schools_grouped_by_district(self):
+        # Adib 3 Dec 2026: expand / collapse per district (Nuwakot, Rasuwa, ...), closed by default.
+        self.assertIn('<details class="dg" data-d="', PAGE)
+        self.assertIn('id="sOpen">Expand all', PAGE)
+        self.assertIn('id="sClose">Collapse all', PAGE)
+        self.assertIn("isOpen=q?true:!!sOpen[d]", PAGE)
+
+
 if __name__ == "__main__":
     unittest.main()

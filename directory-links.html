@@ -47,6 +47,15 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 .t-live{background:#E6F4EA;color:var(--ok)}.t-test{background:#FFF3D6;color:#7A5A00}.t-closed{background:#ECEFF1;color:#55636a}
 .t-yes{background:#E6F4EA;color:var(--ok)}.t-no{background:#ECEFF1;color:#55636a}
 .note{font-size:13.5px;color:var(--muted);margin:8px 0 0}
+.dg{border:1px solid var(--line);border-radius:12px;margin:0 0 10px;overflow:hidden}
+.dg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;background:#F7FAFB;font-weight:800;color:var(--deep);font-size:16.5px}
+.dg>summary::-webkit-details-marker{display:none}
+.dg>summary::before{content:'▸';font-size:14px;color:var(--muted);transition:transform .15s}
+.dg[open]>summary::before{transform:rotate(90deg)}
+.dg>summary .cnt{font-size:13.5px;font-weight:700;color:var(--muted)}
+.dg>summary .bar{flex:1 1 120px;max-width:240px;height:8px;border-radius:99px;background:#E4EBED;overflow:hidden}
+.dg>summary .bar i{display:block;height:100%;background:var(--ok)}
+.dg .scroll{padding:0 14px 6px}
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pg{display:block;border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
 .pg b{display:block;color:var(--deep)}.pg span{font-size:13.5px;color:var(--muted)}
@@ -85,7 +94,8 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
         <button class="chip" data-s="yes" aria-pressed="false">Confirmed</button>
         <input class="search" id="sq" type="search" placeholder="Search school, palika or district">
       </div>
-      <div class="scroll"><table><thead><tr><th>School</th><th>Palika · district</th><th>Status</th><th></th></tr></thead><tbody id="sRows"></tbody></table></div>
+      <div class="tools" style="margin-top:0"><button class="btn ghost" id="sOpen">Expand all</button><button class="btn ghost" id="sClose">Collapse all</button></div>
+      <div id="sGroups"></div>
       <div class="tools"><button class="btn ghost" id="dlS">Download school links (CSV)</button></div>
     </section>
     <section class="card" aria-labelledby="hG">
@@ -105,7 +115,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 "use strict";
 var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
 var SITE=location.origin, CONFIRM=SITE+"/form/preview/referral-directory.html?confirm=", SCHOOL=SITE+"/form/school.html?s=";
-var data=null, sView="all", started=false, timer=null;
+var data=null, sView="all", sOpen={}, started=false, timer=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function show(id){["loading","signedOut","noAccess","failed","app"].forEach(function(k){$(k).classList.toggle("hidden",k!==id);});}
@@ -148,7 +158,15 @@ function render(){
       '<td class="act"><button class="btn" data-cp="'+i+'">Copy link</button><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(CONFIRM+l._id+"&look=1")+'">View</a></td></tr>';}).join(""):'<tr><td colspan="6" class="note">No partner links yet.</td></tr>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-cp]"),function(b){b.onclick=function(){copy(CONFIRM+L[+b.getAttribute("data-cp")]._id,b);};});
   var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="all"||(sView==="yes")===!!s.at)&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
-  $("sRows").innerHTML=S.length?S.map(function(s,i){return '<tr><td class="nm">'+esc(s.name)+'</td><td class="sub">'+esc(s.palika)+' · '+esc(s.district)+'</td><td>'+(s.at?'<span class="tag t-yes">Confirmed '+esc(npt(s.at))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td class="act"><button class="btn" data-cs="'+esc(s.id)+'">Copy link</button></td></tr>';}).join(""):'<tr><td colspan="4" class="note">'+(sc.length?"No school matches.":"The school list could not be read; open the status page below.")+'</td></tr>';
+  // Adib 3 Dec 2026: schools grouped by district, each group can be expanded or collapsed (closed by default;
+  // a search opens the groups that match). The open/closed state is kept across the minute refresh.
+  var D={};sc.forEach(function(s){(D[s.district]=D[s.district]||{all:[],show:[]}).all.push(s);});S.forEach(function(s){D[s.district].show.push(s);});
+  var names=Object.keys(D).sort();
+  $("sGroups").innerHTML=!sc.length?'<p class="note">The school list could not be read; open the status page below.</p>':
+    names.filter(function(d){return D[d].show.length;}).map(function(d){var g=D[d],cf=g.all.filter(function(s){return s.at;}).length,isOpen=q?true:!!sOpen[d];
+      return '<details class="dg" data-d="'+esc(d)+'"'+(isOpen?' open':'')+'><summary>'+esc(d)+'<span class="cnt">'+cf+' of '+g.all.length+' confirmed'+(q||sView!=="all"?' · '+g.show.length+' shown':'')+'</span><span class="bar"><i style="width:'+Math.round(100*cf/g.all.length)+'%"></i></span></summary>'+
+      '<div class="scroll"><table><thead><tr><th>School</th><th>Palika</th><th>Status</th><th></th></tr></thead><tbody>'+g.show.map(function(s){return '<tr><td class="nm">'+esc(s.name)+'</td><td class="sub">'+esc(s.palika)+'</td><td>'+(s.at?'<span class="tag t-yes">Confirmed '+esc(npt(s.at))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td class="act"><button class="btn" data-cs="'+esc(s.id)+'">Copy link</button></td></tr>';}).join("")+'</tbody></table></div></details>';}).join("")||'<p class="note">No school matches.</p>';
+  Array.prototype.forEach.call(document.querySelectorAll(".dg"),function(x){x.addEventListener("toggle",function(){if(!q)sOpen[x.getAttribute("data-d")]=x.open;});});
   Array.prototype.forEach.call(document.querySelectorAll("[data-cs]"),function(b){b.onclick=function(){copy(SCHOOL+b.getAttribute("data-cs"),b);};});
   $("meta").textContent="Updated "+data.at.toLocaleTimeString("en-GB",{timeZone:"Asia/Kathmandu",hour:"2-digit",minute:"2-digit"})+" NPT · refreshes every minute";
 }
@@ -164,6 +182,8 @@ function pages(){
 }
 function wire(){
   $("showTest").onchange=render;$("sq").oninput=render;
+  $("sOpen").onclick=function(){data.schools.forEach(function(s){sOpen[s.district]=true;});render();};
+  $("sClose").onclick=function(){sOpen={};render();};
   Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){sView=b.getAttribute("data-s");Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});
   $("dlP").onclick=function(){csv("Service Directory partner links.csv",["Organisation","Kind","Created","Opened","Answers","Link"],data.links.map(function(l){return [l.orgName,l.test?"test":l.open?"live":"closed",npt(l.createdAt),npt(l.openedAt),l.answers,CONFIRM+l._id];}));};
   $("dlS").onclick=function(){csv("Service Directory school links.csv",["School","Palika","District","Confirmed","Link"],data.schools.map(function(s){return [s.name,s.palika,s.district,npt(s.at),SCHOOL+s.id];}));};
