@@ -8,7 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 RAIL_PAGES = ['legacy-dashboard.html', 'directory.html', 'grief.html',
               'review-current-v51/index.html', 'review-analytics-v48/index.html']
-MAIN = ['5Ws Reports', 'Referral Directory', 'Grief Mapping',
+MAIN = ['5Ws Reports', 'Service Directory', 'Grief Mapping',
+# 3 Dec 2026 (Adib): "Referral Directory" renamed "Service Directory".
         'Training &amp; orientation', 'Provider register', 'Service points']
 
 
