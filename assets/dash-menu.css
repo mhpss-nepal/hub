@@ -38,19 +38,22 @@ body.l2-frame .dm-manage nav a.dm-nosub{min-height:0;padding-top:10px;padding-bo
 /* the part of a page that a menu item opens is not hidden under the bar above it */
 body.l2-frame .l2f-content [id]{scroll-margin-top:84px}
 
-/* the rail is as tall as the screen below the bars above it, and the list scrolls inside it:
-   Manage never covers an item. --dm-top is the height of what sits above the rail. */
+/* the rail column keeps the height of its column (the colour runs to the foot of the page).
+   Inside it, .dm-stick holds the head, the list and Manage: it sticks to the top and is as tall as the
+   screen, so the list scrolls inside it and Manage is always at the foot of the screen.
+   --dm-top is how far the box sits below the top of the screen; assets/dash-menu.js keeps it up to
+   date. The values here are only the start, so nothing jumps before the script has run. */
+.dm-stick{display:flex;flex-direction:column;min-height:0}
 @media (min-width:761px){
-  #dashboard .sidebar{--dm-top:135px}
-  body.l2-frame .l2f-side{--dm-top:114px}
-  #dashboard .sidebar,
-  body.l2-frame .l2f-side{position:sticky;top:0;align-self:start;height:calc(100vh - var(--dm-top));height:calc(100dvh - var(--dm-top));box-sizing:border-box;overflow:hidden}
-  #dashboard .sidebar{padding-top:18px;padding-bottom:12px}
-  body.l2-frame .l2f-side{padding-top:18px;padding-bottom:12px}
-  #dashboard .sidebar > h2,#dashboard .sidebar > p,
-  body.l2-frame .l2f-side > h2,body.l2-frame .l2f-side > .l2f-scope{flex:none}
+  #dashboard .sidebar{--dm-top:135px;padding-top:18px;padding-bottom:0}
+  body.l2-frame .l2f-side{--dm-top:114px;padding-top:18px;padding-bottom:0}
+  .dm-stick{position:sticky;top:0;flex:none;box-sizing:border-box;padding-bottom:12px;height:calc(100vh - var(--dm-top,0px));height:calc(100dvh - var(--dm-top,0px))}
+  .dm-stick > h2,.dm-stick > p,.dm-stick > .l2f-scope{flex:none}
   body.l2-frame .l2f-side .l2f-scope{margin:6px 0 4px;min-height:0}
-  #dashboard .sidebar > p{margin:6px 0 4px}
+  #dashboard .sidebar .dm-stick > p{margin:6px 0 4px}
+}
+@media (max-width:760px){
+  #dashboard .sidebar.open .dm-stick,body.l2-frame .l2f-side.open .dm-stick{flex:1 1 auto}
 }
 /* compact menu items: the small line moves to the item's title; it stays in the Manage panel */
 #dashboard .sidebar nav.dm-nav a,

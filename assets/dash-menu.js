@@ -99,6 +99,29 @@
   }
   var GEAR = '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>';
 
+  /* --dm-top: how far the sticky box sits below the top of the screen. At the top of the page the box is
+     as tall as the screen minus that; once the page has scrolled it is 0 and the box fills the screen. */
+  var sticks = [], queued = false, listening = false;
+  function measure(st) {
+    var rail = st.parentNode;
+    if (!rail || !rail.style || !st.getBoundingClientRect || st.offsetParent === null) return;
+    rail.style.setProperty("--dm-top", Math.max(0, Math.round(st.getBoundingClientRect().top)) + "px");
+  }
+  function measureAll() { queued = false; sticks.forEach(measure); }
+  function later() {
+    if (queued) return; queued = true;
+    (root.requestAnimationFrame || function (f) { return setTimeout(f, 16); })(measureAll);
+  }
+  function track(st) {
+    if (!st || !st.classList || !st.classList.contains("dm-stick")) return;
+    if (sticks.indexOf(st) < 0) sticks.push(st);
+    measure(st);
+    if (!listening && root.addEventListener) {
+      listening = true;
+      root.addEventListener("scroll", later, { passive: true });
+      root.addEventListener("resize", later);
+    }
+  }
   function render(o) {
     var d = o.doc || root.document, admin = !!o.admin, base = o.base || "";
     function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
@@ -132,6 +155,7 @@
     var nav = o.nav;
     nav.classList.add("dm-nav");
     nav.replaceChildren();
+    track(nav.parentNode);
     menuGroups(admin).forEach(function (g) {
       var box = el("div", "dm-grp"), title = i18n(el("div", "dm-gt", tr(g.group.i18n, g.group.name)), g.group.i18n);
       title.id = "dm-g-" + g.group.key;

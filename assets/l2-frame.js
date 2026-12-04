@@ -82,7 +82,9 @@
     settle();
   });
   if (document.readyState === "complete") settle(); else window.addEventListener("load", settle);
-  side.append(el("h2", null, "MHPSS Nepal"), scope, nav, host);
+  var stick = el("div", "dm-stick");
+  stick.append(el("h2", null, "MHPSS Nepal"), scope, nav, host);
+  side.append(stick);
   var main = el("div", "l2f-main");
   var ctx = el("div", "l2f-context");
   var left = el("div"); left.style.display = "flex"; left.style.gap = "8px"; left.style.flexWrap = "wrap";

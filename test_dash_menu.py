@@ -184,19 +184,27 @@ class DashMenu(unittest.TestCase):
         self.assertIn("dm-nosub", read("assets/dash-menu.js"))
         self.assertRegex(read("assets/dash-menu.css"), r"a\.dm-nosub\{min-height:0")
 
-    def test_the_rail_is_as_tall_as_the_screen_and_the_list_scrolls_inside(self):
+    def test_the_rail_keeps_its_column_and_the_sticky_box_is_as_tall_as_the_screen(self):
         css = read("assets/dash-menu.css")
-        self.assertRegex(css, r"position:sticky;top:0;align-self:start;height:calc\(100vh - var\(--dm-top\)\)")
-        self.assertIn("height:calc(100dvh - var(--dm-top))", css)
+        self.assertRegex(css, r"\.dm-stick\{position:sticky;top:0;flex:none;[^}]*height:calc\(100vh - var\(--dm-top,0px\)\);height:calc\(100dvh - var\(--dm-top,0px\)\)\}")
         self.assertIn("--dm-top:135px", css)
         self.assertIn("--dm-top:114px", css)
+        # the rail itself has no height of its own, so its colour runs the full column
+        self.assertNotRegex(css, r"\.sidebar,\s*body\.l2-frame \.l2f-side\{[^}]*height:")
         self.assertRegex(css, r"\.dm-nav\{flex:1 1 auto;min-height:0;overflow-y:auto")
         self.assertRegex(css, r"\.dm-manage\{[^}]*flex:none")
+        # on a phone the box does not stick: the open menu scrolls inside the rail
+        self.assertRegex(css, r"max-width:760px\)\{\s*#dashboard \.sidebar\.open \.dm-stick")
         # compact items: the small line is hidden in the menu and kept as the item's title
         self.assertRegex(css, r"nav\.dm-nav a small[^{]*\{display:none!important\}")
         self.assertIn("min-height:42px", css)
         self.assertIn("min-height:44px", css)
-        self.assertIn('setAttribute("title", c.textContent)', read("assets/dash-menu.js"))
+        js = read("assets/dash-menu.js")
+        self.assertIn('setAttribute("title", c.textContent)', js)
+        for needle in ('setProperty("--dm-top"', 'getBoundingClientRect().top', '"scroll", later, { passive: true }', '"resize", later', "requestAnimationFrame"):
+            self.assertIn(needle, js, needle)
+        self.assertIn('class="dm-stick"', read("index.html"))
+        self.assertIn('el("div", "dm-stick")', read("assets/l2-frame.js"))
 
     def test_the_manage_button(self):
         a = {x[0]: x[1:] for x in self.d["actions"]}
