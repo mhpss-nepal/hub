@@ -173,11 +173,12 @@ class DashMenu(unittest.TestCase):
         self.assertIn('addEventListener("hashchange"', frame)
         self.assertIn("scrollIntoView", frame)
         self.assertIn("scroll-margin-top", read("assets/dash-menu.css"))
-        # the renamed item keeps its Nepali label; the new names are English only
+        # the renamed item keeps its Nepali label; the new names carry a Nepali machine draft since
+        # 4 Dec 2026 (nepali-menu-4des2026), so each has one English and one Nepali entry
         t = read("assets/i18n-strings.js")
         for k in ("dm.directory.t", "dm.dir-links.t", "dm.dir-links.s", "dm.dir-shn.t", "dm.dir-shn.s", "dm.dir-pages.t", "dm.dir-pages.s"):
             self.assertGreaterEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
-        self.assertEqual(len(re.findall(r'"dm\.dir-shn\.t":', t)), 1)
+        self.assertEqual(len(re.findall(r'"dm\.dir-shn\.t":', t)), 2)
         self.assertEqual(len(re.findall(r'"dm\.directory\.t":', t)), 2)
 
     def test_a_row_without_a_small_line_is_not_tall(self):
@@ -242,10 +243,14 @@ class DashMenu(unittest.TestCase):
             self.assertEqual(self.items[k]["blurb"], "", k)
         self.assertIn('el("nav", "dm-panel")', read("assets/dash-menu.js"))   # panel links wear the rail's own link style
 
-    def test_new_keys_are_in_the_dictionary_in_english_only(self):
+    def test_new_keys_are_in_the_dictionary_in_english_and_nepali(self):
+        # since 4 Dec 2026 (nepali-menu-4des2026) each has one English entry and one Nepali
+        # machine draft, declared in _meta.source.machine
         t = read("assets/i18n-strings.js")
+        machine = t[t.index("source: { machine: ["):t.index("human: [", t.index("source: { machine: ["))]
         for k in ("dm.grp.reports", "dm.grp.directory", "dm.grp.events", "dm.manage", "dm.archive"):
-            self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
+            self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 2, k)
+            self.assertIn('"%s",' % k, machine)
 
 
 if __name__ == "__main__":
