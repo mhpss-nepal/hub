@@ -1,0 +1,69 @@
+/* =====================================================================
+   MHPSS Nepal hub -- plain labels (4 Dec 2026)
+   ---------------------------------------------------------------------
+   Loaded last on the hub pages. It changes the type of labels only:
+   sentence case, no tracked capitals, no pill above a title, and text of
+   three lines or fewer left-aligned (refine-hub.js measures it).
+   Colours, layout and components stay as they are.
+   ===================================================================== */
+
+/* 1. Labels, tags, column headings, field labels, rail labels */
+.badge,
+.guide-eyebrow,
+.house-eyebrow,
+.hero .brand,
+.kpi span,
+.filters label,
+label.f,
+.rd-look-sel span,
+.palist .dh,
+.rd-look-card .gr h4,
+.navgroup,
+.l2f-group,
+th,
+.rd-heat th{
+  text-transform:none !important;
+  letter-spacing:0 !important;
+}
+/* Capitals set as small print become sentence case a little larger. */
+.badge{font-size:12px !important}
+.kpi span{font-size:13px !important;font-weight:700 !important}
+.filters label,label.f,.rd-look-sel span{font-size:13px !important;font-weight:700 !important}
+.palist .dh{font-size:13px !important}
+.rd-look-card .gr h4{font-size:14px !important}
+.navgroup,.l2f-group{font-size:12.5px !important;font-weight:700 !important}
+th{font-size:13px !important}
+.rd-heat th{font-size:11.5px !important}
+.guide-eyebrow,.house-eyebrow{font-size:14px !important;font-weight:650 !important}
+
+/* 2. The pill above a title becomes a plain line of text. */
+.eyebrow{
+  display:block !important;
+  background:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  padding:0 !important;
+  margin:0 0 6px !important;
+  color:var(--muted,#52647a) !important;
+  font-size:14px !important;
+  font-weight:600 !important;
+  text-transform:none !important;
+  letter-spacing:0 !important;
+}
+
+/* 3. Text of three lines or fewer is left-aligned; longer text keeps its
+   justified setting, never hyphenated. */
+/* Specificity is raised on purpose: page rules such as .l2x .rd-card .meta
+   carry !important and would otherwise win. */
+html body .fx-short.fx-short.fx-short.fx-short{text-align:left !important}
+
+/* Group heads (district names) and the line under the page title. */
+.l2x table.rd-heat tr.dist td,
+.l2x .rd-look-list .dh,
+header.top .sub{
+  text-transform:none !important;
+  letter-spacing:0 !important;
+}
+.l2x table.rd-heat tr.dist td,
+.l2x .rd-look-list .dh{font-size:13px !important}
+header.top .sub{font-size:14px !important}

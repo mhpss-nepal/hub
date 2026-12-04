@@ -1,0 +1,58 @@
+/* =====================================================================
+   MHPSS Nepal hub -- frame palette (6 Dec 2026)
+   Loaded after assets/refine-hub.css. Re-colours the FRAME only, with the
+   values of the public website: cream page, teal rail and headings, sand
+   frame lines, amber marker on the active rail item and amber focus ring
+   on frame controls. Cards, tiles, chips, buttons inside cards, service
+   layer dots, the grief purple scale and the --wh* tokens are not touched.
+   Contrast pairs are listed in the hand-over report of this layer.
+   ===================================================================== */
+
+/* page background (screen only, so printouts stay on white paper) */
+@media screen{
+  html,body{background:#fbf7f0!important}
+  body.l2-frame .l2f-main{background:#fbf7f0!important}
+}
+
+/* rail: Layer 2 frame and the dashboard view of the home page */
+body.l2-frame .l2f-side,
+#dashboard .sidebar{background:#0e3b43!important}
+body.l2-frame .l2f-side nav a.active,
+#dashboard .sidebar nav .active{background:#fff!important;color:#0e3b43!important;box-shadow:inset 5px 0 0 #e8a33d!important}
+
+/* page headings */
+.hero h1,
+.visual-guide .guide-heading h1,
+#dashboard .house-heading h1,
+body.l2-frame .l2f-content header.top h1,
+body.l2-frame .l2f-content h1{color:#0e3b43!important;font-family:'Mukta','Noto Sans Devanagari',system-ui,sans-serif!important}
+
+/* frame lines and outline buttons outside the cards */
+body.l2-frame .l2f-bar,
+body.l2-frame .l2f-context,
+#dashboard .dashbar,
+#dashboard .dashcontext{border-color:#eee3d3!important}
+body.l2-frame .l2f-back,
+body.l2-frame .l2f-context button,
+.subpage>.back,
+#dashboard .dashbar>.back,
+#dashboard .dashcontext>button{color:#0e3b43!important;border-color:#eadcc6!important}
+
+/* focus ring on frame controls. On the teal rail the amber ring stands
+   alone (5.6:1); on white and cream an outer teal ring carries the
+   contrast (amber alone is about 2:1 there). */
+body.l2-frame .l2f-side a:focus-visible,
+#dashboard .sidebar button:focus-visible,
+#dashboard .sidebar a:focus-visible{outline:3px solid #e8a33d!important;outline-offset:2px!important;box-shadow:none}
+body.l2-frame .l2f-side nav a.active:focus-visible,
+#dashboard .sidebar nav .active:focus-visible{box-shadow:inset 5px 0 0 #e8a33d!important}
+body.l2-frame .l2f-back:focus-visible,
+body.l2-frame .l2f-context button:focus-visible,
+.subpage>.back:focus-visible,
+#dashboard .dashbar>.back:focus-visible,
+#dashboard .dashcontext>button:focus-visible{outline:2px solid transparent!important;outline-offset:0!important;box-shadow:0 0 0 3px #e8a33d,0 0 0 5px #0e3b43!important}
+
+/* status sorted: "Not yet confirmed" on the Service Directory is a note,
+   not an action, so it reads as plain text */
+.l2x .rd-status .chip.warn[data-i18n="rdd.notConf"],
+.rd-status .chip.warn[data-i18n="rdd.notConf"]{background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:#7a4b00!important;font-size:inherit!important;font-weight:600!important}
