@@ -56,7 +56,7 @@ class LayerTwoFrame(unittest.TestCase):
         f = read("assets/l2-frame.js")
         self.assertIn("sessionStorage", f)
         self.assertIn("/access/me", f)
-        self.assertIn("current: page", f)      # the current page is marked in the menu, from the registry
+        self.assertIn("DASH_MENU.resolve(page, location.hash)", f)      # the current item comes from the registry: page and #id
         self.assertIn("'all organisations'", read("assets/landing.js"))
         self.assertIn("BaselineAuth.onChange", f.split("var waits")[1])
         land = read("assets/landing.js")

@@ -43,8 +43,45 @@
   admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
   var admNav = el("div"); admNav.append(admA); adm.append(admNav);
   var host = el("div", "dm-manage");
-  function paint() { window.DASH_MENU.render({ nav: nav, host: host, admin: isAdmin, current: page, base: BASE, adminNode: adm }); }
+  function paint() { window.DASH_MENU.render({ nav: nav, host: host, admin: isAdmin, current: window.DASH_MENU.resolve(page, location.hash), base: BASE, adminNode: adm }); }
   paint();
+  /* Two menu items can open the same page at different places (#id). The page draws its content after
+     sign-in, so the scroll waits until the page has been quiet for a moment, scrolls, and corrects once
+     more if the content above moves; it stops at the first wheel, touch or key press. */
+  var settleTimer = null, settleObs = null, settleStop = null;
+  function settle() {
+    var id = (location.hash || "").replace(/^#/, "");
+    if (settleStop) settleStop();
+    if (!id || !window.DASH_MENU.hasHash(id)) return;
+    var until = Date.now() + 8000, last = null;
+    function go() {
+      var t = document.getElementById(id);
+      if (t && t.getClientRects().length) {
+        var top = Math.round(t.getBoundingClientRect().top + window.pageYOffset);
+        if (top !== last) { last = top; t.scrollIntoView(); }
+      }
+      if (Date.now() > until) settleStop();
+    }
+    function kick() { clearTimeout(settleTimer); settleTimer = setTimeout(go, 350); }
+    settleStop = function () {
+      clearTimeout(settleTimer); if (settleObs) settleObs.disconnect(); settleObs = null; settleStop = null;
+      ["wheel", "touchstart", "keydown"].forEach(function (e) { window.removeEventListener(e, settleStop0, true); });
+    };
+    var settleStop0 = function () { if (settleStop) settleStop(); };
+    ["wheel", "touchstart", "keydown"].forEach(function (e) { window.addEventListener(e, settleStop0, { capture: true, passive: true }); });
+    if (window.MutationObserver) {
+      settleObs = new MutationObserver(kick);
+      settleObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    }
+    kick();
+  }
+  window.addEventListener("hashchange", function () {
+    var a = document.activeElement, k = a && a.getAttribute && a.getAttribute("data-house");
+    paint();
+    if (k) { var n = nav.querySelector('[data-house="' + k + '"]') || host.querySelector('[data-house="' + k + '"]'); if (n) n.focus(); }
+    settle();
+  });
+  if (document.readyState === "complete") settle(); else window.addEventListener("load", settle);
   side.append(el("h2", null, "MHPSS Nepal"), scope, nav, host);
   var main = el("div", "l2f-main");
   var ctx = el("div", "l2f-context");

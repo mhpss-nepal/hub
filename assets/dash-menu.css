@@ -30,3 +30,10 @@
 .dm-manage .dm-admin .adminnav,.dm-manage .dm-admin .l2f-admin{border:0;margin:0;padding:0}
 .dm-manage .dm-admin button{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;margin:3px 0}
 .dm-manage .dm-sub{margin:10px 12px 2px;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;opacity:.78}
+
+/* a row with no small line is only as tall as its name */
+#dashboard .dm-manage nav a.dm-nosub,
+body.l2-frame .dm-manage nav a.dm-nosub{min-height:0;padding-top:10px;padding-bottom:10px}
+
+/* the part of a page that a menu item opens is not hidden under the bar above it */
+body.l2-frame .l2f-content [id]{scroll-margin-top:84px}

@@ -31,7 +31,7 @@ class DirectoryLinks(unittest.TestCase):
     def test_listed_in_frame_and_directory_page(self):
         menu = (HERE / "assets" / "dash-menu.js").read_text(encoding="utf-8")   # 4 Dec 2026: the frame's menu rows live in the registry
         self.assertIn('{ key: "dir-links"', menu)
-        self.assertIn('name: "Service Directory links"', menu)
+        self.assertIn('name: "Links per organisation"', menu)
         self.assertIn('href="directory-links.html"', (HERE / "directory.html").read_text(encoding="utf-8"))
 
 

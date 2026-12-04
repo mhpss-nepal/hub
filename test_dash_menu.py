@@ -52,7 +52,7 @@ class DashMenu(unittest.TestCase):
     def test_a_menu_order_is_the_agreed_one(self):
         groups = [(g["title"], g["items"]) for g in self.d["admin_main"]["groups"]]
         self.assertEqual(groups, [("Reports", ["5ws", "training", "grief"]),
-                                  ("Service Directory", ["directory", "dir-links"]),
+                                  ("Service Directory", ["dir-links", "directory", "dir-shn"]),
                                   ("Events", ["msp-tot"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits"])
         self.assertEqual(self.d["admin_main"]["arch"], ["baseline", "sample"])
@@ -129,7 +129,7 @@ class DashMenu(unittest.TestCase):
             if it.get("tab"):
                 self.assertIn(k, data_keys, "%s has no home to open in the main dashboard" % k)
             else:
-                target = it["href"].split("?")[0]
+                target = it["href"].split("#")[0].split("?")[0]
                 self.assertTrue((ROOT / target).exists() or (ROOT / target / "index.html").exists(), "%s -> %s" % (k, target))
         # the old per-house flags stay as they were: the registry and the houses agree
         for k in re.findall(r"\{key:'([a-z0-9-]+)',adminOnly:true", homes):
@@ -138,8 +138,49 @@ class DashMenu(unittest.TestCase):
             self.assertEqual(self.items[k]["status"], "parked", k)
         # names in the registry are the names the houses show
         for k, name in re.findall(r"\{key:'([a-z0-9-]+)'(?:[^{}]|\{[^{}]*\})*?name:'([^']+)'", homes.split("function nav(")[0]):
-            if k in self.items:
+            if k in self.items and k != "directory":  # the menu says "Directory"; the page title is unchanged
                 self.assertEqual(self.items[k]["name"], name, k)
+
+    def test_service_directory_group_and_its_anchors(self):
+        items = [i for i in self.d["registry"] if i["group"] == "directory"]
+        self.assertEqual([(i["key"], i["order"]) for i in sorted(items, key=lambda i: i["order"])],
+                         [("dir-links", 10), ("directory", 20), ("dir-shn", 30)])
+        self.assertTrue(self.items["dir-links"]["adminOnly"])
+        self.assertTrue(self.items["dir-shn"]["adminOnly"])
+        self.assertFalse(self.items["directory"].get("adminOnly"))
+        for admin, want in (("other", ["directory"]), ("admin", ["dir-links", "directory", "dir-shn"])):
+            for mode in ("main", "frame"):
+                got = [g["items"] for g in self.d["%s_%s" % (admin, mode)]["groups"] if g["title"] == "Service Directory"]
+                self.assertEqual(got, [want], (admin, mode))
+        # the two anchors are ids that exist on the page they point to
+        page = read("directory-links.html")
+        for key, hid in (("dir-links", "hP"), ("dir-shn", "hS")):
+            self.assertEqual(self.items[key]["hash"], hid)
+            self.assertTrue(self.items[key]["href"].endswith("directory-links.html#" + hid), key)
+            self.assertIn('id="%s"' % hid, page, hid)
+        self.assertIn('data-l2-page="dir-links"', page)
+        # the current item follows the page and the #id (the frame asks the registry again on hashchange)
+        r = self.d["resolve"]
+        self.assertEqual(r["dir-links|"], "dir-links")
+        self.assertEqual(r["dir-links|#hP"], "dir-links")
+        self.assertEqual(r["dir-links|#hS"], "dir-shn")
+        self.assertEqual(r["dir-links|#unknown"], "dir-links")
+        self.assertEqual(r["directory|"], "directory")
+        self.assertEqual(r["grief|#hS"], "grief")
+        frame = read("assets/l2-frame.js")
+        self.assertIn('addEventListener("hashchange"', frame)
+        self.assertIn("scrollIntoView", frame)
+        self.assertIn("scroll-margin-top", read("assets/dash-menu.css"))
+        # the renamed item keeps its Nepali label; the new names are English only
+        t = read("assets/i18n-strings.js")
+        for k in ("dm.directory.t", "dm.dir-links.t", "dm.dir-links.s", "dm.dir-shn.t", "dm.dir-shn.s"):
+            self.assertGreaterEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
+        self.assertEqual(len(re.findall(r'"dm\.dir-shn\.t":', t)), 1)
+        self.assertEqual(len(re.findall(r'"dm\.directory\.t":', t)), 2)
+
+    def test_a_row_without_a_small_line_is_not_tall(self):
+        self.assertIn("dm-nosub", read("assets/dash-menu.js"))
+        self.assertRegex(read("assets/dash-menu.css"), r"a\.dm-nosub\{min-height:0")
 
     def test_the_manage_button(self):
         a = {x[0]: x[1:] for x in self.d["actions"]}

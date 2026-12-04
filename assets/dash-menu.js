@@ -15,6 +15,9 @@
    tab        opens a section inside index.html (a button in the main rail,
               a link to index.html?view=dashboard&house=<key> elsewhere)
    href       a page of its own (relative to the hub folder)
+   hash       the part of that page the item opens (an id on the page); two items may share a page
+   page       the data-l2-page of the page the item lives on, when it is not the item's own key
+   tkey/skey  dictionary keys of the name and the small line, when they are not l2f.<key>.t / .s
    ===================================================================== */
 (function (root) {
   "use strict";
@@ -30,8 +33,9 @@
     { key: "5ws",           group: "reports",   order: 10, status: "menu",    name: "5Ws Reports",               blurb: "Activities by place and type",        tab: true },
     { key: "training",      group: "reports",   order: 20, status: "menu",    name: "Training & orientation",    blurb: "Sessions and participants",           tab: true },
     { key: "grief",         group: "reports",   order: 30, status: "menu",    name: "Grief Mapping",             blurb: "By palika · totals only",         href: "grief.html" },
-    { key: "directory",     group: "directory", order: 10, status: "menu",    name: "Service Directory",         blurb: "Who offers what, by palika",          href: "directory.html" },
-    { key: "dir-links",     group: "directory", order: 20, status: "menu",    name: "Service Directory links",   blurb: "Partner and school links · status", href: "directory-links.html", adminOnly: true },
+    { key: "dir-links",     group: "directory", order: 10, status: "menu",    name: "Links per organisation",    blurb: "Confirmation link for each organisation", href: "directory-links.html#hP", hash: "hP", adminOnly: true, tkey: "dm.dir-links.t", skey: "dm.dir-links.s" },
+    { key: "directory",     group: "directory", order: 20, status: "menu",    name: "Directory",                 blurb: "Who offers what, by palika",          href: "directory.html", tkey: "dm.directory.t" },
+    { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-links.html#hS", hash: "hS", page: "dir-links", adminOnly: true, tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
@@ -51,7 +55,12 @@
     "dm.grp.directory": "Service Directory",
     "dm.grp.events": "Events",
     "dm.manage": "Manage",
-    "dm.archive": "Archive"
+    "dm.archive": "Archive",
+    "dm.directory.t": "Directory",
+    "dm.dir-links.t": "Links per organisation",
+    "dm.dir-links.s": "Confirmation link for each organisation",
+    "dm.dir-shn.t": "School Health Nurses",
+    "dm.dir-shn.s": "School links and confirmation"
   };
   /* English text for the new keys. Nepali is left out on purpose: the page
      shows the English text until a Nepali line is added to the dictionary. */
@@ -69,6 +78,15 @@
     }).filter(function (g) { return g.items.length; });
   }
   function listFor(status, admin) { return sorted(ITEMS.filter(function (it) { return it.status === status && seen(it, admin); })); }
+  /* which item is current: the page, and the part of it that is open (the #id in the address) */
+  function resolve(page, hash) {
+    var h = String(hash || "").replace(/^#/, "");
+    var here = sorted(ITEMS.filter(function (it) { return (it.page || it.key) === page; }));
+    if (!here.length) return page;
+    if (h) for (var i = 0; i < here.length; i++) if (here[i].hash === h) return here[i].key;
+    return here[0].key;
+  }
+  function hasHash(h) { return ITEMS.some(function (it) { return it.hash === h; }); }
   function find(key) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === key) return ITEMS[i]; return null; }
 
   /* ---- drawing -------------------------------------------------------- */
@@ -83,8 +101,9 @@
     function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function i18n(node, key) { node.setAttribute("data-i18n", key); return node; }
     function label(it) {
-      return [i18n(el("span", null, tr("l2f." + it.key + ".t", it.name)), "l2f." + it.key + ".t"),
-              it.blurb ? i18n(el("small", null, tr("l2f." + it.key + ".s", it.blurb)), "l2f." + it.key + ".s") : null];
+      var tk = it.tkey || "l2f." + it.key + ".t", sk = it.skey || "l2f." + it.key + ".s";
+      return [i18n(el("span", null, tr(tk, it.name)), tk),
+              it.blurb ? i18n(el("small", null, tr(sk, it.blurb)), sk) : null];
     }
     function item(it, cls, asTab) {
       var n;
@@ -96,6 +115,7 @@
         n.setAttribute("href", base + (it.tab ? "index.html?view=dashboard&house=" + it.key : it.href));
       }
       n.setAttribute("data-house", it.key);
+      if (!it.blurb) n.classList.add("dm-nosub");
       label(it).forEach(function (c) { if (c) n.appendChild(c); });
       if (o.current === it.key) { n.classList.add("active"); n.setAttribute("aria-current", "page"); }
       return n;
@@ -155,7 +175,7 @@
     GROUPS: GROUPS, STATUSES: STATUSES, ITEMS: ITEMS,
     menuGroups: menuGroups, manageList: function (a) { return listFor("manage", a); },
     archiveList: function (a) { return listFor("archive", a); },
-    find: find, groupIndex: groupIndex, render: render
+    find: find, groupIndex: groupIndex, resolve: resolve, hasHash: hasHash, render: render
   });
 
   /* the styles travel with the script */
