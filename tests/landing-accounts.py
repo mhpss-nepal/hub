@@ -30,10 +30,10 @@ with sync_playwright() as p:
     page.wait_for_function("document.getElementById('dashboardStatus').textContent.startsWith('Complete authorized')")
     page.wait_for_function("document.getElementById('dashboardFrame').contentDocument?.getElementById('stats')?.textContent.includes('Reports loaded')")
     if role=='manager':print('CHART GEOMETRY',page.locator('#dashboardFrame').evaluate("f=>[...f.contentDocument.querySelectorAll('#analysis-primary>*,#ovcols>*')].map(x=>({cls:x.className,display:getComputedStyle(x).display,rect:x.getBoundingClientRect().toJSON()}))"))
-    check(f'{width} {role} sidebar exact',page.locator('#dashNav button').count()==len(sections));check(f'{width} {role} no shell overflow',page.locator('#dashboardFrame').evaluate('(f)=>f.contentDocument.documentElement.scrollWidth===f.contentWindow.innerWidth'))
+    check(f'{width} {role} sidebar exact',page.locator('#dashNav button').evaluate_all('(es)=>es.map(e=>e.dataset.house)')==['5ws','training']);check(f'{width} {role} no shell overflow',page.locator('#dashboardFrame').evaluate('(f)=>f.contentDocument.documentElement.scrollWidth===f.contentWindow.innerWidth'))
     if role=='coordinator':
      if width==390:page.locator('#menuToggle').click()
-     page.locator('#dashNav button').nth(1).click();check(f'{width} gbv not self granted','not commissioned' in page.locator('#dashOther').inner_text())
+     page.goto(origin+'/?view=dashboard&house=gbv');page.wait_for_selector('#dashOther .house-status');check(f'{width} gbv not self granted','not commissioned' in page.locator('#dashOther').inner_text())  # gbv is parked: reached by ?house=gbv, not through the menu
     if role=='admin':
      if width==390:page.locator('#menuToggle').click()
      page.locator('#openAdmin').click();page.wait_for_function("document.getElementById('dashboardStatus').textContent.startsWith('Complete authorized operational')")

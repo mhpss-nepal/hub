@@ -1,0 +1,69 @@
+/* MHPSS Nepal -- dashboard menu: groups, and the Manage button at the foot of the rail.
+   No colour of its own: the rail's colours, the active mark and the focus ring all come from
+   the rail it sits in (assets/palet-bingkai.css). The panel's links are inside a <nav>, so they
+   take the rail's own link style. Labels in sentence case. */
+
+/* the rail is a column: the menu takes the room that is left and scrolls inside it,
+   Manage stays at the foot */
+@media (min-width:761px){
+  #dashboard .sidebar,
+  body.l2-frame .l2f-side{display:flex;flex-direction:column}
+}
+@media (max-width:760px){
+  #dashboard .sidebar.open,
+  body.l2-frame .l2f-side.open{display:flex;flex-direction:column;overflow:hidden}
+  .dm-manage .dm-panel{max-height:calc(65dvh - 96px)}
+}
+.dm-nav{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 4px;margin:0 -4px}
+
+.dm-grp{margin:0}
+.dm-gt{margin:10px 10px 2px;font-size:12.5px;font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;color:inherit;opacity:.78}
+
+/* Manage: pinned at the foot of the rail, and at the foot of the screen on a long page */
+.dm-manage{position:sticky;bottom:0;z-index:3;flex:none;margin-top:auto;padding:8px 0 4px;background:inherit;border-top:1px solid rgb(255 255 255 / .22)}
+.dm-manage .dm-gear{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;margin:0;padding:6px 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
+.dm-manage .dm-gear:hover,.dm-manage .dm-gear[aria-expanded="true"]{background:rgb(255 255 255 / .1)}
+.dm-manage .dm-gear:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.dm-manage .dm-gear svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dm-manage .dm-panel{position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;padding:6px;background:inherit;border:1px solid rgb(255 255 255 / .22);border-radius:9px;max-height:min(60dvh,440px);overflow-y:auto;box-sizing:border-box}
+.dm-manage .dm-panel[hidden]{display:none}
+.dm-manage .dm-admin .adminnav,.dm-manage .dm-admin .l2f-admin{border:0;margin:0;padding:0}
+.dm-manage .dm-admin button{display:block;width:100%;text-align:left;background:transparent;color:inherit;border:0;margin:3px 0}
+.dm-manage .dm-sub{margin:10px 12px 2px;font-size:12.5px;font-weight:700;letter-spacing:0;text-transform:none;opacity:.78}
+
+/* a row with no small line is only as tall as its name */
+#dashboard .dm-manage nav a.dm-nosub,
+body.l2-frame .dm-manage nav a.dm-nosub{min-height:0;padding-top:10px;padding-bottom:10px}
+
+/* the part of a page that a menu item opens is not hidden under the bar above it */
+body.l2-frame .l2f-content [id]{scroll-margin-top:84px}
+
+/* the rail column keeps the height of its column (the colour runs to the foot of the page).
+   Inside it, .dm-stick holds the head, the list and Manage: it sticks to the top and is as tall as the
+   screen, so the list scrolls inside it and Manage is always at the foot of the screen.
+   --dm-top is how far the box sits below the top of the screen; assets/dash-menu.js keeps it up to
+   date. The values here are only the start, so nothing jumps before the script has run. */
+.dm-stick{display:flex;flex-direction:column;min-height:0;background:inherit}
+@media (min-width:761px){
+  #dashboard .sidebar{--dm-top:135px;padding-top:18px;padding-bottom:0}
+  body.l2-frame .l2f-side{--dm-top:114px;padding-top:18px;padding-bottom:0}
+  .dm-stick{position:sticky;top:0;flex:none;box-sizing:border-box;padding-bottom:12px;height:calc(100vh - var(--dm-top,0px));height:calc(100dvh - var(--dm-top,0px))}
+  .dm-stick > h2,.dm-stick > p,.dm-stick > .l2f-scope{flex:none}
+  body.l2-frame .l2f-side .l2f-scope{margin:6px 0 4px;min-height:0}
+  #dashboard .sidebar .dm-stick > p{margin:6px 0 4px}
+}
+@media (max-width:760px){
+  #dashboard .sidebar.open .dm-stick,body.l2-frame .l2f-side.open .dm-stick{flex:1 1 auto}
+}
+/* compact menu items: the small line moves to the item's title; it stays in the Manage panel */
+#dashboard .sidebar nav.dm-nav a,
+#dashboard .sidebar nav.dm-nav button,
+body.l2-frame .l2f-side nav.dm-nav a{min-height:42px;padding:8px 12px;margin:2px 0;line-height:1.4}
+#dashboard .sidebar nav.dm-nav a small,
+#dashboard .sidebar nav.dm-nav button small,
+body.l2-frame .l2f-side nav.dm-nav a small{display:none!important}
+@media (max-width:760px){
+  #dashboard .sidebar nav.dm-nav a,
+  #dashboard .sidebar nav.dm-nav button,
+  body.l2-frame .l2f-side nav.dm-nav a{min-height:44px}
+}

@@ -1,0 +1,252 @@
+"""The dashboard menu has one registry and two rails (4 Dec 2026).
+
+The main dashboard rail (assets/instrument-homes.js) and the rail of the stand-alone
+Layer 2 pages (assets/l2-frame.js) both draw from assets/dash-menu.js. Adding an item
+means adding one row there. These tests keep a new row from breaking the menu:
+  a. both rails draw from the same registry, in the same order
+  b. every row has a valid group and status
+  c. archive, parked and manage items never appear in the main menu
+  d. administrator-only items never appear for anyone else, panel included
+  e. the direct links of parked and archive items still resolve
+They need node (the same one the repository's other .cjs tests use).
+"""
+import json, re, shutil, subprocess, unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+def read(p): return (ROOT / p).read_text(encoding="utf-8")
+
+
+class DashMenu(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        node = shutil.which("node")
+        if not node:
+            raise unittest.SkipTest("node is not installed")
+        cls.d = json.loads(subprocess.run([node, str(ROOT / "tests/dash-menu-check.cjs")], capture_output=True, text=True, check=True).stdout)
+        cls.items = {i["key"]: i for i in cls.d["registry"]}
+
+    def test_a_both_rails_draw_from_the_registry_in_the_same_order(self):
+        d = self.d
+        for admin in ("other", "admin"):
+            main, frame = d[admin + "_main"], d[admin + "_frame"]
+            self.assertEqual(main["groups"], frame["groups"], admin)
+            self.assertEqual(main["list"], frame["list"], admin)
+            self.assertEqual(main["arch"], frame["arch"], admin)
+        # neither rail keeps a list of its own
+        homes, frame = read("assets/instrument-homes.js"), read("assets/l2-frame.js")
+        self.assertIn("root.DASH_MENU.render(", homes)
+        self.assertIn("window.DASH_MENU.render(", frame)
+        self.assertNotIn("ITEMS", frame)
+        self.assertNotRegex(frame, r'\["(5ws|directory|grief|team)", "')
+        # and every page that wears the frame loads the registry first
+        for page in list(ROOT.glob("*.html")) + [ROOT / "review-analytics-v48/index.html"]:
+            s = page.read_text(encoding="utf-8")
+            m = re.search(r'<script src="([^"]*)assets/l2-frame\.js"', s)
+            if m:
+                self.assertIn('<script src="%sassets/dash-menu.js"></script>' % m.group(1), s, page.name)
+                self.assertLess(s.index("assets/dash-menu.js"), s.index("assets/l2-frame.js"), page.name)
+        idx = read("index.html")
+        self.assertLess(idx.index("assets/dash-menu.js"), idx.index("assets/instrument-homes.js"))
+
+    def test_a_menu_order_is_the_agreed_one(self):
+        groups = [(g["title"], g["items"]) for g in self.d["admin_main"]["groups"]]
+        self.assertEqual(groups, [("Reports", ["5ws", "training", "grief"]),
+                                  ("Service Directory", ["dir-links", "directory", "dir-shn", "dir-pages"]),
+                                  ("Events", ["msp-tot"])])
+        self.assertEqual(self.d["admin_main"]["list"], ["team", "visits"])
+        self.assertEqual(self.d["admin_main"]["arch"], ["baseline", "sample"])
+
+    def test_b_every_row_has_a_valid_group_and_status(self):
+        d = self.d
+        gkeys = [g["key"] for g in d["groups"]]
+        self.assertEqual(len(gkeys), len(set(gkeys)))
+        keys = [i["key"] for i in d["registry"]]
+        self.assertEqual(len(keys), len(set(keys)), "duplicate key")
+        for i in d["registry"]:
+            self.assertIn(i["status"], d["statuses"], i["key"])
+            if i["status"] == "menu":
+                self.assertIn(i["group"], gkeys, i["key"])
+            else:
+                self.assertIsNone(i["group"], "%s is not in the main menu, so it has no group" % i["key"])
+            self.assertTrue(bool(i.get("tab")) ^ bool(i.get("href")), "%s needs a tab or an href, not both" % i["key"])
+            self.assertTrue(i["name"], i["key"])
+        # order inside a group is unambiguous
+        for g in gkeys:
+            o = [i["order"] for i in d["registry"] if i["group"] == g]
+            self.assertEqual(len(o), len(set(o)), g)
+        # the groups of the menu are named by dictionary keys that exist in English
+        for g in d["groups"]:
+            self.assertIn(g["i18n"], re.findall(r'"(dm\.[a-z.]+)": "', read("assets/i18n-strings.js")))
+        self.assertTrue(d["frozen"])
+
+    def test_c_only_menu_items_reach_the_main_menu(self):
+        for admin in ("other", "admin"):
+            for mode in ("main", "frame"):
+                r = self.d["%s_%s" % (admin, mode)]
+                shown = [k for g in r["groups"] for k in g["items"]]
+                for k in shown:
+                    self.assertEqual(self.items[k]["status"], "menu", "%s in the %s menu" % (k, mode))
+                for k, it in self.items.items():
+                    if it["status"] == "menu" and (admin == "admin" or not it.get("adminOnly")):
+                        self.assertIn(k, shown, k)
+                    if it["status"] == "parked":
+                        self.assertNotIn(k, shown + r["list"] + r["arch"], k)
+                self.assertFalse(set(r["list"]) & set(r["arch"]))
+                self.assertTrue(all(self.items[k]["status"] == "manage" for k in r["list"]))
+                self.assertTrue(all(self.items[k]["status"] == "archive" for k in r["arch"]))
+        # tabs are buttons in the main rail and links elsewhere
+        self.assertEqual(self.d["admin_main"]["kinds"]["5ws"], "button")
+        self.assertEqual(self.d["admin_frame"]["kinds"]["5ws"], "a")
+
+    def test_d_admin_only_items_are_for_administrators_only(self):
+        for mode in ("main", "frame"):
+            r = self.d["other_" + mode]
+            seen = [k for g in r["groups"] for k in g["items"]] + r["list"] + r["arch"]
+            self.assertEqual([k for k in seen if self.items[k].get("adminOnly")], [], mode)
+            self.assertNotIn("Events", [g["title"] for g in r["groups"]])      # a group nobody can see is not drawn
+            self.assertIsNone(r["archTitle"])                                  # no Archive heading either
+            self.assertEqual(r["list"], ["team"])                              # Team and access is for everyone
+            self.assertTrue(r["adminInPanel"])                                  # the Administration node sits in the panel; the page hides it
+        self.assertEqual(self.d["admin_main"]["archTitle"], "Archive")
+
+    def test_d_the_administration_node_keeps_its_own_hide_switch(self):
+        land = read("assets/landing.js")
+        self.assertIn("$('adminNav').hidden=account?.role!=='admin'", land)
+        idx = read("index.html")
+        self.assertRegex(idx, r'<div class="dm-manage" id="dmManage"><div class="adminnav" id="adminNav" hidden><button id="openAdmin">')
+        frame = read("assets/l2-frame.js")
+        self.assertIn("adminNode:parent.ownerDocument.getElementById('adminNav')", read("assets/instrument-homes.js"))
+        self.assertIn("adm.hidden = !isAdmin;", frame)
+        self.assertIn("isAdmin = false; paint(); adm.hidden = true;", frame)
+
+    def test_e_direct_links_of_parked_and_archive_items_still_resolve(self):
+        homes = read("assets/instrument-homes.js")
+        data_keys = re.findall(r"\{key:'([a-z0-9-]+)'", homes.split("function nav(")[0])
+        landing = read("assets/landing.js")
+        self.assertIn("if(!ALL_HOMES.houses.some(h=>h.key===tab))tab='5ws'", landing)
+        for k, it in self.items.items():
+            if it.get("tab"):
+                self.assertIn(k, data_keys, "%s has no home to open in the main dashboard" % k)
+            else:
+                target = it["href"].split("#")[0].split("?")[0]
+                self.assertTrue((ROOT / target).exists() or (ROOT / target / "index.html").exists(), "%s -> %s" % (k, target))
+        # the old per-house flags stay as they were: the registry and the houses agree
+        for k in re.findall(r"\{key:'([a-z0-9-]+)',adminOnly:true", homes):
+            self.assertTrue(self.items[k].get("adminOnly"), k)
+        for k in re.findall(r"\{key:'([a-z0-9-]+)',hidden:true", homes):
+            self.assertEqual(self.items[k]["status"], "parked", k)
+        # names in the registry are the names the houses show
+        for k, name in re.findall(r"\{key:'([a-z0-9-]+)'(?:[^{}]|\{[^{}]*\})*?name:'([^']+)'", homes.split("function nav(")[0]):
+            if k in self.items and k != "directory":  # the menu says "Directory"; the page title is unchanged
+                self.assertEqual(self.items[k]["name"], name, k)
+
+    def test_service_directory_group_and_its_anchors(self):
+        items = [i for i in self.d["registry"] if i["group"] == "directory"]
+        self.assertEqual([(i["key"], i["order"]) for i in sorted(items, key=lambda i: i["order"])],
+                         [("dir-links", 10), ("directory", 20), ("dir-shn", 30), ("dir-pages", 40)])
+        self.assertTrue(self.items["dir-links"]["adminOnly"])
+        self.assertTrue(self.items["dir-shn"]["adminOnly"])
+        self.assertTrue(self.items["dir-pages"]["adminOnly"])
+        self.assertFalse(self.items["directory"].get("adminOnly"))
+        for admin, want in (("other", ["directory"]), ("admin", ["dir-links", "directory", "dir-shn", "dir-pages"])):
+            for mode in ("main", "frame"):
+                got = [g["items"] for g in self.d["%s_%s" % (admin, mode)]["groups"] if g["title"] == "Service Directory"]
+                self.assertEqual(got, [want], (admin, mode))
+        # the two anchors are ids that exist on the page they point to
+        page = read("directory-links.html")
+        for key, hid in (("dir-links", "hP"), ("dir-shn", "hS"), ("dir-pages", "hG")):
+            self.assertEqual(self.items[key]["hash"], hid)
+            self.assertTrue(self.items[key]["href"].endswith("directory-links.html#" + hid), key)
+            self.assertIn('id="%s"' % hid, page, hid)
+        self.assertIn('data-l2-page="dir-links"', page)
+        # the current item follows the page and the #id (the frame asks the registry again on hashchange)
+        r = self.d["resolve"]
+        self.assertEqual(r["dir-links|"], "dir-links")
+        self.assertEqual(r["dir-links|#hP"], "dir-links")
+        self.assertEqual(r["dir-links|#hS"], "dir-shn")
+        self.assertEqual(r["dir-links|#hG"], "dir-pages")
+        self.assertEqual(r["dir-links|#unknown"], "dir-links")
+        self.assertEqual(r["directory|"], "directory")
+        self.assertEqual(r["grief|#hS"], "grief")
+        frame = read("assets/l2-frame.js")
+        self.assertIn('addEventListener("hashchange"', frame)
+        self.assertIn("scrollIntoView", frame)
+        self.assertIn("scroll-margin-top", read("assets/dash-menu.css"))
+        # the renamed item keeps its Nepali label; the new names are English only
+        t = read("assets/i18n-strings.js")
+        for k in ("dm.directory.t", "dm.dir-links.t", "dm.dir-links.s", "dm.dir-shn.t", "dm.dir-shn.s", "dm.dir-pages.t", "dm.dir-pages.s"):
+            self.assertGreaterEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
+        self.assertEqual(len(re.findall(r'"dm\.dir-shn\.t":', t)), 1)
+        self.assertEqual(len(re.findall(r'"dm\.directory\.t":', t)), 2)
+
+    def test_a_row_without_a_small_line_is_not_tall(self):
+        self.assertIn("dm-nosub", read("assets/dash-menu.js"))
+        self.assertRegex(read("assets/dash-menu.css"), r"a\.dm-nosub\{min-height:0")
+
+    def test_the_rail_keeps_its_column_and_the_sticky_box_is_as_tall_as_the_screen(self):
+        css = read("assets/dash-menu.css")
+        self.assertRegex(css, r"\.dm-stick\{position:sticky;top:0;flex:none;[^}]*height:calc\(100vh - var\(--dm-top,0px\)\);height:calc\(100dvh - var\(--dm-top,0px\)\)\}")
+        self.assertIn("--dm-top:135px", css)
+        self.assertIn("--dm-top:114px", css)
+        # the rail itself has no height of its own, so its colour runs the full column
+        self.assertNotRegex(css, r"\.sidebar,\s*body\.l2-frame \.l2f-side\{[^}]*height:")
+        self.assertRegex(css, r"\.dm-nav\{flex:1 1 auto;min-height:0;overflow-y:auto")
+        self.assertRegex(css, r"\.dm-manage\{[^}]*flex:none")
+        # on a phone the box does not stick: the open menu scrolls inside the rail
+        self.assertRegex(css, r"max-width:760px\)\{\s*#dashboard \.sidebar\.open \.dm-stick")
+        # compact items: the small line is hidden in the menu and kept as the item's title
+        self.assertRegex(css, r"nav\.dm-nav a small[^{]*\{display:none!important\}")
+        self.assertIn("min-height:42px", css)
+        self.assertIn("min-height:44px", css)
+        js = read("assets/dash-menu.js")
+        self.assertIn('setAttribute("title", c.textContent)', js)
+        for needle in ('setProperty("--dm-top"', 'getBoundingClientRect().top', '"scroll", later, { passive: true }', '"resize", later', "requestAnimationFrame"):
+            self.assertIn(needle, js, needle)
+        self.assertIn('class="dm-stick"', read("index.html"))
+        self.assertIn('el("div", "dm-stick")', read("assets/l2-frame.js"))
+
+    def test_the_sticky_box_the_manage_strip_and_the_panel_are_opaque(self):
+        css = read("assets/dash-menu.css")
+        for sel in (".dm-stick", ".dm-manage", ".dm-manage .dm-panel"):
+            rules = re.findall(r"(?:^|[}/])\s*" + re.escape(sel) + r"\{([^}]*)\}", css)
+            self.assertTrue(rules, sel)
+            joined = ";".join(rules)
+            self.assertRegex(joined, r"background:inherit", sel)
+            self.assertNotRegex(joined, r"background:\s*transparent", sel)
+
+    def test_the_manage_button(self):
+        a = {x[0]: x[1:] for x in self.d["actions"]}
+        self.assertEqual(a["start"], [True, "false"])
+        self.assertEqual(a["open"], [False, "true"])
+        self.assertEqual(a["escape"], [True, "false", True])      # Escape closes and the focus returns to the button
+        self.assertEqual(a["outside"], [True, "false"])           # a click outside closes
+        self.assertEqual(a["inside"], [False])                    # a click inside does not
+        g = self.d["gear"]
+        self.assertEqual((g["type"], g["popup"], g["controls"], g["panelId"], g["label"]), ("button", "true", "dm-panel", "dm-panel", "Manage"))
+        css = read("assets/dash-menu.css")
+        self.assertIn("position:sticky;bottom:0", css)            # pinned at the foot of the rail
+        self.assertIn(":focus-visible", css)
+        self.assertNotRegex(css, r"uppercase|letter-spacing:[.1-9]|box-shadow|gradient")
+        # no colour of its own: every colour comes from the rail (assets/palet-bingkai.css), so no hex value here
+        self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b")
+        self.assertIn("margin-top:auto", css)                     # Manage sits at the foot of the rail
+        self.assertIn("overflow-y:auto", css)                     # the menu scrolls inside the rail, above Manage
+        self.assertIn("margin-bottom:6px", css)                   # the panel stands 6 px above the button
+
+    def test_one_label_over_the_groups_and_plain_archive_rows(self):
+        self.assertNotIn('nav.coordination', read("assets/l2-frame.js"))
+        self.assertNotRegex(read("index.html"), r'<div class="navgroup"')
+        self.assertIn('<span data-i18n="l2f.admin.t">Administration</span><small', read("index.html"))
+        for k in ("baseline", "sample"):
+            self.assertEqual(self.items[k]["blurb"], "", k)
+        self.assertIn('el("nav", "dm-panel")', read("assets/dash-menu.js"))   # panel links wear the rail's own link style
+
+    def test_new_keys_are_in_the_dictionary_in_english_only(self):
+        t = read("assets/i18n-strings.js")
+        for k in ("dm.grp.reports", "dm.grp.directory", "dm.grp.events", "dm.manage", "dm.archive"):
+            self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
+
+
+if __name__ == "__main__":
+    unittest.main()

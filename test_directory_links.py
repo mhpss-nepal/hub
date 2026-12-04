@@ -29,8 +29,9 @@ class DirectoryLinks(unittest.TestCase):
         self.assertIn("copy(CONFIRM+L[", PAGE)
 
     def test_listed_in_frame_and_directory_page(self):
-        frame = (HERE / "assets" / "l2-frame.js").read_text(encoding="utf-8")
-        self.assertIn('["dir-links", "Service Directory links"', frame)
+        menu = (HERE / "assets" / "dash-menu.js").read_text(encoding="utf-8")   # 4 Dec 2026: the frame's menu rows live in the registry
+        self.assertIn('{ key: "dir-links"', menu)
+        self.assertIn('name: "Links per organisation"', menu)
         self.assertIn('href="directory-links.html"', (HERE / "directory.html").read_text(encoding="utf-8"))
 
 
@@ -41,6 +42,15 @@ class DirectoryLinks(unittest.TestCase):
         self.assertIn('id="sClose">Collapse all', PAGE)
         self.assertIn("isOpen=q?true:!!sOpen[d]", PAGE)
 
+
+    def test_directory_pages_card_list_holds_every_service_directory_form_in_order(self):
+        body = PAGE[PAGE.index("function pages(){"):PAGE.index("function wire(){")]
+        names = re.findall(r'\["([^"]+)","[^"]*",', body)
+        self.assertEqual(names, ["Service Directory \u00b7 public page", "Service Directory \u00b7 dashboard", "Full directory form",
+                                 "Provider register \u00b7 earlier form", "Service point register \u00b7 earlier form",
+                                 "School status page", "Stage 2 \u00b7 service-point pins"])
+        self.assertIn('SITE+"/form/provider-register.html"', body)
+        self.assertIn('SITE+"/form/service-point.html"', body)
 
 if __name__ == "__main__":
     unittest.main()

@@ -3,8 +3,8 @@
    Wraps a stand-alone Layer 2 page (Service Directory, Grief Mapping,
    Team and checking) in the same frame as the main dashboard, so the top
    bar, back bar and sidebar stay in the same place when moving between
-   sections. Presentation only: no data, no storage. The menu mirrors
-   assets/instrument-homes.js; links that belong to the main dashboard go
+   sections. Presentation only: no data, no storage. The menu is drawn from
+   assets/dash-menu.js, like the main dashboard's; links that belong to the main dashboard go
    back to index.html. Load right after the page content, before i18n.js.
    ===================================================================== */
 (function () {
@@ -13,21 +13,7 @@
   var BASE = me_ ? me_.replace(/assets\/l2-frame\.js(\?.*)?$/, "") : "./";
   var page = (document.body.getAttribute("data-l2-page") || "").trim();
   var content = document.querySelector("main#dashboard-main") || document.querySelector(".tw");
-  if (!page || !content) return;
-  var ITEMS = [
-    ["5ws", "5Ws Reports", "Activities by place and type", "index.html?view=dashboard&house=5ws"],
-    ["directory", "Service Directory", "Who offers what, by palika", "directory.html"],
-    ["grief", "Grief Mapping", "By palika · totals only", "grief.html"],
-    ["team", "Team and access", "Add field staff · check records", "team.html"],
-    ["training", "Training & orientation", "Sessions and participants", "index.html?view=dashboard&house=training"],
-    ["providers", "Provider register", "Registrations for review", "index.html?view=dashboard&house=providers"],
-    ["servicepoints", "Service points", "Registrations for review", "index.html?view=dashboard&house=servicepoints"],
-    ["baseline", "Historical Baseline", "Available", "review-analytics-v48/?source=historical", true],
-    ["sample", "Sample Data", "Available", "legacy-dashboard.html?source=demo", true],
-    ["visits", "Visit statistics", "Website, forms and dashboard", "visits.html", true],
-    ["msp-tot", "MSP ToT registration", "9-11 Dec · attendance and surveys", "msp-tot.html", true],
-    ["dir-links", "Service Directory links", "Partner and school links · status", "directory-links.html", true]
-  ];
+  if (!page || !content || !window.DASH_MENU) return;
   function el(tag, cls, text, key) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (key) n.setAttribute("data-i18n", key); return n; }
   var title = (content.querySelector("h1") || {}).textContent || document.title;
 
@@ -51,19 +37,54 @@
   var side = el("aside", "l2f-side"); side.id = "l2f-sidebar"; side.setAttribute("aria-label", "Dashboard sections");
   var scope = el("p", "l2f-scope", "");
   var nav = el("nav"); nav.setAttribute("aria-label", "Dashboard sections");
-  var admins = [];
-  ITEMS.forEach(function (it) {
-    var a = el("a"); a.href = BASE + it[3]; a.dataset.house = it[0];
-    a.append(el("span", null, it[1], "l2f." + it[0] + ".t"), el("small", null, it[2], "l2f." + it[0] + ".s"));
-    if (it[0] === page) { a.className = "active"; a.setAttribute("aria-current", "page"); }
-    if (it[4] && it[0] !== page) { a.hidden = true; admins.push(a); }
-    nav.append(a);
-  });
+  var isAdmin = false;
   var adm = el("div", "l2f-admin"); adm.hidden = true;
   var admA = el("a"); admA.href = BASE + "index.html?view=dashboard&house=5ws&open=admin";
   admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
-  var admNav = el("nav"); admNav.append(admA); adm.append(admNav);
-  side.append(el("h2", null, "MHPSS Nepal"), scope, el("div", "l2f-group", "Dashboard", "nav.coordination"), nav, adm);
+  var admNav = el("div"); admNav.append(admA); adm.append(admNav);
+  var host = el("div", "dm-manage");
+  function paint() { window.DASH_MENU.render({ nav: nav, host: host, admin: isAdmin, current: window.DASH_MENU.resolve(page, location.hash), base: BASE, adminNode: adm }); }
+  paint();
+  /* Two menu items can open the same page at different places (#id). The page draws its content after
+     sign-in, so the scroll waits until the page has been quiet for a moment, scrolls, and corrects once
+     more if the content above moves; it stops at the first wheel, touch or key press. */
+  var settleTimer = null, settleObs = null, settleStop = null;
+  function settle() {
+    var id = (location.hash || "").replace(/^#/, "");
+    if (settleStop) settleStop();
+    if (!id || !window.DASH_MENU.hasHash(id)) return;
+    var until = Date.now() + 8000, last = null;
+    function go() {
+      var t = document.getElementById(id);
+      if (t && t.getClientRects().length) {
+        var top = Math.round(t.getBoundingClientRect().top + window.pageYOffset);
+        if (top !== last) { last = top; t.scrollIntoView(); }
+      }
+      if (Date.now() > until) settleStop();
+    }
+    function kick() { clearTimeout(settleTimer); settleTimer = setTimeout(go, 350); }
+    settleStop = function () {
+      clearTimeout(settleTimer); if (settleObs) settleObs.disconnect(); settleObs = null; settleStop = null;
+      ["wheel", "touchstart", "keydown"].forEach(function (e) { window.removeEventListener(e, settleStop0, true); });
+    };
+    var settleStop0 = function () { if (settleStop) settleStop(); };
+    ["wheel", "touchstart", "keydown"].forEach(function (e) { window.addEventListener(e, settleStop0, { capture: true, passive: true }); });
+    if (window.MutationObserver) {
+      settleObs = new MutationObserver(kick);
+      settleObs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+    }
+    kick();
+  }
+  window.addEventListener("hashchange", function () {
+    var a = document.activeElement, k = a && a.getAttribute && a.getAttribute("data-house");
+    paint();
+    if (k) { var n = nav.querySelector('[data-house="' + k + '"]') || host.querySelector('[data-house="' + k + '"]'); if (n) n.focus(); }
+    settle();
+  });
+  if (document.readyState === "complete") settle(); else window.addEventListener("load", settle);
+  var stick = el("div", "dm-stick");
+  stick.append(el("h2", null, "MHPSS Nepal"), scope, nav, host);
+  side.append(stick);
   var main = el("div", "l2f-main");
   var ctx = el("div", "l2f-context");
   var left = el("div"); left.style.display = "flex"; left.style.gap = "8px"; left.style.flexWrap = "wrap";
@@ -90,8 +111,8 @@
   function apply(me) {
     var t = me.role + " · " + (me.org || "all organisations");
     scope.textContent = t; ctxScope.textContent = t;
-    var isAdmin = me.role === "admin";
-    admins.forEach(function (a) { a.hidden = !isAdmin; });
+    isAdmin = me.role === "admin";
+    paint();
     adm.hidden = !isAdmin;
   }
   try { var c = JSON.parse(sessionStorage.getItem(KEY) || "null"); if (c && c.role) apply(c); } catch (e) { /* storage blocked */ }
@@ -109,7 +130,7 @@
     if (!u && st && (st.restoration === "signed-out" || st.restoration === "failed")) {
       try { sessionStorage.removeItem(KEY); } catch (e) { /* storage blocked */ }
       scope.textContent = ""; ctxScope.textContent = "";
-      admins.forEach(function (a) { a.hidden = true; }); adm.hidden = true;
+      isAdmin = false; paint(); adm.hidden = true;
       return true;
     }
     if (!u || done) return false;

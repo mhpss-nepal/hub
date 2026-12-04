@@ -104,7 +104,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
     </section>
   </div>
 </main>
-<script src="assets/l2-frame.js"></script>
+<script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
 <script src="assets/fb-config.js"></script>
 <script src="review-current-v51/fb-config.js"></script>
 <script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
@@ -176,6 +176,8 @@ function pages(){
   var P=[["Service Directory · public page","Find services by palika (website)",SITE+"/referral-directory.html","#1f6fb2"],
     ["Service Directory · dashboard","Who offers what, by palika (coordination)","directory.html","#0f8a7e"],
     ["Full directory form","Register a new service point (sign-in)",SITE+"/form/preview/referral-directory.html","#7b3fa0"],
+    ["Provider register · earlier form","Individual provider registration, September version (sign-in)",SITE+"/form/provider-register.html","#55636a"],
+    ["Service point register · earlier form","Service point registration, September version (sign-in)",SITE+"/form/service-point.html","#55636a"],
     ["School status page","Which schools have confirmed (open to all)",SITE+"/form/school-status.html","#c2571a"],
     ["Stage 2 · service-point pins","After Stage 1 is validated (in preparation)","","#9AA8AD"]];
   $("pages").innerHTML=P.map(function(p){return p[2]?'<a class="pg" style="--c:'+p[3]+'" target="_blank" rel="noopener" href="'+esc(p[2])+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></a>':'<div class="pg" style="--c:'+p[3]+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';}).join("");
