@@ -20,12 +20,12 @@
     ["grief", "Grief Mapping", "By palika · totals only", "grief.html"],
     ["team", "Team and access", "Add field staff · check records", "team.html"],
     ["training", "Training & orientation", "Sessions and participants", "index.html?view=dashboard&house=training"],
+    ["msp-tot", "MSP ToT registration", "9-11 Dec · attendance and surveys", "msp-tot.html", true],
     ["providers", "Provider register", "Registrations for review", "index.html?view=dashboard&house=providers"],
     ["servicepoints", "Service points", "Registrations for review", "index.html?view=dashboard&house=servicepoints"],
     ["baseline", "Historical Baseline", "Available", "review-analytics-v48/?source=historical", true],
     ["sample", "Sample Data", "Available", "legacy-dashboard.html?source=demo", true],
     ["visits", "Visit statistics", "Website, forms and dashboard", "visits.html", true],
-    ["msp-tot", "MSP ToT registration", "9-11 Dec · attendance and surveys", "msp-tot.html", true],
     ["dir-links", "Service Directory links", "Partner and school links · status", "directory-links.html", true]
   ];
   function el(tag, cls, text, key) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; if (key) n.setAttribute("data-i18n", key); return n; }
