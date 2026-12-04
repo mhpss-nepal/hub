@@ -477,6 +477,7 @@ window.I18N_STRINGS = {
       "dm.dir-shn.s",
       "dm.dir-pages.t",
       "dm.dir-pages.s",
+      "dm.directory.t",
       /* ==== END nepali-menu-4des2026 ==== */
 "banner.trial",
       "banner.trialSub",
@@ -5106,7 +5107,7 @@ window.I18N_STRINGS = {
     "l2f.msp-tot.s": "डिसेम्बर ९–११ · उपस्थिति र सर्वेक्षण",
     "l2f.dir-links.t": "सेवा निर्देशिकाका लिङ्क",
     "l2f.dir-links.s": "साझेदार र विद्यालयका लिङ्क · स्थिति",
-    "dm.directory.t": "सेवा निर्देशिका",
+    "dm.directory.t": "निर्देशिका",
     "vst.title": "भ्रमण तथ्याङ्क — MHPSS नेपाल",
     "vst.eyebrow": "भ्रमण तथ्याङ्क",
     "vst.h1": "वेबसाइट र अनलाइन साधनहरू कति पटक खोलिन्छन्",
