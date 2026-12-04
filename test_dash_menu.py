@@ -52,7 +52,7 @@ class DashMenu(unittest.TestCase):
     def test_a_menu_order_is_the_agreed_one(self):
         groups = [(g["title"], g["items"]) for g in self.d["admin_main"]["groups"]]
         self.assertEqual(groups, [("Reports", ["5ws", "training", "grief"]),
-                                  ("Service Directory", ["dir-links", "directory", "dir-shn"]),
+                                  ("Service Directory", ["dir-links", "directory", "dir-shn", "dir-pages"]),
                                   ("Events", ["msp-tot"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits"])
         self.assertEqual(self.d["admin_main"]["arch"], ["baseline", "sample"])
@@ -144,17 +144,18 @@ class DashMenu(unittest.TestCase):
     def test_service_directory_group_and_its_anchors(self):
         items = [i for i in self.d["registry"] if i["group"] == "directory"]
         self.assertEqual([(i["key"], i["order"]) for i in sorted(items, key=lambda i: i["order"])],
-                         [("dir-links", 10), ("directory", 20), ("dir-shn", 30)])
+                         [("dir-links", 10), ("directory", 20), ("dir-shn", 30), ("dir-pages", 40)])
         self.assertTrue(self.items["dir-links"]["adminOnly"])
         self.assertTrue(self.items["dir-shn"]["adminOnly"])
+        self.assertTrue(self.items["dir-pages"]["adminOnly"])
         self.assertFalse(self.items["directory"].get("adminOnly"))
-        for admin, want in (("other", ["directory"]), ("admin", ["dir-links", "directory", "dir-shn"])):
+        for admin, want in (("other", ["directory"]), ("admin", ["dir-links", "directory", "dir-shn", "dir-pages"])):
             for mode in ("main", "frame"):
                 got = [g["items"] for g in self.d["%s_%s" % (admin, mode)]["groups"] if g["title"] == "Service Directory"]
                 self.assertEqual(got, [want], (admin, mode))
         # the two anchors are ids that exist on the page they point to
         page = read("directory-links.html")
-        for key, hid in (("dir-links", "hP"), ("dir-shn", "hS")):
+        for key, hid in (("dir-links", "hP"), ("dir-shn", "hS"), ("dir-pages", "hG")):
             self.assertEqual(self.items[key]["hash"], hid)
             self.assertTrue(self.items[key]["href"].endswith("directory-links.html#" + hid), key)
             self.assertIn('id="%s"' % hid, page, hid)
@@ -164,6 +165,7 @@ class DashMenu(unittest.TestCase):
         self.assertEqual(r["dir-links|"], "dir-links")
         self.assertEqual(r["dir-links|#hP"], "dir-links")
         self.assertEqual(r["dir-links|#hS"], "dir-shn")
+        self.assertEqual(r["dir-links|#hG"], "dir-pages")
         self.assertEqual(r["dir-links|#unknown"], "dir-links")
         self.assertEqual(r["directory|"], "directory")
         self.assertEqual(r["grief|#hS"], "grief")
@@ -173,7 +175,7 @@ class DashMenu(unittest.TestCase):
         self.assertIn("scroll-margin-top", read("assets/dash-menu.css"))
         # the renamed item keeps its Nepali label; the new names are English only
         t = read("assets/i18n-strings.js")
-        for k in ("dm.directory.t", "dm.dir-links.t", "dm.dir-links.s", "dm.dir-shn.t", "dm.dir-shn.s"):
+        for k in ("dm.directory.t", "dm.dir-links.t", "dm.dir-links.s", "dm.dir-shn.t", "dm.dir-shn.s", "dm.dir-pages.t", "dm.dir-pages.s"):
             self.assertGreaterEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
         self.assertEqual(len(re.findall(r'"dm\.dir-shn\.t":', t)), 1)
         self.assertEqual(len(re.findall(r'"dm\.directory\.t":', t)), 2)

@@ -36,6 +36,7 @@
     { key: "dir-links",     group: "directory", order: 10, status: "menu",    name: "Links per organisation",    blurb: "Confirmation link for each organisation", href: "directory-links.html#hP", hash: "hP", adminOnly: true, tkey: "dm.dir-links.t", skey: "dm.dir-links.s" },
     { key: "directory",     group: "directory", order: 20, status: "menu",    name: "Directory",                 blurb: "Who offers what, by palika",          href: "directory.html", tkey: "dm.directory.t" },
     { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-links.html#hS", hash: "hS", page: "dir-links", adminOnly: true, tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
+    { key: "dir-pages",     group: "directory", order: 40, status: "menu",    name: "All pages and forms",       blurb: "Public page, forms and school status", href: "directory-links.html#hG", hash: "hG", page: "dir-links", adminOnly: true, tkey: "dm.dir-pages.t", skey: "dm.dir-pages.s" },
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
@@ -60,7 +61,9 @@
     "dm.dir-links.t": "Links per organisation",
     "dm.dir-links.s": "Confirmation link for each organisation",
     "dm.dir-shn.t": "School Health Nurses",
-    "dm.dir-shn.s": "School links and confirmation"
+    "dm.dir-shn.s": "School links and confirmation",
+    "dm.dir-pages.t": "All pages and forms",
+    "dm.dir-pages.s": "Public page, forms and school status"
   };
   /* English text for the new keys. Nepali is left out on purpose: the page
      shows the English text until a Nepali line is added to the dictionary. */

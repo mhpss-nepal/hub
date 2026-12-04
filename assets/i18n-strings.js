@@ -4778,6 +4778,8 @@ window.I18N_STRINGS = {
     "dm.dir-links.s": "Confirmation link for each organisation",
     "dm.dir-shn.t": "School Health Nurses",
     "dm.dir-shn.s": "School links and confirmation",
+    "dm.dir-pages.t": "All pages and forms",
+    "dm.dir-pages.s": "Public page, forms and school status",
     "vst.signin.h": "Sign in as an administrator",
     "vst.signin.p": "Visit statistics are for the coordination team's administrators. Sign in with the same work email as for the dashboard.",
     "vst.noadmin.h": "For administrators only",

@@ -53,6 +53,6 @@ gear.fire("click"); act.push(["open", panel.hidden, gear.attrs["aria-expanded"]]
 host.fire("keydown", { key: "Escape", preventDefault() {} }); act.push(["escape", panel.hidden, gear.attrs["aria-expanded"], document.activeElement === gear]);
 gear.fire("click"); document.fire("click", { target: new N("div") }); act.push(["outside", panel.hidden, gear.attrs["aria-expanded"]]);
 gear.fire("click"); document.fire("click", { target: panel.children[0] }); act.push(["inside", panel.hidden]);
-out.resolve = {}; for (const [p, h] of [["dir-links", ""], ["dir-links", "#hP"], ["dir-links", "#hS"], ["dir-links", "#unknown"], ["directory", ""], ["grief", "#hS"]]) out.resolve[p + "|" + h] = M.resolve(p, h);
+out.resolve = {}; for (const [p, h] of [["dir-links", ""], ["dir-links", "#hP"], ["dir-links", "#hS"], ["dir-links", "#hG"], ["dir-links", "#unknown"], ["directory", ""], ["grief", "#hS"]]) out.resolve[p + "|" + h] = M.resolve(p, h);
 out.actions = act; out.gear = { type: gear.type, popup: gear.attrs["aria-haspopup"], controls: gear.attrs["aria-controls"], panelId: panel.id, label: gear.children[1].textContent };
 console.log(JSON.stringify(out));
