@@ -17,7 +17,7 @@ MACHINE = S[S.find("source: { machine: ["):S.find("human:", S.find("source: { ma
 # Keys added on 4 Dec 2026 (QC fixes) that have English only so far. The Nepali is written by the Nepali
 # worker after this change; until then the page shows the English text. Remove a key from this set when its
 # Nepali line is in the dictionary.
-PENDING_NEPALI = {"gmd.k.redNeed", "gmd.loading", "gmd.signin.h", "gmd.signin.p", "gmd.fail", "rdd.hl.checked"}
+PENDING_NEPALI = set()
 
 
 def keys(page, prefix):

@@ -64,10 +64,14 @@ class GriefDashboardTotalsOnly(unittest.TestCase):
         self.assertIn('done("signin")', GRIEF)
         self.assertIn('done("fail")', GRIEF)
 
-    def test_new_dictionary_keys_are_english_only(self):
+    def test_new_dictionary_keys_have_english_and_a_nepali_draft(self):
+        # since 4 Dec 2026 (nepali-qc-4des2026) each has one English entry and one Nepali
+        # machine draft, declared in _meta.source.machine
         d = (ROOT / 'assets' / 'i18n-strings.js').read_text(encoding='utf-8')
+        machine = d[d.index("source: { machine: ["):d.index("human: [", d.index("source: { machine: ["))]
         for k in ('gmd.loading', 'gmd.signin.h', 'gmd.signin.p', 'gmd.fail', 'rdd.hl.checked'):
-            self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), d)), 1, k)
+            self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), d)), 2, k)
+            self.assertIn('"%s",' % k, machine)
 
     def test_red_flag_card_counts_flags_not_care(self):
         # 4 Dec 2026 (owner): the card counts flags; it does not say the person was cared for
