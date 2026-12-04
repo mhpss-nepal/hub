@@ -43,7 +43,7 @@ body.l2-frame .l2f-content [id]{scroll-margin-top:84px}
    screen, so the list scrolls inside it and Manage is always at the foot of the screen.
    --dm-top is how far the box sits below the top of the screen; assets/dash-menu.js keeps it up to
    date. The values here are only the start, so nothing jumps before the script has run. */
-.dm-stick{display:flex;flex-direction:column;min-height:0}
+.dm-stick{display:flex;flex-direction:column;min-height:0;background:inherit}
 @media (min-width:761px){
   #dashboard .sidebar{--dm-top:135px;padding-top:18px;padding-bottom:0}
   body.l2-frame .l2f-side{--dm-top:114px;padding-top:18px;padding-bottom:0}

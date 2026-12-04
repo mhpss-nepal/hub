@@ -206,6 +206,15 @@ class DashMenu(unittest.TestCase):
         self.assertIn('class="dm-stick"', read("index.html"))
         self.assertIn('el("div", "dm-stick")', read("assets/l2-frame.js"))
 
+    def test_the_sticky_box_the_manage_strip_and_the_panel_are_opaque(self):
+        css = read("assets/dash-menu.css")
+        for sel in (".dm-stick", ".dm-manage", ".dm-manage .dm-panel"):
+            rules = re.findall(r"(?:^|[}/])\s*" + re.escape(sel) + r"\{([^}]*)\}", css)
+            self.assertTrue(rules, sel)
+            joined = ";".join(rules)
+            self.assertRegex(joined, r"background:inherit", sel)
+            self.assertNotRegex(joined, r"background:\s*transparent", sel)
+
     def test_the_manage_button(self):
         a = {x[0]: x[1:] for x in self.d["actions"]}
         self.assertEqual(a["start"], [True, "false"])
