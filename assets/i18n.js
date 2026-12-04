@@ -122,6 +122,17 @@
 
   var lang = pick();
 
+  /* ---------- a page locked to one language (4 Dec 2026) ---------------
+     <html data-i18n-lock="en"> shows the page in that language whatever
+     ?lang= or the remembered choice says. Owner decision: the MSP ToT kit
+     (msp-tot.html) stays English only. Nothing is written to storage, so the
+     reader's choice for every other page is kept; the switch is not mounted
+     and, the page being English, no translation notice is shown. */
+  var LOCK = "";
+  try { LOCK = (document.documentElement.getAttribute("data-i18n-lock") || "").trim(); } catch (e) { /* ignore */ }
+  if (LOCK && LANGS.some(function (l) { return l.code === LOCK; })) lang = LOCK;
+  else LOCK = "";
+
   /* ---------- reader view vs translator view --------------------------
      The provenance marks and the coverage count below are working
      instruments: they tell whoever is writing the Nepali which sentences
@@ -487,7 +498,7 @@
   }
 
   function setLang(next) {
-    if (next === lang) return;
+    if (LOCK || next === lang) return;
     lang = next;
     try { localStorage.setItem(KEY, next); } catch (e) { /* ignore */ }
     try {
@@ -507,7 +518,7 @@
      Injected into the page's top bar so no page has to build it, which
      also means no page can forget it. */
   function mountToggle(cov) {
-    if (LANGS.length < 2 || document.getElementById("i18nbar")) return;
+    if (LOCK || LANGS.length < 2 || document.getElementById("i18nbar")) return;
     /* Three places to land, in order of preference:
          [data-i18n-toggle]  a slot a page has chosen deliberately
          .top                a page with a dark header bar -- sits inline
@@ -670,7 +681,7 @@
   }
 
   function mountNotice(cov) {
-    if (lang === "en" || document.getElementById("mtnote")) return;
+    if (LOCK || lang === "en" || document.getElementById("mtnote")) return;
     var rev = (S._meta && S._meta.revision) || "0";
     var dkey = "mhpss-np-mtnote-" + rev;
     try { if (localStorage.getItem(dkey) === "1") return; } catch (e) { /* ignore */ }
