@@ -119,7 +119,11 @@
       }
       n.setAttribute("data-house", it.key);
       if (!it.blurb) n.classList.add("dm-nosub");
-      label(it).forEach(function (c) { if (c) n.appendChild(c); });
+      label(it).forEach(function (c) {
+        if (!c) return;
+        n.appendChild(c);
+        if (String(c.tagName).toLowerCase() === "small" && c.textContent) n.setAttribute("title", c.textContent);
+      });
       if (o.current === it.key) { n.classList.add("active"); n.setAttribute("aria-current", "page"); }
       return n;
     }

@@ -184,6 +184,20 @@ class DashMenu(unittest.TestCase):
         self.assertIn("dm-nosub", read("assets/dash-menu.js"))
         self.assertRegex(read("assets/dash-menu.css"), r"a\.dm-nosub\{min-height:0")
 
+    def test_the_rail_is_as_tall_as_the_screen_and_the_list_scrolls_inside(self):
+        css = read("assets/dash-menu.css")
+        self.assertRegex(css, r"position:sticky;top:0;align-self:start;height:calc\(100vh - var\(--dm-top\)\)")
+        self.assertIn("height:calc(100dvh - var(--dm-top))", css)
+        self.assertIn("--dm-top:135px", css)
+        self.assertIn("--dm-top:114px", css)
+        self.assertRegex(css, r"\.dm-nav\{flex:1 1 auto;min-height:0;overflow-y:auto")
+        self.assertRegex(css, r"\.dm-manage\{[^}]*flex:none")
+        # compact items: the small line is hidden in the menu and kept as the item's title
+        self.assertRegex(css, r"nav\.dm-nav a small[^{]*\{display:none!important\}")
+        self.assertIn("min-height:42px", css)
+        self.assertIn("min-height:44px", css)
+        self.assertIn('setAttribute("title", c.textContent)', read("assets/dash-menu.js"))
+
     def test_the_manage_button(self):
         a = {x[0]: x[1:] for x in self.d["actions"]}
         self.assertEqual(a["start"], [True, "false"])
