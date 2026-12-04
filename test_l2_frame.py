@@ -44,9 +44,23 @@ class LayerTwoFrame(unittest.TestCase):
         self.assertIn("<h1>Historical Baseline</h1>", read("review-analytics-v48/index.html"))
         self.assertIn("<h1>Sample Data</h1>", read("legacy-dashboard.html"))
 
+    def test_the_page_heading_does_not_stick_over_the_content(self):
+        # 4 Dec 2026: app.css makes .top sticky; the frame removes its background, so a sticky heading
+        # would sit see-through on top of the tables when the page is scrolled. Inside the frame it is static.
+        css = read("assets/l2-frame.css")
+        rule = re.search(r"body\.l2-frame \.l2f-content header\.top\{([^}]*)\}", css)
+        self.assertTrue(rule)
+        for decl in ("position:static!important", "top:auto!important", "z-index:auto!important"):
+            self.assertIn(decl, rule.group(1), decl)
+        # no other heading inside the content area is sticky
+        for page in ("directory.html", "grief.html", "directory-links.html", "msp-tot.html", "visits.html", "team.html", "legacy-dashboard.html"):
+            self.assertNotRegex(read(page), r"\.(tbar|top)\{[^}]*position:sticky", page)
+
     def test_no_flash_of_the_wrong_state_while_signing_in(self):
         g = read("grief.html")
-        self.assertIn("gm-wait", g)
+        # 4 Dec 2026: no sample data any more; while sign-in is restored the page shows one loading line
+        self.assertIn('id="gLoading"', g)
+        self.assertNotIn("gm-wait", g)
         self.assertIn('st.restoration!=="restoring"', g)
         t = read("team.html")
         self.assertIn('<div class="card hidden" id="signedOut">', t)

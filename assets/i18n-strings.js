@@ -479,6 +479,14 @@ window.I18N_STRINGS = {
       "dm.dir-pages.s",
       "dm.directory.t",
       /* ==== END nepali-menu-4des2026 ==== */
+      /* ==== BEGIN nepali-qc-4des2026 ==== */
+      "gmd.loading",
+      "gmd.signin.h",
+      "gmd.signin.p",
+      "gmd.fail",
+      "gmd.k.redNeed",
+      "rdd.hl.checked",
+      /* ==== END nepali-qc-4des2026 ==== */
 "banner.trial",
       "banner.trialSub",
       "f4.actHelp",
@@ -3700,6 +3708,7 @@ window.I18N_STRINGS = {
     "rdd.orgs.h": "Organisations and how widely they work",
     "rdd.orgs.src": "Bar length = number of palikas where the organisation appears in at least one source. Tap an organisation to see where it works.",
     "rdd.hl.h": "Helplines",
+    "rdd.hl.checked": "Only numbers confirmed by the coordination team are shown here. Other helplines are added once each number has been checked with its operator.",
     "rdd.shn.h": "School Health Nurse schools: confirmation",
     "rdd.shn.p": "The 106 schools with a School Health Nurse trained in October 2026 confirm their location and official phone number through their own link. The status page shows only whether each school has confirmed and when, without contact details.",
     "rdd.shn.a": "Open the confirmation status page",
@@ -3790,6 +3799,11 @@ window.I18N_STRINGS = {
     "gmd.find.h": "What stands out",
     "gmd.foot": "Questions follow WHO mhGAP Humanitarian Intervention Guide (2015), grief module pp. 17–20, and the programme design of 6 October 2026 (Box 1). No screening scale is used before 26 February 2027.",
     "gmd.none": "None reported.",
+    "gmd.loading": "Loading the grief data…",
+    "gmd.k.redNeed": "need care the same day",
+    "gmd.signin.h": "Sign in to see this page",
+    "gmd.signin.p": "Grief Mapping is for signed-in coordinators and the coordination team. Sign in on <a href=\"team.html\">Team and access</a>, then come back to this page.",
+    "gmd.fail": "The grief data could not be loaded. Check the connection and reload the page.",
     "gmd.all": "All palikas",
     "gmd.k.conv": "Conversations",
     "gmd.k.convS": "adults who agreed",
@@ -5182,6 +5196,14 @@ window.I18N_STRINGS = {
     "dm.dir-pages.t": "सबै पृष्ठ र फारम",
     "dm.dir-pages.s": "सार्वजनिक पृष्ठ, फारम र विद्यालयको स्थिति",
     /* ==== END nepali-menu-4des2026 ==== */
+    /* ==== BEGIN nepali-qc-4des2026 ==== Grief Mapping and Service Directory QC keys, machine draft, 4 Dec 2026 */
+    "gmd.loading": "शोक सम्बन्धी तथ्याङ्क लोड हुँदै…",
+    "gmd.signin.h": "यो पृष्ठ हेर्न साइन इन गर्नुहोस्",
+    "gmd.signin.p": "शोक नक्साङ्कन साइन इन गरेका संयोजक र समन्वय टोलीका लागि हो। <a href=\"team.html\">टोली र पहुँच</a> मा साइन इन गर्नुहोस्, त्यसपछि यो पृष्ठमा फर्कनुहोस्।",
+    "gmd.fail": "शोक सम्बन्धी तथ्याङ्क लोड गर्न सकिएन। इन्टरनेट जडान जाँच गरेर पृष्ठ फेरि लोड गर्नुहोस्।",
+    "gmd.k.redNeed": "सोही दिन हेरचाह आवश्यक",
+    "rdd.hl.checked": "समन्वय टोलीले पुष्टि गरेका नम्बर मात्र यहाँ देखाइन्छन्। अन्य हेल्पलाइनहरू प्रत्येक नम्बर त्यसको सञ्चालकसँग जाँच गरेपछि थपिन्छन्।",
+    /* ==== END nepali-qc-4des2026 ==== */
     "safeguard.grief.urgent.05": "यो सामग्री WHO को mhGAP-HIG को SUI मोड्युल (आत्महानि तथा आत्महत्या) अनुरूप तयार गरिएको हो । यसमा संस्थागत समीक्षापछि सम्बन्धित सम्पर्क नम्बरहरू समावेश गरिनेछन् ।",
     "safeguard.grief.urgent.04": "यदि व्यक्तिले आत्महत्या गर्ने तत्काल योजना बनाएको छ वा त्यसका लागि आवश्यक साधनमा पहुँच छ भने, आफ्नो संस्थाको आपत्कालीन प्रतिकार्य कार्यविधि (Emergency Protocol) अनुसार तत्काल आवश्यक कदम चाल्नुहोस्।",
     "safeguard.grief.urgent.03": "आफ्नो सुपरभाइजरलाई तुरुन्त सम्पर्क गर्नुहोस् र तालिमप्राप्त स्वास्थ्य सेवा प्रदायकबाट आजै व्यक्तिको थप मूल्याङ्कन तथा आवश्यक सहयोगको व्यवस्था मिलाउनुहोस्।",

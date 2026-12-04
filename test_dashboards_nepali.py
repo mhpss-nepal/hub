@@ -14,6 +14,12 @@ NE = S[S.find("\n  ne:"):]
 MACHINE = S[S.find("source: { machine: ["):S.find("human:", S.find("source: { machine: ["))]
 
 
+# Keys added on 4 Dec 2026 (QC fixes) that have English only so far. The Nepali is written by the Nepali
+# worker after this change; until then the page shows the English text. Remove a key from this set when its
+# Nepali line is in the dictionary.
+PENDING_NEPALI = set()
+
+
 def keys(page, prefix):
     t = (ROOT / page).read_text(encoding="utf-8")
     return t, sorted(set(re.findall(r'(?:data-i18n="|L\(")(%s\.[\w.]+)"' % prefix, t)))
@@ -26,6 +32,8 @@ class DashboardsNepali(unittest.TestCase):
         for k in ks:
             with self.subTest(key=k):
                 self.assertIn('"%s":' % k, EN)
+                if k in PENDING_NEPALI:
+                    continue
                 self.assertIn('"%s":' % k, NE)
                 self.assertIn('"%s",' % k, MACHINE)
         self.assertIn('document.addEventListener("i18n:changed"', t)
@@ -38,8 +46,8 @@ class DashboardsNepali(unittest.TestCase):
         t = (ROOT / "grief.html").read_text(encoding="utf-8")
         for p in ('L("grief.rx."', 'L("grief.o.obstacles."', 'L("grief.o.needs."'):
             self.assertIn(p, t)
-        # the live-data banner must not be overwritten by the sample-data text
-        self.assertIn('b.removeAttribute("data-i18n")', t)
+        # the live-data banner is its own element (no sample banner is left to overwrite)
+        self.assertIn('id="gLive"', t)
 
 
 if __name__ == "__main__":
