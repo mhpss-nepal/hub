@@ -17,7 +17,9 @@ const houses=[
  {key:'gbv',hidden:true,name:'GBV',ne:'GBV',section:'gbv',unit:'Separate restricted coordination section',metrics:['Approved aggregate records','Approved reporting period','Disclosure threshold'],state:'Restricted · not commissioned',note:'Existing GBV authority remains separate. No individual survivor or clinical records are requested.'},
  {key:'baseline',adminOnly:true,link:'review-analytics-v48/?source=historical',blurb:'Available',name:'Historical Baseline',ne:'ऐतिहासिक आधाररेखा',section:'baseline',unit:'Separate historical source',metrics:['Historical records','Source period','Source revision'],state:'Existing restricted reader',note:'The existing historical reader opens directly only with the existing approved section. No current or sample values are mixed here.'},
  {key:'sample',adminOnly:true,link:'legacy-dashboard.html?source=demo',blurb:'Available',name:'Sample Data',ne:'नमुना तथ्याङ्क',section:'sample',unit:'Separate demonstration source',metrics:['Demonstration records','Demonstration period','Source revision'],state:'Existing separate reader',note:'The existing sample reader opens directly with its existing approved section. Demonstration values are never used to fill operational homes.'},
- {key:'visits',adminOnly:true,link:'visits.html',blurb:'Website, forms and dashboard',name:'Visit statistics',ne:'Visit statistics'}
+ {key:'visits',adminOnly:true,link:'visits.html',blurb:'Website, forms and dashboard',name:'Visit statistics',ne:'Visit statistics'},
+ {key:'msp-tot',adminOnly:true,link:'msp-tot.html',blurb:'9-11 Dec · attendance and surveys',name:'MSP ToT registration',ne:'MSP प्रशिक्षक प्रशिक्षण (ToT) दर्ता'},
+ {key:'dir-links',adminOnly:true,link:'directory-links.html',blurb:'Partner and school links · status',name:'Service Directory links',ne:'सेवा निर्देशिकाका लिङ्क'}
 ];
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 let active=null;
