@@ -217,7 +217,8 @@ class BarInBrowser(unittest.TestCase):
         self.assertIn("window.self !== window.top", js)
 
     def test_cards_share_one_shape(self):
-        pg = self.open("form/service-point.html", 1440)
+        # service-point.html was archived on 4 Dec 2026 (only a notice now); training-report.html is a live form with .fx .card
+        pg = self.open("form/training-report.html", 1440)
         try:
             r = pg.evaluate("() => { const c = getComputedStyle(document.querySelector('.fx .card')); return [c.borderTopLeftRadius, c.paddingLeft] }")
             self.assertEqual(r, ["12px", "20px"])
