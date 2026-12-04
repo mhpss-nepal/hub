@@ -46,7 +46,7 @@
   /* 3. Justify only what runs past three lines. Measured, because the same
      sentence is two lines on a laptop and six on a phone. */
   function align() {
-    var els = document.querySelectorAll("p, li, dd, td, h3, .note, figcaption, .card p");
+    var els = document.querySelectorAll("p, li, dd, td, h3, .note, figcaption, .card p, .sub, .meta, .lead, .secsay");
     var i, el, cs, lh, h, short = [];
     for (i = 0; i < els.length; i++) els[i].classList.remove("fx-short");
     for (i = 0; i < els.length; i++) {

@@ -53,4 +53,17 @@ th{font-size:13px !important}
 
 /* 3. Text of three lines or fewer is left-aligned; longer text keeps its
    justified setting, never hyphenated. */
-.fx-short{text-align:left !important}
+/* Specificity is raised on purpose: page rules such as .l2x .rd-card .meta
+   carry !important and would otherwise win. */
+html body .fx-short.fx-short.fx-short.fx-short{text-align:left !important}
+
+/* Group heads (district names) and the line under the page title. */
+.l2x table.rd-heat tr.dist td,
+.l2x .rd-look-list .dh,
+header.top .sub{
+  text-transform:none !important;
+  letter-spacing:0 !important;
+}
+.l2x table.rd-heat tr.dist td,
+.l2x .rd-look-list .dh{font-size:13px !important}
+header.top .sub{font-size:14px !important}
