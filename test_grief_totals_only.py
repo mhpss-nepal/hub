@@ -30,7 +30,7 @@ class GriefDashboardTotalsOnly(unittest.TestCase):
 
     def test_small_numbers_stay_hidden(self):
         self.assertIn('const MIN=5', GRIEF)
-        self.assertIn('if(t.conversations<MIN)return{suppressed:true', GRIEF)
+        # the small-number rule is applied by the server's summary; the page only draws what it is given
         self.assertIn('if(!S||S.suppressed)', GRIEF)
         # chips never name a palika under the threshold, even if a summary carried one
         self.assertIn('filter(([k,g])=>g.n>=MIN)', GRIEF)
@@ -38,6 +38,43 @@ class GriefDashboardTotalsOnly(unittest.TestCase):
     def test_live_banner_says_totals_only(self):
         self.assertTrue(re.search(r'Totals only: no name, phone number or single record is sent to this page', GRIEF))
 
+
+    def test_no_sample_data_on_the_page(self):
+        # 4 Dec 2026 (owner decision 2A): the invented sample is gone; nobody sees a figure that is not real
+        for token in ('sampleSummary', 'Sample data', 'class="sample"', 'gmd.sample', 'rng(', 'const DATA', 'PALS'):
+            self.assertNotIn(token, GRIEF, token)
+
+    def test_three_states_and_no_figure_before_the_server_summary(self):
+        self.assertIn('let S=null;', GRIEF)
+        # render() draws nothing until a summary has arrived
+        self.assertIn('function render(){if(!S)return;', GRIEF)
+        # the figures sit in a block that stays hidden until the summary is in
+        self.assertIn('<div id="gBody" hidden>', GRIEF)
+        self.assertIn('id="gLoading"', GRIEF)
+        self.assertIn('Loading the grief data', GRIEF)
+        self.assertIn('id="gSignin" hidden', GRIEF)
+        self.assertIn('data-i18n="gmd.signin.h">Sign in to see this page', GRIEF)
+        self.assertIn('data-i18n="gmd.signin.p" data-i18n-html>Grief Mapping is for signed-in coordinators and the coordination team. Sign in on <a href="team.html">Team and access</a>, then come back to this page.', GRIEF)
+        self.assertIn('id="gFail" role="alert" hidden data-i18n="gmd.fail">The grief data could not be loaded. Check the connection and reload the page.', GRIEF)
+        # the only place the data block is shown is after a good summary
+        self.assertEqual(GRIEF.count('done("data")'), 1)
+        self.assertIn('S=s;', GRIEF)
+        self.assertLess(GRIEF.index('S=s;'), GRIEF.index('done("data")'))
+        # not signed in or no access -> the invitation; failure -> the error line
+        self.assertIn('done("signin")', GRIEF)
+        self.assertIn('done("fail")', GRIEF)
+
+    def test_new_dictionary_keys_are_english_only(self):
+        d = (ROOT / 'assets' / 'i18n-strings.js').read_text(encoding='utf-8')
+        for k in ('gmd.loading', 'gmd.signin.h', 'gmd.signin.p', 'gmd.fail', 'rdd.hl.checked'):
+            self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), d)), 1, k)
+
+    def test_red_flag_card_counts_flags_not_care(self):
+        # 4 Dec 2026 (owner): the card counts flags; it does not say the person was cared for
+        self.assertNotIn('gmd.k.redS', GRIEF)
+        self.assertNotIn('cared for the same day', GRIEF)
+        self.assertIn('L("gmd.k.redNeed","need care the same day")', GRIEF)
+        self.assertIn('L("gmd.k.red","Red flags")', GRIEF)
 
 if __name__ == '__main__':
     unittest.main()

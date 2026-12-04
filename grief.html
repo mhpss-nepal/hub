@@ -15,14 +15,11 @@
 
 <style>
 .l2x p,.l2x li,.l2x .note{text-align:justify;hyphens:none;-webkit-hyphens:none}
-/* QC 20 Nov 2026: while the sign-in is being restored, show nothing rather than the synthetic sample */
-body.gm-wait #dashboard-main>*{visibility:hidden}
-body.gm-wait #dashboard-main{position:relative}
-body.gm-wait #dashboard-main::before{content:"Loading the grief data…";visibility:visible;position:absolute;top:0;left:0;font-size:14px;color:#52647a}
+/* 4 Dec 2026: no invented figures on this page. Three states only: checking sign-in or loading (one line), not signed in or no access (one card, no numbers), signed in (the real totals). */
 body.dashboard-selected .skip{position:absolute;left:8px;top:-100px;z-index:999;background:white;padding:12px;color:#1d3d60}
 body.dashboard-selected .skip:focus{top:8px}
 .l2x table.t td,.l2x table.t th{text-align:left;hyphens:none}
-.l2x .sample{background:#fff4e0;border:1px solid #f0d199;color:#7a4b00;border-radius:10px;padding:10px 14px;font-size:13.5px;margin:0 0 14px}
+.l2x .gm-live{background:#e6f5ec;border:1px solid #b8e0c9;color:#1e7a4c;border-radius:10px;padding:10px 14px;font-size:13.5px;margin:0 0 14px}#gLoading{margin:0;font-size:14px;color:#52647a}
 .l2x .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
 @media(min-width:900px){.l2x .kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .l2x .kpi{background:#fff;border:1px solid var(--line,#d6e0ea);border-top:4px solid var(--c,#1f6fb2);border-radius:12px;padding:14px 16px}
@@ -92,7 +89,7 @@ body.dashboard-selected .skip:focus{top:8px}
  .l2x table.gm-heat td[data-l]::before{content:attr(data-l);display:block;font-size:11px;font-weight:600;opacity:.8;margin-bottom:2px}
  .l2x table.gm-heat td.tx{background:#f5f7fa;min-width:0}.l2x table.gm-heat tr.hid{display:block;border:0;padding:0}.l2x table.gm-heat tr.hid td{padding:0}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css"></head>
-<body class="hub dashboard-selected l2-shell gm-wait" data-l2-page="grief"><script src="assets/system-bar.js"></script><nav aria-label="Home navigation"><a data-home-link href="./" data-i18n="nav.dashHome">← Dashboard home</a></nav>
+<body class="hub dashboard-selected l2-shell" data-l2-page="grief"><script src="assets/system-bar.js"></script><nav aria-label="Home navigation"><a data-home-link href="./" data-i18n="nav.dashHome">← Dashboard home</a></nav>
 <a class="skip" href="#dashboard-main" data-i18n="hubDash.skip">Skip to dashboard</a>
 <header class="top"><div><h1 data-i18n="gmd.h1">Grief Mapping</h1><div class="sub" data-i18n="gmd.sub">Losses, mourning and needs after the flood, by palika · totals only · restricted coordination</div></div><a href="team.html" style="align-self:center;font-weight:700;color:#1f6fb2;text-decoration:none;white-space:nowrap">Team and access</a></header>
 <!--NAV:rail hubindex-->
@@ -105,7 +102,7 @@ body.dashboard-selected .skip:focus{top:8px}
 </aside>
 <!--/NAV-->
 <main class="wrap wide l2x" id="dashboard-main">
-<p class="sample" data-i18n="gmd.sample" data-i18n-html><b>Sample data &mdash; synthetic, not real.</b> Invented conversations at real palikas show how the page works. Signed-in coordinators and the coordination team see the real conversations here instead: sign in on <a href="team.html">Team and access</a>, then come back to this page. This page shows totals only; a palika with fewer than five conversations is not shown by name.</p>
+<p class="src" id="gLoading" data-i18n="gmd.loading">Loading the grief data…</p><section class="panel2" id="gSignin" hidden><h2 data-i18n="gmd.signin.h">Sign in to see this page</h2><div class="body"><p data-i18n="gmd.signin.p" data-i18n-html>Grief Mapping is for signed-in coordinators and the coordination team. Sign in on <a href="team.html">Team and access</a>, then come back to this page.</p></div></section><p class="src" id="gFail" role="alert" hidden data-i18n="gmd.fail">The grief data could not be loaded. Check the connection and reload the page.</p><div id="gBody" hidden><p class="gm-live" id="gLive" hidden></p>
 <div class="gm-bar"><div class="gm-chips" id="gTags" role="group" aria-label="Palika"></div><button type="button" class="rd-clear" id="gClear" hidden>Show all palikas</button></div>
 <div class="kpis" id="kpis"></div>
 <section class="panel2"><h2 data-i18n="gmd.by.h">By palika</h2><div class="body">
@@ -119,7 +116,7 @@ body.dashboard-selected .skip:focus{top:8px}
  <section class="panel2"><h2 data-i18n="gmd.nd.h">What would help most</h2><div class="body"><div class="gm-bars" id="needs"></div><p class="src" data-i18n="gmd.nd.src">Up to two answers per conversation.</p></div></section>
 </div>
 <section class="panel2"><h2 data-i18n="gmd.find.h">What stands out</h2><div class="body"><ul class="rd-find" id="find"></ul></div></section>
-<p class="src" data-i18n="gmd.foot">Questions follow WHO mhGAP Humanitarian Intervention Guide (2015), grief module pp. 17&ndash;20, and the programme design of 6 October 2026 (Box 1). No screening scale is used before 26 February 2027.</p>
+<p class="src" data-i18n="gmd.foot">Questions follow WHO mhGAP Humanitarian Intervention Guide (2015), grief module pp. 17&ndash;20, and the programme design of 6 October 2026 (Box 1). No screening scale is used before 26 February 2027.</p></div>
 </main>
 <script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
 <script src="assets/codes.js"></script>
@@ -128,19 +125,12 @@ body.dashboard-selected .skip:focus{top:8px}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const C=window.CODES||{};const PAL=Object.fromEntries((C.PALIKAS||[]).map(p=>[p.pcode,p]));const DIS=Object.fromEntries((C.DISTRICTS||[]).map(d=>[d.code,d]));
-function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-const pick=(r,a)=>a[Math.floor(r()*a.length)];
 const pal=c=>(PAL[c]||{}).name||c;
 const ACTIVE=/grief\.html$/.test(location.pathname)?"grief":"directory";$$("[data-destination]").forEach(a=>a.dataset.destination===ACTIVE?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
 
 const RX=[["sad","Feeling sad"],["yearn","Missing or longing for the person who died"],["intrusive","Memories of the flood coming back unwanted"],["sleep","Trouble sleeping"],["appetite","Not wanting to eat, or no energy"],["concentr","Finding it hard to concentrate"],["withdraw","Keeping away from other people"],["body","Body pains with no clear cause"],["voice","Hearing or seeing the person who died"],["anger","Feeling angry"],["compare","Comparing life before and after the flood"]];
 const OBS={nobody:"The body has not been found",cost:"Cannot afford the costs",priest:"No priest, lama or elder to lead them",place:"The place for the ceremony is destroyed or unsafe",displaced:"The family has had to move away",timing:"The usual time for the ceremony has passed",other:"Other"};
 const NEEDS={rites:"Help with rites or a memorial",news:"News about a missing relative",talk:"Someone to talk to",group:"Meeting others who lost family",livelihood:"Help with income or housing",health:"Health care for body complaints",documents:"Help with documents",safety:"Protection or safety"};
-const R=rng(1119);const PALS=[["NP0329403",34],["NP0329402",22],["NP0329401",14],["NP0328301",9],["NP0329404",3]];
-const DATA=[];PALS.forEach(([p,n])=>{for(let i=0;i<n;i++){const declined=R()<.12;if(declined){DATA.push({palika:p,consent:"no"});continue}
- const miss=R()<(p==="NP0329403"?.55:.25);const rites=miss?pick(R,["waiting","blocked","adapted","waiting"]):pick(R,["completed","completed","adapted","waiting"]);
- const rx={};RX.forEach(([k])=>rx[k]=R()<(k==="sleep"||k==="sad"||k==="yearn"?.45:k==="compare"||k==="anger"?.3:.15)?2:(R()<.5?1:0));
- const red=R()<.05;DATA.push({palika:p,consent:"yes",nMissing:miss?1:0,nDied:R()<.6?1:0,rites,obstacles:rites==="blocked"||rites==="waiting"?[miss?"nobody":pick(R,["cost","priest","place","displaced"])]:[],rx,functioning:pick(R,["usual","difficulty","difficulty","unable","usual"]),needs:[pick(R,Object.keys(NEEDS)),pick(R,["rites","livelihood","talk","news"])],red,referred:red||R()<.2})}});
 const MIN=5;let SELP="";
 /* 29 Nov 2026: page text from the shared dictionary (gmd.* keys); reaction, obstacle and need labels use the
    Grief Conversation form's own keys so the dashboard and the form say the same thing. */
@@ -153,26 +143,18 @@ const pctN=(a,b)=>b?Math.round(100*a/b):0;const gl=v=>v>=50?"g3":v>=25?"g2":"g1"
    /grief/summary returns (grief-summary/1). Signed in, the page asks for that summary and never for
    the records, so no name, phone number or single conversation is sent to this browser -- the
    recording organisation and the administrators read records elsewhere; coordination reads totals.
-   The sample below is summarised by sampleSummary(), the same rules as the server's summarise():
-   fewer than MIN conversations overall shows nothing, a palika under MIN is counted but not named. */
-function sampleSummary(rows){const by={},t={conversations:0,declined:0,missing:0,ritesPending:0,redFlags:0,referred:0},obs={},nd={},rx={};let wo=0;RX.forEach(([k])=>rx[k]=0);
- rows.forEach(r=>{const g=by[r.palika]=by[r.palika]||{palika:r.palika,n:0,declined:0,missing:0,ritesPending:0,dailyLifeAffected:0,referred:0,obstacles:{},needs:{}};
-  if(r.consent!=="yes"){g.declined++;t.declined++;return}g.n++;t.conversations++;
-  if(r.nMissing>0){g.missing++;t.missing++}if(r.rites==="waiting"||r.rites==="blocked"){g.ritesPending++;t.ritesPending++}if(r.referred){g.referred++;t.referred++}
-  if(r.functioning!=="usual")g.dailyLifeAffected++;if(r.red)t.redFlags++;if(r.obstacles.length)wo++;
-  r.obstacles.forEach(o=>{g.obstacles[o]=(g.obstacles[o]||0)+1;obs[o]=(obs[o]||0)+1});r.needs.forEach(o=>{g.needs[o]=(g.needs[o]||0)+1;nd[o]=(nd[o]||0)+1});RX.forEach(([k])=>{if(r.rx[k]===2)rx[k]++})});
- const all=Object.values(by);if(t.conversations<MIN)return{suppressed:true,palikas:[],palikasHidden:all.length};
- return{suppressed:false,totals:t,palikas:all.filter(g=>g.n>=MIN),palikasHidden:all.filter(g=>g.n<MIN).length,reactionsMostDays:rx,obstacles:obs,conversationsWithObstacle:wo,needs:nd}}
-let S=sampleSummary(DATA);
+   The server applies the small-number rule: fewer than MIN conversations overall returns suppressed, and a
+   palika under MIN is counted but not named. Until the summary has arrived the page draws no figure at all. */
+let S=null;
 const topOf=(o,M)=>{const k=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return k?M(k[0]):"—"};
 function bars(el,o,M,n,c,pre){const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);$(el).innerHTML=(pre?"<p class='src' style='margin:0 0 6px'>"+pre+"</p>":"")+(e.length?e.map(([k,v],i)=>{const p=pctN(v,n);return`<div class="gm-row${i<3?" lead":""}"><span class="nm">${M(k)}</span><span class="tr"><i style="width:${Math.max(2,p)}%;background:${c}"></i></span><span class="nb"><b>${p}%</b> · ${v}</span></div>`}).join(""):"<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>")}
-function render(){const none="<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>";
+function render(){if(!S)return;const none="<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>";
  const hidRow=n=>n?`<tr class="hid"><td colspan="8">${L("gmd.hid","{n} palika(s) with fewer than {m} conversations — not shown by name.",{n:n,m:MIN})}</td></tr>`:"";
  if(!S||S.suppressed){$("#gTags").innerHTML="";$("#gClear").hidden=true;$("#kpis").innerHTML="";$("#heat").innerHTML="<tbody>"+hidRow(S?S.palikasHidden:0)+"</tbody>";["#rx","#obs","#needs"].forEach(e=>$(e).innerHTML=none);$("#find").innerHTML="";return}
  const P=Object.fromEntries(S.palikas.map(g=>[g.palika,g]));if(SELP&&!P[SELP])SELP="";const G=SELP?P[SELP]:null,T=S.totals;
  {const named=Object.entries(P).filter(([k,g])=>g.n>=MIN).sort((a,b)=>b[1].n-a[1].n);$("#gTags").innerHTML=[["",L("gmd.all","All palikas")]].concat(named.map(([k])=>[k,pal(k)])).map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${SELP===k}">${t}</button>`).join("")}$("#gClear").hidden=true;
  const K=G?[[G.n,G.declined,G.missing,G.ritesPending,null]]:[[T.conversations,T.declined,T.missing,T.ritesPending,T.redFlags]];const [kn,kd,km,kr,kf]=K[0];
- $("#kpis").innerHTML=[[kn,L("gmd.k.conv","Conversations"),L("gmd.k.convS","adults who agreed"),"#5b4a8b"],[kd,L("gmd.k.dec","Declined"),L("gmd.k.decS","or asked to talk later"),"#52647a"],[km,L("gmd.k.miss","Relative still missing"),"ambiguous loss","#a3346b"],[kr,L("gmd.k.rites","Ceremonies not yet held"),L("gmd.k.ritesS","waiting or something stopping them"),"#a35a00"]].concat(kf==null?[]:[[kf,L("gmd.k.red","Red flags"),L("gmd.k.redS","cared for the same day"),"#a3221c"]]).map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
+ $("#kpis").innerHTML=[[kn,L("gmd.k.conv","Conversations"),L("gmd.k.convS","adults who agreed"),"#5b4a8b"],[kd,L("gmd.k.dec","Declined"),L("gmd.k.decS","or asked to talk later"),"#52647a"],[km,L("gmd.k.miss","Relative still missing"),"ambiguous loss","#a3346b"],[kr,L("gmd.k.rites","Ceremonies not yet held"),L("gmd.k.ritesS","waiting or something stopping them"),"#a35a00"]].concat(kf==null?[]:[[kf,L("gmd.k.red","Red flags"),L("gmd.k.redNeed","need care the same day"),"#a3221c"]]).map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
  const shown=S.palikas.slice().sort((a,b)=>b.n-a.n);
  const cell=(a,n,lb)=>{const v=pctN(a,n);return`<td class="${gl(v)}" data-l="${lb}"><b>${v}%</b><small>${L("gmd.aofn","{a} of {n}",{a:a,n:n})}</small></td>`};
  const C={pal:L("gmd.c.pal","Palika"),conv:L("gmd.k.conv","Conversations"),miss:L("gmd.k.miss","Relative still missing"),rites:L("gmd.k.rites","Ceremonies not yet held"),func:L("gmd.c.func","Daily life affected"),ref:L("gmd.c.ref","Referred"),obs:L("gmd.c.obs","Main obstacle to ceremonies"),help:L("gmd.c.help","Most asked-for help")};
@@ -202,14 +184,14 @@ document.addEventListener("i18n:changed",()=>{try{render()}catch(e){}});
 <script src="assets/access-api.js"></script>
 <script>
 /* Live data (19 Nov 2026; totals only since 30 Nov 2026, decisions Q3A and Q4): a signed-in card holder
-   sees the totals within their access scope in place of the sample. The page calls the summary route,
+   sees the totals within their access scope. The page calls the summary route,
    never the record list: records, names and phone numbers stay on the server. */
-(function(){var show=function(){document.body.classList.remove("gm-wait")};setTimeout(show,8000);if(!window.BaselineAuth||!window.AccessAPI){show();return}var busy=false;BaselineAuth.onChange(async function(u,st){if(!u){if(!st||st.restoration!=="restoring")show();return}if(busy)return;busy=true; try{var me=await AccessAPI.me();if(!me.role||me.forms.indexOf("grief")<0){busy=false;show();return}
+(function(){var mode="load",busy=false;var done=function(k){mode=k;[["gLoading","load"],["gSignin","signin"],["gFail","fail"],["gBody","data"]].forEach(function(p){var e=document.getElementById(p[0]);if(e)e.hidden=p[1]!==k})};setTimeout(function(){if(mode==="load"&&!busy)done("signin")},8000);if(!window.BaselineAuth||!window.AccessAPI){done("fail");return}BaselineAuth.onChange(async function(u,st){if(!u){if(!st||st.restoration!=="restoring")done("signin");return}if(busy)return;busy=true; try{var me=await AccessAPI.me();if(!me.role||me.forms.indexOf("grief")<0){busy=false;done("signin");return}
   var s=await AccessAPI.griefSummary(me.role==="admin"?"":me.org);if(!s||s.protocol!=="grief-summary/1")throw new Error("unexpected summary");S=s;
-  var scope=s.scope||"";var b=document.querySelector(".sample");if(b){b.removeAttribute("data-i18n");b.removeAttribute("data-i18n-html");b.style.background="#e6f5ec";b.style.borderColor="#b8e0c9";b.style.color="#1e7a4c";
+  var scope=s.scope||"";var b=document.getElementById("gLive");if(b){b.hidden=false;
    if(s.suppressed){b.innerHTML="<b>Live data</b> &mdash; Grief Conversation form ("+AccessAPI.esc(scope)+"): fewer than "+MIN+" conversations so far, so no totals are shown yet."}
    else{var t=s.totals;b.innerHTML="<b>Live data</b> &mdash; "+t.conversations+" conversation"+(t.conversations===1?"":"s")+" and "+t.declined+" declined, from the Grief Conversation form ("+AccessAPI.esc(scope)+"); "+t.redFlags+" marked Red flag. Totals only: no name, phone number or single record is sent to this page, and a palika with fewer than five conversations is not shown by name."}}
-  SELP="";render();show(); }catch(e){busy=false;show()}});})();</script>
+  SELP="";render();done("data"); }catch(e){busy=false;done("fail")}});})();</script>
 <script src="assets/visit-meter.js" defer></script>
 <script src="assets/i18n-strings.js"></script>
 <script src="assets/i18n.js"></script>
