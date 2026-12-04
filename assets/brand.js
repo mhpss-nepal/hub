@@ -46,22 +46,23 @@ window.BRAND = {
   function mark(src, alt) {
     return '<img class="mark" src="' + P + src + '" alt="' + alt + '">';
   }
-  function credit(name, role) {
-    return '<div class="slot">' + role + '<span>' + name + '</span></div>';
+  function credit(name, role, key) {
+    return '<div class="slot"' + (key ? ' data-i18n="' + key + '" data-i18n-html' : '') + '>' +
+      role + '<span>' + name + '</span></div>';
   }
 
   function html() {
     return '' +
-      '<div class="who">' +
+      '<div class="who" data-i18n="brand.who" data-i18n-html>' +
         '<b>Developed for the MHPSS Technical Working Group</b>, Rasuwa / Bhote Koshi flood ' +
         'response, with support from WHO Nepal and in coordination with the Ministry of Health ' +
         'and Food Safety — Epidemiology and Disease Control Division.' +
       '</div>' +
       '<div class="marks">' +
         (B.who  ? mark(B.who,  "WHO Nepal")
-                : credit("WHO Nepal", "with the support of")) +
+                : credit("WHO Nepal", "with the support of", "brand.whoSlot")) +
         (B.mohp ? mark(B.mohp, "Ministry of Health and Food Safety — EDCD")
-                : credit("MoHFS &middot; EDCD", "in coordination with")) +
+                : credit("MoHFS &middot; EDCD", "in coordination with", "brand.mohpSlot")) +
       '</div>';
   }
 
