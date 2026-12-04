@@ -1,0 +1,23 @@
+/* MHPSS Nepal -- dashboard menu: groups, and the Manage button pinned at the foot of the rail.
+   Same palette as the rail it sits in; flat, with labels in sentence case. */
+.dm-grp{margin:0 0 6px}
+.dm-gt{margin:14px 10px 4px;font-size:12.5px;font-weight:700;line-height:1.3;color:#bad1e1;letter-spacing:0;text-transform:none}
+
+/* Manage: stays at the foot of the rail while the menu above it grows or scrolls */
+.dm-manage{position:sticky;bottom:0;z-index:3;margin-top:16px;padding:8px 0 4px;background:#193d5b;border-top:1px solid #698197}
+.dm-manage .dm-gear{display:inline-flex;align-items:center;gap:8px;width:auto;min-height:40px;margin:0;padding:6px 10px;border:0;border-radius:9px;background:transparent;color:#e4edf5;font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
+.dm-manage .dm-gear:hover,.dm-manage .dm-gear[aria-expanded="true"]{background:#ffffff14}
+.dm-manage .dm-gear svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dm-manage .dm-panel{position:absolute;left:0;right:0;bottom:100%;margin-bottom:6px;padding:6px;background:#193d5b;border:1px solid #698197;border-radius:9px;max-height:min(60dvh,440px);overflow-y:auto}
+.dm-manage .dm-panel[hidden]{display:none}
+.dm-manage .dm-link,
+.dm-manage .dm-admin button,
+.dm-manage .dm-admin a{display:block;width:100%;min-height:44px;margin:2px 0;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:#e4edf5;font-size:14px;line-height:1.5;text-align:left;text-decoration:none;box-sizing:border-box;cursor:pointer}
+.dm-manage .dm-link:hover,.dm-manage .dm-admin button:hover,.dm-manage .dm-admin a:hover{background:#ffffff14}
+.dm-manage .dm-link span,.dm-manage .dm-admin span{display:block;font-weight:650}
+.dm-manage .dm-link small,.dm-manage .dm-admin small{display:block;font-size:11px;line-height:1.45;margin-top:2px;color:inherit}
+.dm-manage .dm-link.active{background:#fff;color:#173e61}
+.dm-manage .dm-admin .adminnav,.dm-manage .dm-admin .l2f-admin{border:0;margin:0;padding:0}
+.dm-manage .dm-admin nav{margin:0}
+.dm-manage .dm-sub{margin:10px 12px 2px;font-size:12.5px;font-weight:700;color:#bad1e1;letter-spacing:0;text-transform:none}
+.dm-manage .dm-gear:focus-visible,.dm-manage .dm-link:focus-visible,.dm-manage .dm-admin button:focus-visible,.dm-manage .dm-admin a:focus-visible{outline:2px solid #fff;outline-offset:2px}

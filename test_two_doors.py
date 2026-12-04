@@ -31,7 +31,12 @@ class DashboardDoorTest(unittest.TestCase):
             self.assertIn("{key:'%s',hidden:true," % key, js)
         for key in ('baseline', 'sample'):
             self.assertIn("{key:'%s',adminOnly:true," % key, js)
-        self.assertIn("if(h.hidden||(h.adminOnly&&account?.role!=='admin'))continue;", js)
+        # 4 Dec 2026: the menu is drawn from the registry (assets/dash-menu.js); parked homes and the
+        # administrator-only items are decided there, and test_dash_menu.py locks that.
+        self.assertIn("DASH_MENU.render(", js)
+        menu = (ROOT / 'assets/dash-menu.js').read_text()
+        for key in ('providers', 'servicepoints', 'contacts', 'referrals', 'phq9', 'selfreport', 'gbv'):
+            self.assertRegex(menu, r'key: "%s",[^}]*status: "parked"' % key)
 
     def test_landing_sends_field_entry_to_the_form_door(self):
         s = (ROOT / 'index.html').read_text()

@@ -197,7 +197,8 @@ class Page(unittest.TestCase):
         self.assertEqual(self.js.count("start();"), 1)
 
     def test_menu_item_is_admin_only(self):
-        self.assertIn('["visits", "Visit statistics", "Website, forms and dashboard", "visits.html", true]', read("assets/l2-frame.js"))
+        self.assertIn('{ key: "visits",', read("assets/dash-menu.js"))       # 4 Dec 2026: the menu rows live in the registry now
+        self.assertIn('href: "visits.html", adminOnly: true', read("assets/dash-menu.js"))
         self.assertRegex(read("assets/instrument-homes.js"), r"\{key:'visits',adminOnly:true,link:'visits\.html'")
 
     def test_reads_only_the_published_summary(self):

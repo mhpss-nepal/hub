@@ -1,0 +1,167 @@
+/* =====================================================================
+   MHPSS Nepal -- the dashboard menu: one registry, two rails (4 Dec 2026)
+   ---------------------------------------------------------------------
+   The main dashboard rail (assets/instrument-homes.js, drawn in index.html)
+   and the rail of every stand-alone Layer 2 page (assets/l2-frame.js) both
+   draw from the registry below. To add an item to the menu, add ONE row to
+   ITEMS. Nothing else needs to change.
+
+   status
+     menu     in the main menu, under the group named in `group`
+     manage   in the Manage panel at the foot of the rail
+     archive  in the Manage panel, under "Archive" (admin only)
+     parked   in no menu; the direct link (?house=<key>) keeps working
+   adminOnly  shown to administrators only, in the menu and in the panel
+   tab        opens a section inside index.html (a button in the main rail,
+              a link to index.html?view=dashboard&house=<key> elsewhere)
+   href       a page of its own (relative to the hub folder)
+   ===================================================================== */
+(function (root) {
+  "use strict";
+
+  var GROUPS = [
+    { key: "reports",   name: "Reports",           i18n: "dm.grp.reports" },
+    { key: "directory", name: "Service Directory", i18n: "dm.grp.directory" },
+    { key: "events",    name: "Events",            i18n: "dm.grp.events" }
+  ];
+  var STATUSES = ["menu", "manage", "archive", "parked"];
+
+  var ITEMS = [
+    { key: "5ws",           group: "reports",   order: 10, status: "menu",    name: "5Ws Reports",               blurb: "Activities by place and type",        tab: true },
+    { key: "training",      group: "reports",   order: 20, status: "menu",    name: "Training & orientation",    blurb: "Sessions and participants",           tab: true },
+    { key: "grief",         group: "reports",   order: 30, status: "menu",    name: "Grief Mapping",             blurb: "By palika · totals only",         href: "grief.html" },
+    { key: "directory",     group: "directory", order: 10, status: "menu",    name: "Service Directory",         blurb: "Who offers what, by palika",          href: "directory.html" },
+    { key: "dir-links",     group: "directory", order: 20, status: "menu",    name: "Service Directory links",   blurb: "Partner and school links · status", href: "directory-links.html", adminOnly: true },
+    { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
+    { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
+    { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
+    { key: "baseline",      group: null,        order: 10, status: "archive", name: "Historical Baseline",       blurb: "Available",                           href: "review-analytics-v48/?source=historical", adminOnly: true },
+    { key: "sample",        group: null,        order: 20, status: "archive", name: "Sample Data",               blurb: "Available",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
+    { key: "providers",     group: null,        order: 10, status: "parked",  name: "Provider register",         blurb: "Registrations for review",            tab: true },
+    { key: "servicepoints", group: null,        order: 20, status: "parked",  name: "Service points",            blurb: "Registrations for review",            tab: true },
+    { key: "contacts",      group: null,        order: 30, status: "parked",  name: "Service contacts & referrals", blurb: "",                                 tab: true },
+    { key: "referrals",     group: null,        order: 40, status: "parked",  name: "Referral outcomes",         blurb: "",                                    tab: true },
+    { key: "phq9",          group: null,        order: 50, status: "parked",  name: "PHQ-9",                     blurb: "",                                    tab: true },
+    { key: "selfreport",    group: null,        order: 60, status: "parked",  name: "Anonymous Self-report",     blurb: "",                                    tab: true },
+    { key: "gbv",           group: null,        order: 70, status: "parked",  name: "GBV",                       blurb: "",                                    tab: true }
+  ];
+
+  var NEW_KEYS = {
+    "dm.grp.reports": "Reports",
+    "dm.grp.directory": "Service Directory",
+    "dm.grp.events": "Events",
+    "dm.manage": "Manage",
+    "dm.archive": "Archive"
+  };
+  /* English text for the new keys. Nepali is left out on purpose: the page
+     shows the English text until a Nepali line is added to the dictionary. */
+  var S = root.I18N_STRINGS;
+  if (S && S.en) for (var nk in NEW_KEYS) if (Object.prototype.hasOwnProperty.call(NEW_KEYS, nk) && S.en[nk] == null) S.en[nk] = NEW_KEYS[nk];
+
+  /* ---- the model: what a person sees, as plain data ------------------ */
+  function seen(it, admin) { return !it.adminOnly || !!admin; }
+  function sorted(list) { return list.slice().sort(function (a, b) { return a.order - b.order; }); }
+  function groupIndex(k) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === k) return i; return -1; }
+
+  function menuGroups(admin) {
+    return GROUPS.map(function (g) {
+      return { group: g, items: sorted(ITEMS.filter(function (it) { return it.status === "menu" && it.group === g.key && seen(it, admin); })) };
+    }).filter(function (g) { return g.items.length; });
+  }
+  function listFor(status, admin) { return sorted(ITEMS.filter(function (it) { return it.status === status && seen(it, admin); })); }
+  function find(key) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].key === key) return ITEMS[i]; return null; }
+
+  /* ---- drawing -------------------------------------------------------- */
+  function tr(key, en) {
+    try { if (root.I18N && root.I18N.lang() !== "en") { var v = root.I18N.t(key); if (v && v !== key) return v; } } catch (e) { /* English */ }
+    return en;
+  }
+  var GEAR = '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>';
+
+  function render(o) {
+    var d = o.doc || root.document, admin = !!o.admin, base = o.base || "";
+    function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function i18n(node, key) { node.setAttribute("data-i18n", key); return node; }
+    function label(it) {
+      return [i18n(el("span", null, tr("l2f." + it.key + ".t", it.name)), "l2f." + it.key + ".t"),
+              it.blurb ? i18n(el("small", null, tr("l2f." + it.key + ".s", it.blurb)), "l2f." + it.key + ".s") : null];
+    }
+    function item(it, cls, asTab) {
+      var n;
+      if (it.tab && asTab) {
+        n = el("button"); n.type = "button";
+        n.onclick = function () { o.onTab(it.key); };
+      } else {
+        n = el("a", cls);
+        n.setAttribute("href", base + (it.tab ? "index.html?view=dashboard&house=" + it.key : it.href));
+      }
+      n.setAttribute("data-house", it.key);
+      label(it).forEach(function (c) { if (c) n.appendChild(c); });
+      if (o.current === it.key) { n.classList.add("active"); n.setAttribute("aria-current", "page"); }
+      return n;
+    }
+
+    /* the main menu, in groups */
+    var nav = o.nav;
+    nav.replaceChildren();
+    menuGroups(admin).forEach(function (g) {
+      var box = el("div", "dm-grp"), title = i18n(el("div", "dm-gt", tr(g.group.i18n, g.group.name)), g.group.i18n);
+      title.id = "dm-g-" + g.group.key;
+      box.setAttribute("role", "group"); box.setAttribute("aria-labelledby", title.id);
+      box.appendChild(title);
+      g.items.forEach(function (it) { box.appendChild(item(it, o.linkClass || "", !!o.onTab)); });
+      nav.appendChild(box);
+    });
+
+    /* Manage: a small button at the foot of the rail, a panel above it */
+    var host = o.host;
+    if (!host) return;
+    var gear = host.__dmGear, panel = host.__dmPanel;
+    if (!gear) {
+      gear = el("button", "dm-gear"); gear.type = "button";
+      gear.setAttribute("aria-haspopup", "true"); gear.setAttribute("aria-expanded", "false"); gear.setAttribute("aria-controls", "dm-panel");
+      var svg = d.createElementNS ? d.createElementNS("http://www.w3.org/2000/svg", "svg") : el("span");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+      svg.innerHTML = GEAR;
+      gear.append(svg, i18n(el("span", null, tr("dm.manage", "Manage")), "dm.manage"));
+      panel = el("div", "dm-panel"); panel.id = "dm-panel"; panel.hidden = true;
+      panel.setAttribute("role", "group"); panel.setAttribute("aria-label", "Manage");
+      var slots = { list: el("div", "dm-list"), admin: el("div", "dm-admin"), arch: el("div", "dm-arch") };
+      panel.append(slots.list, slots.admin, slots.arch); panel.__slots = slots;
+      host.__dmGear = gear; host.__dmPanel = panel;
+      var close = function (back) { panel.hidden = true; gear.setAttribute("aria-expanded", "false"); if (back) gear.focus(); };
+      gear.addEventListener("click", function () {
+        var open = panel.hidden; panel.hidden = !open; gear.setAttribute("aria-expanded", String(open));
+      });
+      host.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); close(true); } });
+      host.addEventListener("focusout", function (e) { if (!panel.hidden && e.relatedTarget && !host.contains(e.relatedTarget)) close(false); });
+      d.addEventListener("click", function (e) { if (!panel.hidden && !host.contains(e.target)) close(false); });
+      host.append(gear, panel);
+      host.__dmClose = close;
+    }
+    var s = panel.__slots;
+    s.list.replaceChildren(); s.arch.replaceChildren();
+    listFor("manage", admin).forEach(function (it) { s.list.appendChild(item(it, "dm-link", false)); });
+    if (o.adminNode && o.adminNode.parentNode !== s.admin) s.admin.appendChild(o.adminNode);
+    var arch = listFor("archive", admin);
+    if (arch.length) {
+      s.arch.appendChild(i18n(el("div", "dm-sub", tr("dm.archive", "Archive")), "dm.archive"));
+      arch.forEach(function (it) { s.arch.appendChild(item(it, "dm-link", false)); });
+    }
+  }
+
+  root.DASH_MENU = Object.freeze({
+    GROUPS: GROUPS, STATUSES: STATUSES, ITEMS: ITEMS,
+    menuGroups: menuGroups, manageList: function (a) { return listFor("manage", a); },
+    archiveList: function (a) { return listFor("archive", a); },
+    find: find, groupIndex: groupIndex, render: render
+  });
+
+  /* the styles travel with the script */
+  var me = root.document && root.document.currentScript && root.document.currentScript.src;
+  if (me && root.document.head) {
+    var l = root.document.createElement("link");
+    l.rel = "stylesheet"; l.href = me.replace(/dash-menu\.js(\?.*)?$/, "dash-menu.css");
+    root.document.head.appendChild(l);
+  }
+})(window);

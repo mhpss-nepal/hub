@@ -28,10 +28,11 @@ class LayerTwoFrame(unittest.TestCase):
         self.assertIn("min-height:60px", css)
 
     def test_menus_list_the_same_sections_in_the_same_order(self):
-        homes = read("assets/instrument-homes.js")
-        listed = [k for k, hidden in re.findall(r"\{key:'([a-z0-9]+)'(,hidden:true)?", homes) if not hidden]
-        frame = re.findall(r'\["([a-z0-9]+)", "', read("assets/l2-frame.js"))
-        self.assertEqual(listed, frame)
+        # 4 Dec 2026: the two hand-written lists became one registry (assets/dash-menu.js); both
+        # rails draw from it. The order itself is locked in test_dash_menu.py.
+        self.assertIn("window.DASH_MENU.render(", read("assets/l2-frame.js"))
+        self.assertIn("root.DASH_MENU.render(", read("assets/instrument-homes.js"))
+        self.assertNotRegex(read("assets/l2-frame.js"), r'\["(5ws|directory|grief|team)", "')
 
     def test_older_pages_wear_the_frame_too(self):
         for page, key, css, js in (("review-analytics-v48/index.html", "baseline", "../assets/l2-frame.css", "../assets/l2-frame.js"),
@@ -55,7 +56,7 @@ class LayerTwoFrame(unittest.TestCase):
         f = read("assets/l2-frame.js")
         self.assertIn("sessionStorage", f)
         self.assertIn("/access/me", f)
-        self.assertIn("it[0] !== page", f)
+        self.assertIn("current: page", f)      # the current page is marked in the menu, from the registry
         self.assertIn("'all organisations'", read("assets/landing.js"))
         self.assertIn("BaselineAuth.onChange", f.split("var waits")[1])
         land = read("assets/landing.js")
