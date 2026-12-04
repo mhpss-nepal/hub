@@ -42,6 +42,7 @@
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
     { key: "baseline",      group: null,        order: 10, status: "archive", name: "Historical Baseline",       blurb: "",                           href: "review-analytics-v48/?source=historical", adminOnly: true },
     { key: "sample",        group: null,        order: 20, status: "archive", name: "Sample Data",               blurb: "",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
+    /* the sources of the next two forms were archived on 4 Dec 2026; the rows stay parked, in no menu */
     { key: "providers",     group: null,        order: 10, status: "parked",  name: "Provider register",         blurb: "Registrations for review",            tab: true },
     { key: "servicepoints", group: null,        order: 20, status: "parked",  name: "Service points",            blurb: "Registrations for review",            tab: true },
     { key: "contacts",      group: null,        order: 30, status: "parked",  name: "Service contacts & referrals", blurb: "",                                 tab: true },
