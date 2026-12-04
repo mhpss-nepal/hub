@@ -58,8 +58,11 @@ def run():
    p.goto(base+'/hub/index.html?lang=en');p.wait_for_function("document.querySelector('#session').textContent.includes('active')")
    assert p.locator('#main .card').count()==6
    p.locator('#main [data-view=dashboard]').click();p.wait_for_function("document.querySelector('#dashboardStatus').textContent.includes('Complete')")
-   keys=p.locator('#dashNav button').evaluate_all('(els)=>els.map(e=>e.dataset.house)');assert len(keys)==11 and len(set(keys))==11
+   keys=p.locator('#dashNav button').evaluate_all('(els)=>els.map(e=>e.dataset.house)');assert keys==['5ws','training'],keys  # the menu holds two section buttons now; the other homes are links or parked
+   keys=keys+['providers','servicepoints','contacts','referrals','phq9','selfreport','gbv']  # parked: reached by ?house=<key>, not through the menu
    def choose(key):
+    if key not in ('5ws','training'):
+     p.goto(f'{base}/hub/index.html?lang=en&view=dashboard&house={key}');p.wait_for_function("document.querySelector('#dashboardStatus').textContent.includes('Complete')");return
     if width<760 and not p.locator('#sidebar').is_visible():p.locator('#menuToggle').click()
     p.locator(f'[data-house="{key}"]').click()
    for key in keys:

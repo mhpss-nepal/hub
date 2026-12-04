@@ -41,11 +41,11 @@
   var adm = el("div", "l2f-admin"); adm.hidden = true;
   var admA = el("a"); admA.href = BASE + "index.html?view=dashboard&house=5ws&open=admin";
   admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
-  var admNav = el("nav"); admNav.append(admA); adm.append(admNav);
+  var admNav = el("div"); admNav.append(admA); adm.append(admNav);
   var host = el("div", "dm-manage");
   function paint() { window.DASH_MENU.render({ nav: nav, host: host, admin: isAdmin, current: page, base: BASE, adminNode: adm }); }
   paint();
-  side.append(el("h2", null, "MHPSS Nepal"), scope, el("div", "l2f-group", "Dashboard", "nav.coordination"), nav, host);
+  side.append(el("h2", null, "MHPSS Nepal"), scope, nav, host);
   var main = el("div", "l2f-main");
   var ctx = el("div", "l2f-context");
   var left = el("div"); left.style.display = "flex"; left.style.gap = "8px"; left.style.flexWrap = "wrap";

@@ -93,8 +93,10 @@ try:
    page.goto(origin+'/hub/');page.wait_for_function('window.BaselineAuth');page.evaluate('([u,p])=>BaselineAuth.signIn(u,p)',[uid+'@example.invalid',password]);page.wait_for_function('(uid)=>BaselineAuth.currentUser()?.uid===uid',arg=uid);page.reload();page.wait_for_function("document.querySelector('#session').textContent.includes('active')")
    check(uid+'_persistent_normal_arrival',page.locator('#main .card').count()==6)
    page.locator('#main [data-view=dashboard]').click();page.wait_for_function("document.querySelector('#navScope').textContent.includes('admin')")
-   keys=page.locator('#dashNav button').evaluate_all('(es)=>es.map(e=>e.dataset.house)');check(uid+'_eleven_houses',len(keys)==len(set(keys))==11)
+   keys=page.locator('#dashNav button').evaluate_all('(es)=>es.map(e=>e.dataset.house)');check(uid+'_two_section_buttons',keys==['5ws','training']);keys=keys+['providers','servicepoints','contacts','referrals','phq9','selfreport','gbv']  # the rest are parked: reached by ?house=<key>
    def choose(key):
+    if key not in ('5ws','training'):
+     page.goto(origin+'/hub/?view=dashboard&house='+key);page.wait_for_function("document.querySelector('#navScope').textContent.includes('admin')");return
     if width<760 and not page.locator('#sidebar').is_visible():page.locator('#menuToggle').click()
     page.locator('[data-house="'+key+'"]').click()
    for lang in ['en','ne']:

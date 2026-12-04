@@ -35,8 +35,8 @@
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
-    { key: "baseline",      group: null,        order: 10, status: "archive", name: "Historical Baseline",       blurb: "Available",                           href: "review-analytics-v48/?source=historical", adminOnly: true },
-    { key: "sample",        group: null,        order: 20, status: "archive", name: "Sample Data",               blurb: "Available",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
+    { key: "baseline",      group: null,        order: 10, status: "archive", name: "Historical Baseline",       blurb: "",                           href: "review-analytics-v48/?source=historical", adminOnly: true },
+    { key: "sample",        group: null,        order: 20, status: "archive", name: "Sample Data",               blurb: "",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
     { key: "providers",     group: null,        order: 10, status: "parked",  name: "Provider register",         blurb: "Registrations for review",            tab: true },
     { key: "servicepoints", group: null,        order: 20, status: "parked",  name: "Service points",            blurb: "Registrations for review",            tab: true },
     { key: "contacts",      group: null,        order: 30, status: "parked",  name: "Service contacts & referrals", blurb: "",                                 tab: true },
@@ -103,6 +103,7 @@
 
     /* the main menu, in groups */
     var nav = o.nav;
+    nav.classList.add("dm-nav");
     nav.replaceChildren();
     menuGroups(admin).forEach(function (g) {
       var box = el("div", "dm-grp"), title = i18n(el("div", "dm-gt", tr(g.group.i18n, g.group.name)), g.group.i18n);
@@ -124,8 +125,8 @@
       svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
       svg.innerHTML = GEAR;
       gear.append(svg, i18n(el("span", null, tr("dm.manage", "Manage")), "dm.manage"));
-      panel = el("div", "dm-panel"); panel.id = "dm-panel"; panel.hidden = true;
-      panel.setAttribute("role", "group"); panel.setAttribute("aria-label", "Manage");
+      panel = el("nav", "dm-panel"); panel.id = "dm-panel"; panel.hidden = true;
+      panel.setAttribute("aria-label", "Manage");
       var slots = { list: el("div", "dm-list"), admin: el("div", "dm-admin"), arch: el("div", "dm-arch") };
       panel.append(slots.list, slots.admin, slots.arch); panel.__slots = slots;
       host.__dmGear = gear; host.__dmPanel = panel;
@@ -141,12 +142,12 @@
     }
     var s = panel.__slots;
     s.list.replaceChildren(); s.arch.replaceChildren();
-    listFor("manage", admin).forEach(function (it) { s.list.appendChild(item(it, "dm-link", false)); });
+    listFor("manage", admin).forEach(function (it) { s.list.appendChild(item(it, ((o.linkClass || "") + " dm-link").trim(), false)); });
     if (o.adminNode && o.adminNode.parentNode !== s.admin) s.admin.appendChild(o.adminNode);
     var arch = listFor("archive", admin);
     if (arch.length) {
       s.arch.appendChild(i18n(el("div", "dm-sub", tr("dm.archive", "Archive")), "dm.archive"));
-      arch.forEach(function (it) { s.arch.appendChild(item(it, "dm-link", false)); });
+      arch.forEach(function (it) { s.arch.appendChild(item(it, ((o.linkClass || "") + " dm-link").trim(), false)); });
     }
   }
 

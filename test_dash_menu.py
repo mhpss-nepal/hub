@@ -154,6 +154,19 @@ class DashMenu(unittest.TestCase):
         self.assertIn("position:sticky;bottom:0", css)            # pinned at the foot of the rail
         self.assertIn(":focus-visible", css)
         self.assertNotRegex(css, r"uppercase|letter-spacing:[.1-9]|box-shadow|gradient")
+        # no colour of its own: every colour comes from the rail (assets/palet-bingkai.css), so no hex value here
+        self.assertNotRegex(css, r"#[0-9a-fA-F]{3,8}\b")
+        self.assertIn("margin-top:auto", css)                     # Manage sits at the foot of the rail
+        self.assertIn("overflow-y:auto", css)                     # the menu scrolls inside the rail, above Manage
+        self.assertIn("margin-bottom:6px", css)                   # the panel stands 6 px above the button
+
+    def test_one_label_over_the_groups_and_plain_archive_rows(self):
+        self.assertNotIn('nav.coordination', read("assets/l2-frame.js"))
+        self.assertNotRegex(read("index.html"), r'<div class="navgroup"')
+        self.assertIn('<span data-i18n="l2f.admin.t">Administration</span><small', read("index.html"))
+        for k in ("baseline", "sample"):
+            self.assertEqual(self.items[k]["blurb"], "", k)
+        self.assertIn('el("nav", "dm-panel")', read("assets/dash-menu.js"))   # panel links wear the rail's own link style
 
     def test_new_keys_are_in_the_dictionary_in_english_only(self):
         t = read("assets/i18n-strings.js")
