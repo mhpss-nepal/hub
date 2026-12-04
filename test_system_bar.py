@@ -207,7 +207,8 @@ class BarInBrowser(unittest.TestCase):
             pg.click("#mx-sysbar #i18nbar button[data-lang='ne']")
             pg.wait_for_timeout(200)
             got = pg.evaluate("() => [document.querySelector('.l2f-back').innerText.trim(), document.querySelector('.l2f-side nav a[data-house=directory] span').innerText.trim()]")
-            self.assertEqual(got, ["← ड्यासबोर्ड गृहपृष्ठ", "रेफरल निर्देशिका"])
+            # new menu of 4 Dec 2026: group = सेवा निर्देशिका, item = निर्देशिका
+            self.assertEqual(got, ["← ड्यासबोर्ड गृहपृष्ठ", "निर्देशिका"])
             pg.click("#mx-sysbar #i18nbar button[data-lang='en']")
         finally:
             pg.close()
