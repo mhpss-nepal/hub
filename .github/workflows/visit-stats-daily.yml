@@ -17,6 +17,14 @@ on:
   schedule:
     # 00:20 UTC = 06:05 NPT / 07:20 WIB, before the working day in Kathmandu.
     - cron: '20 0 * * *'
+    # 5 Dec 2026: a second daily run, so one failed run no longer leaves the page a day behind.
+    - cron: '35 12 * * *'
+  # and once when the reader or this workflow changes on main, so a fix shows at once
+  push:
+    branches: [main]
+    paths:
+      - 'tools/visit-stats/**'
+      - '.github/workflows/visit-stats-daily.yml'
   workflow_dispatch:
 
 permissions:

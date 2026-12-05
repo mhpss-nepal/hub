@@ -149,9 +149,43 @@ class PagingAfter404(unittest.TestCase):
 
     def test_first_page_404_still_fails(self):
         import datetime as dt
-        fg.PAUSE = 0
+        fg.PAUSE = 0; fg.RETRY_WAITS = (0, 0)
         with self.assertRaises(fg.GoatCounterError):
             fg.build(self.TwoPages(fail_first=True), now=dt.datetime(2026, 12, 1, 16, 0, tzinfo=dt.timezone.utc))
+
+
+class FirstPage404ThenFine(unittest.TestCase):
+    """1-5 Dec 2026: four scheduled runs got 404 on the FIRST page of /stats/hits;
+    the same request answered normally later the same day. The first page is
+    asked again (after pauses, then with plain dates) and the summary is written."""
+    class Flaky(FakeAPI):
+        def __init__(self, fails):
+            self.fails, self.asked = fails, []
+        def get(self, path, **q):
+            if path == "/stats/hits":
+                self.asked.append(q.get("start"))
+                if self.fails > 0:
+                    self.fails -= 1
+                    raise fg.GoatCounterError(path, 404, "not found")
+            return FakeAPI.get(self, path, **q)
+
+    def setUp(self):
+        fg.PAUSE = 0; fg.RETRY_WAITS = (0, 0)
+
+    def test_one_404_then_read(self):
+        import datetime as dt
+        api = self.Flaky(1)
+        S = fg.build(api, now=dt.datetime(2026, 12, 5, 8, 3, tzinfo=dt.timezone.utc))
+        self.assertFalse(S["pages_truncated"])
+        self.assertIn("later try", S["paging_note"])
+        self.assertEqual(sum(sum(p["daily"].values()) for p in S["pages"]), 15)
+
+    def test_plain_dates_are_the_last_try(self):
+        import datetime as dt
+        api = self.Flaky(3)
+        S = fg.build(api, now=dt.datetime(2026, 12, 5, 8, 3, tzinfo=dt.timezone.utc))
+        self.assertEqual(api.asked[-1], "2026-11-29")
+        self.assertEqual(sum(sum(p["daily"].values()) for p in S["pages"]), 15)
 
 
 class Workflow(unittest.TestCase):
@@ -167,6 +201,11 @@ class Workflow(unittest.TestCase):
         self.assertNotRegex(self.y, r"HEAD:(main|\$\{?GITHUB_REF)")
         self.assertIn("uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8", self.y)
         self.assertRegex(self.y, r"permissions:\n  contents: write\n")
+
+    def test_runs_twice_a_day_and_after_a_fix(self):
+        self.assertIn("- cron: '20 0 * * *'", self.y)
+        self.assertIn("- cron: '35 12 * * *'", self.y)
+        self.assertIn("      - 'tools/visit-stats/**'", self.y)
 
     def test_missing_secret_is_not_a_failure(self):
         self.assertIn('if [ -z "${GOATCOUNTER_TOKEN}" ]', self.y)
