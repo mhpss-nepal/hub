@@ -59,6 +59,13 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pg{display:block;border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
 .pg b{display:block;color:var(--deep)}.pg span{font-size:13.5px;color:var(--muted)}
+.ans h3{margin:16px 0 6px;font-size:16.5px;color:var(--deep)}
+.ans .svc{border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 14px;margin:0 0 10px}
+.ans .svc b.t{display:block;font-size:15.5px;color:var(--deep)}
+.ans dl{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:3px 12px;margin:8px 0 0;font-size:14.5px}
+.ans dt{color:var(--muted)}.ans dd{margin:0}
+.ans .ch{color:#9a4a00;font-weight:700}
+@media(max-width:700px){.ans dl{grid-template-columns:1fr}.ans dt{margin-top:4px}}
 @media(max-width:700px){
   table thead{display:none}table,tbody{display:block}
   tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -83,7 +90,12 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
       <h2 id="hP">Partner confirmation links · Stage 1</h2>
       <p class="note" style="margin:0">One link per organisation. Each link opens only that organisation's services: share it only with its focal person. <b>View</b> opens the page without marking it as opened and without a Send button.</p>
       <div class="scroll"><table><thead><tr><th>Organisation</th><th>Link</th><th>Created</th><th>Opened by the organisation</th><th>Answers</th><th></th></tr></thead><tbody id="pRows"></tbody></table></div>
-      <div class="tools"><label class="note" style="margin:0"><input type="checkbox" id="showTest"> Show test links</label><button class="btn ghost" id="dlP">Download partner links (CSV)</button></div>
+      <div class="tools"><label class="note" style="margin:0"><input type="checkbox" id="showTest"> Show test links</label><button class="btn ghost" id="dlP">Download partner links (CSV)</button><button class="btn ghost" id="dlA">Download all answers (CSV)</button></div>
+    </section>
+    <section class="card ans hidden" id="ansCard" aria-labelledby="hA" tabindex="-1">
+      <h2 id="hA">Answers</h2>
+      <p class="note" style="margin:0">The latest answer of the organisation counts; earlier answers stay in the download. Nothing is published until the coordination team has checked it.</p>
+      <div id="ansBody"></div>
     </section>
     <section class="card" aria-labelledby="hS">
       <h2 id="hS">School Health Nurse school links</h2>
@@ -115,10 +127,54 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 "use strict";
 var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
 var SITE=location.origin, CONFIRM=SITE+"/form/preview/referral-directory.html?confirm=", SCHOOL=SITE+"/form/school.html?s=";
-var data=null, sView="all", sOpen={}, started=false, timer=null;
+var data=null, sView="all", sOpen={}, started=false, timer=null, shown=null;
+// Labels of the confirmation page (form lib/directory-confirm.js), so answers read the way the partner saw them.
+var GROUPS={"TG-COM":"Everyone in the area","TG-CHI":"Children and adolescents","TG-BER":"Families of missing or deceased people","TG-DIS":"Displaced households","TG-OLD":"Older people","TG-PWD":"Persons with disabilities","TG-PEX":"People with a mental health condition","TG-PRG":"Pregnant, postpartum and lactating women","TG-RES":"Frontline responders","TG-OTH":"Other"},
+  CADRES={PSYT:"Psychiatrist",CPSY:"Clinical psychologist",PSY:"Psychologist",PNUR:"Psychiatric or mental health nurse",MO:"Medical officer (mhGAP-trained)",HW:"Health worker",PSC:"Psychosocial counsellor",CPSW:"Community psychosocial worker",SW:"Social worker",FCHV:"Female community health volunteer",VOL:"Trained volunteer",OTH:"Other"},
+  PROVIDERS={NAT:"National MHPSS organisation",CHILD:"Child-focused organisation",RC:"Red Cross movement",GOVH:"Government health service",LG:"Local government",PROG:"Programme delivered through government health staff",INT:"Organisation with psychosocial support in its other work",ACAD:"Academic or teaching hospital",OTH:"Other"},
+  ROLE={receives:"Receives referrals",first:"First contact, refers people on"},STATUS={running:"Running",stopped:"Stopped",unsure:"Not sure"},PFA={yes:"Yes",no:"No",unsure:"Not sure"};
+function linkOf(l){var o={};Object.keys(l._f||{}).forEach(function(k){o[k]=dec(l._f[k]);});return o;}
+function typeName(L,c){if(!c)return "Type not chosen";var x=(L.codes||[]).find(function(y){return y.code===c;});if(!x)return "Code "+c;
+  return (x.show!==undefined?(x.show?x.show+" · ":""):x.code+". ")+x.name+((x.msp||[]).length||x.show===undefined||x.code==="FC"?"":" (not in the MSP)");}
+function names(map,list){return (list||[]).map(function(k){return map[k]||k;}).join(", ")||"—";}
+function placeLine(p,label){var t=STATUS[p.status]||"Not answered";if(p.status==="running")t+=" · "+(p.hours||p.time||"");if(p.phone)t+=" · ☎ "+p.phone+(p.publishPhone?" (may be public)":" (not public)");return '<dd>'+esc(t)+'</dd>';}
+function svcBlock(L,title,proposed,a){
+  var c=a.code||"",changed=proposed!==undefined&&a.type==="other";
+  var h='<div class="svc"><b class="t">'+esc(title)+'</b><dl>';
+  h+='<dt>Type</dt><dd>'+(changed?'<span class="ch">Changed</span> from '+esc(typeName(L,proposed))+' to ':'')+esc(typeName(L,c))+'</dd>';
+  if(a.method)h+='<dt>Method</dt><dd>'+esc(a.method)+'</dd>';
+  if(a.other)h+='<dt>Described as</dt><dd>'+esc(a.other)+'</dd>';
+  h+='<dt>Referrals</dt><dd>'+esc(ROLE[a.role]||"—")+'</dd><dt>Who it is for</dt><dd>'+esc(names(GROUPS,a.groups))+(a.groupsOther?' ('+esc(a.groupsOther)+')':'')+'</dd>';
+  if(a.cadres)h+='<dt>Who provides it</dt><dd>'+esc(names(CADRES,a.cadres))+'</dd>';
+  return h;}
+function answers(){
+  var card=$("ansCard"),l=data&&shown?data.links.find(function(x){return x._id===shown;}):null;
+  if(!l||!l.resp||!l.resp.length){card.classList.add("hidden");return;}
+  var L=linkOf(l),last=l.resp[l.resp.length-1],A=dec({mapValue:{fields:last._f.answers?last._f.answers.mapValue.fields:{}}})||{};
+  var h='<p class="lead"><b>'+esc(l.orgName)+'</b> · sent '+esc(npt(last.at))+' by '+esc(last.name)+' ('+esc(last.role)+')'+(l.resp.length>1?' · '+l.resp.length+' answers, the latest counts':'')+'</p>';
+  if(A._org){h+='<h3>About the organisation</h3><div class="svc"><dl><dt>Type of organisation</dt><dd>'+esc(PROVIDERS[A._org.type]||A._org.type||"—")+'</dd><dt>Oriented in PFA</dt><dd>'+esc(PFA[A._org.pfa]||"—")+(A._org.pfaBy?' · by '+esc(A._org.pfaBy):'')+(A._org.pfaWhen?' · '+esc(A._org.pfaWhen):'')+'</dd></dl></div>';}
+  h+='<h3>Services from the records</h3>';
+  (L.rows||[]).forEach(function(r){var a=A[r.id]||{};h+=svcBlock(L,r.activity,r.main||"",a);
+    (r.locations||[]).forEach(function(loc){var p=(a.places||{})[loc.id]||{};h+='<dt>'+esc(loc.label)+'</dt>'+placeLine(p);});
+    (a.newPlaces||[]).forEach(function(p){h+='<dt>Added: '+esc(p.place||"")+'</dt>'+placeLine(p);});
+    if(a.comment)h+='<dt>Note</dt><dd>'+esc(a.comment)+'</dd>';h+='</dl></div>';});
+  var added=dec(last._f.added)||[];
+  if(added.length){h+='<h3>Services the organisation added</h3>';added.forEach(function(a){h+=svcBlock(L,a.activity||"Added service",undefined,a);(a.places||[]).forEach(function(p){h+='<dt>'+esc(p.place||"")+'</dt>'+placeLine(p);});h+='</dl></div>';});}
+  if(last.comment)h+='<h3>Comment</h3><p>'+esc(last.comment)+'</p>';
+  $("ansBody").innerHTML=h;card.classList.remove("hidden");
+}
+function answerRows(){
+  var out=[];(data.links||[]).forEach(function(l){var L=linkOf(l);(l.resp||[]).forEach(function(r,n){
+    var A=dec({mapValue:{fields:r._f.answers?r._f.answers.mapValue.fields:{}}})||{},o=A._org||{};
+    var base=[l.orgName,n+1,npt(r.at),r.name,r.role,PROVIDERS[o.type]||o.type||"",PFA[o.pfa]||"",o.pfaBy||"",o.pfaWhen||""];
+    var emit=function(src,act,prop,a,place,p){out.push(base.concat([src,act,prop?typeName(L,prop):"",typeName(L,a.code),a.method||a.other||"",ROLE[a.role]||"",names(GROUPS,a.groups),names(CADRES,a.cadres),place,STATUS[p.status]||"",p.hours||"",p.phone||"",p.phone?(p.publishPhone?"yes":"no"):""]));};
+    (L.rows||[]).forEach(function(row){var a=A[row.id]||{};(row.locations||[]).forEach(function(loc){emit("records",row.activity,row.main||"",a,loc.label,(a.places||{})[loc.id]||{});});(a.newPlaces||[]).forEach(function(p){emit("records",row.activity,row.main||"",a,"Added: "+(p.place||""),p);});});
+    (dec(r._f.added)||[]).forEach(function(a){(a.places||[]).forEach(function(p){emit("added",a.activity||"",null,a,p.place||"",p);});});
+  });});return out;}
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function show(id){["loading","signedOut","noAccess","failed","app"].forEach(function(k){$(k).classList.toggle("hidden",k!==id);});}
+function dec(v){if(!v)return null;if("stringValue"in v)return v.stringValue;if("booleanValue"in v)return v.booleanValue;if("integerValue"in v)return +v.integerValue;if("doubleValue"in v)return v.doubleValue;if("timestampValue"in v)return v.timestampValue;if("arrayValue"in v)return (v.arrayValue.values||[]).map(dec);if("mapValue"in v){var o={},f=v.mapValue.fields||{};Object.keys(f).forEach(function(k){o[k]=dec(f[k]);});return o;}return null;}
 function val(v){if(!v)return null;if("stringValue"in v)return v.stringValue;if("booleanValue"in v)return v.booleanValue;if("integerValue"in v)return +v.integerValue;if("timestampValue"in v)return v.timestampValue;return null;}
 async function all(col,auth){
   var h={"Content-Type":"application/json"};if(auth)h.Authorization="Bearer "+(await BaselineAuth.token());
@@ -126,7 +182,7 @@ async function all(col,auth){
   if(r.status===403){var e=new Error("forbidden");e.status=403;throw e;}
   if(!r.ok)throw new Error("HTTP "+r.status);
   var j=await r.json();
-  return j.filter(function(x){return x.document;}).map(function(x){var o={},f=x.document.fields||{};Object.keys(f).forEach(function(k){o[k]=val(f[k]);});o._id=x.document.name.split("/").pop();return o;});
+  return j.filter(function(x){return x.document;}).map(function(x){var o={},f=x.document.fields||{};Object.keys(f).forEach(function(k){o[k]=val(f[k]);});o._f=f;o._id=x.document.name.split("/").pop();return o;});
 }
 async function schools(){
   try{var t=await (await fetch(SITE+"/form/school-status.html",{cache:"no-store"})).text();var m=t.match(/const SCHOOLS=(\{[\s\S]*?\});/);return m?JSON.parse(m[1]):{};}catch(e){return {};}
@@ -136,7 +192,7 @@ async function load(){
   var r=await Promise.all([all("directory_validation",true),all("directory_validation_responses",true),all("shn_status",false),schools()]);
   var links=r[0],resp=r[1],st={},S=r[3];
   r[2].forEach(function(x){st[x._id]=x.at;});
-  links.forEach(function(l){var a=resp.filter(function(x){return x.token===l._id;});l.answers=a.length;l.last=a.map(function(x){return x.at;}).sort().pop()||"";});
+  links.forEach(function(l){var a=resp.filter(function(x){return x.token===l._id;});l.answers=a.length;l.resp=a.sort(function(x,y){return String(x.at).localeCompare(String(y.at));});l.last=a.map(function(x){return x.at;}).sort().pop()||"";});
   data={links:links.sort(function(a,b){return String(a.orgName).localeCompare(String(b.orgName))||String(b.createdAt).localeCompare(String(a.createdAt));}),
     schools:Object.keys(S).map(function(k){return {id:k,name:S[k].n,palika:S[k].p,district:S[k].d,at:st[k]||""};}).sort(function(a,b){return (a.district+a.palika+a.name).localeCompare(b.district+b.palika+b.name);}),at:new Date()};
   render();
@@ -155,8 +211,10 @@ function render(){
   $("pRows").innerHTML=L.length?L.map(function(l,i){
     var kind=l.test?'<span class="tag t-test">Test</span>':l.open?'<span class="tag t-live">Live</span>':'<span class="tag t-closed">Closed</span>';
     return '<tr><td class="nm">'+esc(l.orgName)+'</td><td>'+kind+'</td><td class="sub">'+esc(npt(l.createdAt))+'</td><td>'+(l.openedAt?'<span class="tag t-yes">'+esc(npt(l.openedAt))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td>'+(l.answers?'<b>'+l.answers+'</b> · '+esc(npt(l.last)):'<span class="tag t-no">None yet</span>')+'</td>'+
-      '<td class="act"><button class="btn" data-cp="'+i+'">Copy link</button><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(CONFIRM+l._id+"&look=1")+'">View</a></td></tr>';}).join(""):'<tr><td colspan="6" class="note">No partner links yet.</td></tr>';
+      '<td class="act">'+(l.answers?'<button class="btn" data-an="'+i+'">Answers</button>':'')+'<button class="btn" data-cp="'+i+'">Copy link</button><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(CONFIRM+l._id+"&look=1")+'">View</a></td></tr>';}).join(""):'<tr><td colspan="6" class="note">No partner links yet.</td></tr>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-cp]"),function(b){b.onclick=function(){copy(CONFIRM+L[+b.getAttribute("data-cp")]._id,b);};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-an]"),function(b){b.onclick=function(){shown=L[+b.getAttribute("data-an")]._id;answers();$("ansCard").focus();};});
+  answers();
   var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="all"||(sView==="yes")===!!s.at)&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
   // Adib 3 Dec 2026: schools grouped by district, each group can be expanded or collapsed (closed by default;
   // a search opens the groups that match). The open/closed state is kept across the minute refresh.
@@ -186,6 +244,7 @@ function wire(){
   $("sClose").onclick=function(){sOpen={};render();};
   Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){sView=b.getAttribute("data-s");Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});
   $("dlP").onclick=function(){csv("Service Directory partner links.csv",["Organisation","Kind","Created","Opened","Answers","Link"],data.links.map(function(l){return [l.orgName,l.test?"test":l.open?"live":"closed",npt(l.createdAt),npt(l.openedAt),l.answers,CONFIRM+l._id];}));};
+  $("dlA").onclick=function(){csv("Service Directory partner answers.csv",["Organisation","Answer no.","Sent","Name","Role","Type of organisation","Oriented in PFA","Orientation by","Orientation month","Source","Service","Proposed type","Type","Method or description","Referrals","Who it is for","Who provides it","Place","Status","Days and hours","Phone","Phone may be public"],answerRows());};
   $("dlS").onclick=function(){csv("Service Directory school links.csv",["School","Palika","District","Confirmed","Link"],data.schools.map(function(s){return [s.name,s.palika,s.district,npt(s.at),SCHOOL+s.id];}));};
 }
 async function start(){
