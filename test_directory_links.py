@@ -54,5 +54,21 @@ class DirectoryLinks(unittest.TestCase):
         self.assertNotIn("/form/provider-register.html", body)
         self.assertNotIn("/form/service-point.html", body)
 
+
+class PartnerAnswers5Dec2026(unittest.TestCase):
+    """Adib 5 Dec 2026: the coordination team reads each organisation's answers here, in the words of its link."""
+    def setUp(self):
+        self.h = PAGE
+    def test_answers_panel_and_download(self):
+        self.assertIn('id="ansCard"', self.h)
+        self.assertIn('id="dlA"', self.h)
+        self.assertIn('Service Directory partner answers.csv', self.h)
+    def test_reads_in_link_words(self):
+        self.assertIn('function typeName(L,c)', self.h)
+        self.assertIn('x.show!==undefined?(x.show?x.show+" · ":""):x.code+". "', self.h)
+        self.assertIn('if(A._org)', self.h)
+    def test_latest_answer_counts(self):
+        self.assertIn('var L=linkOf(l),last=l.resp[l.resp.length-1]', self.h)
+
 if __name__ == "__main__":
     unittest.main()
