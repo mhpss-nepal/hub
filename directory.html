@@ -236,7 +236,7 @@ const L=(k,en,v)=>{let s="";try{if(window.I18N&&I18N.lang()!=="en")s=I18N.t(k,v)
    point, not a service code (decision 14, provisional until the MSP training of trainers). Words that match
    no service code (psychoeducation, assessment and screening, referral, "other") stay visible as recorded. */
 const T4=typeof DIRECTORY_SERVICES!=="undefined"?DIRECTORY_SERVICES:[],T4G=typeof DIRECTORY_GROUPS!=="undefined"?DIRECTORY_GROUPS:[];
-const SRC_MAP={"Psychological first aid":["FC"],"Basic psychosocial support":["FC"],"Individual counselling":["24"],"Group counselling":["24"],"Creative / recreational activities":["17"],"School-based activities":["19"],"Specialised mental health care":["31"],"GBV case management":["28"],"Child protection case management":["28"]};
+const SRC_MAP={"Psychological first aid":["FC"],"Basic psychosocial support":["FC"],"Individual counselling":["24"],"Group counselling":["24"],"Creative / recreational activities":["17"],"School-based activities":["FC"],"Specialised mental health care":["31"],"GBV case management":["28"],"Child protection case management":["28"]};
 const toCodes=w=>uniq(w.flatMap(x=>SRC_MAP[x]||["X:"+x]));
 const P=SEED.points.map(p=>{const w=p.services?p.services.split(", ").filter(Boolean):[];return Object.assign({},p,{words:w,svc:toCodes(w),cad:p.cadres?p.cadres.split("; ").map(c=>c.replace(/\s*\d+$/,"").trim()).filter(Boolean):[],key:p.code||("D:"+p.district)})});
 const XIDS=uniq(P.flatMap(p=>p.svc.filter(x=>x.indexOf("X:")===0))).sort();
