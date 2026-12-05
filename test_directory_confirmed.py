@@ -54,12 +54,15 @@ def test_rows_marked_confirmed():
     assert "await confirmed();" in o and "confirmed: true" in o
 
 
-def test_school_pfa_is_first_contact():
-    # Owner decision 5 Dec 2026 (1a): PFA delivered at schools is a first contact point (MSP 3.2), not MSP 3.8;
-    # the compilation pages place "School-based activities" like the confirmation cards do.
+def test_school_based_activities_are_msp_3_8():
+    # Owner decision 5 Dec 2026, 22:50 (replaces 1a for the compilation): "School-based activities" in the EDCD and
+    # CMC lists names a place, not PFA; the IASC MSP 4Ws appendix (2022) reads 4Ws 5.1 and 5.2 (psychosocial support
+    # to education personnel and to classes or groups of children at schools) as MSP 3.8, so they stay on Tool 4
+    # code 19 until the organisation corrects them on its confirmation card. PFA by School Health Nurses (Unity in
+    # Health) remains a first contact point: their training was an orientation in basic psychosocial support (MSP 3.2).
     for page in ("directory.html", "assets/overview.js"):
         t = (ROOT / page).read_text(encoding="utf-8").replace(" ", "")
-        assert '"School-basedactivities":["FC"]' in t, page
+        assert '"School-basedactivities":["19"]' in t, page
 
 
 def test_place_labels_after_the_data_were_completed():
@@ -88,5 +91,5 @@ if __name__ == "__main__":
     test_reader_logic()
     test_rows_marked_confirmed()
     test_place_labels_after_the_data_were_completed()
-    test_school_pfa_is_first_contact()
+    test_school_based_activities_are_msp_3_8()
     print("ok")
