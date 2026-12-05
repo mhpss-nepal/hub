@@ -68,7 +68,7 @@
     setStatus(typeof message === 'string' ? message : 'Historical view cleared. Refresh to read the private backend again.');
   }
   async function refresh() {
-    clear('Reading the private historical backend…');
+    clear('Loading the historical baseline…');
     var auth = window.BaselineAuth, user = auth && auth.currentUser();
     if (!user) { clear('Sign in with the enabled primary administrator account to read the private baseline.'); return; }
     var mine = generation, abort = new AbortController(); controller = abort;
@@ -142,10 +142,11 @@
   if (window.BaselineAuth) {
     window.BaselineAuth.onChange(function (user, state) {
       authFailure = state.error;
-      clear(state.error || (state.restoration === 'restoring' ? 'Restoring your browser sign-in… No new email link is needed while this check runs.' : user ? 'Reading the private historical backend…' : 'Sign in with the enabled primary administrator account to read the private baseline.'));
+      clear(state.error || (state.restoration === 'restoring' ? 'Opening the historical baseline…' : user ? 'Loading the historical baseline…' : 'Sign in with the enabled primary administrator account to read the private baseline.'));
       $('historical-signin').disabled = state.restoration === 'restoring' || !state.ready;
       linkPending = !!state.linkPending;
-      $('historical-login').hidden = !!user && !linkPending;
+      // 5 Dec 2026: the sign-in box is not shown while the browser is still restoring a sign-in
+      $('historical-login').hidden = (!!user && !linkPending) || state.restoration === 'restoring';
       $('historical-signin').textContent = linkPending ? 'Complete email sign-in' : 'Send sign-in link';
       $('historical-signout').hidden = !user;
       syncActions(user);

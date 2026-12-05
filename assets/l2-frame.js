@@ -37,8 +37,9 @@
   var side = el("aside", "l2f-side"); side.id = "l2f-sidebar"; side.setAttribute("aria-label", "Dashboard sections");
   var scope = el("p", "l2f-scope", "");
   var nav = el("nav"); nav.setAttribute("aria-label", "Dashboard sections");
-  var isAdmin = false;
-  var adm = el("div", "l2f-admin"); adm.hidden = true;
+  /* null until the server has answered; the menu then draws what this browser saw last time */
+  var isAdmin = null;
+  var adm = el("div", "l2f-admin"); adm.hidden = !window.DASH_MENU.lastAdmin();
   var admA = el("a"); admA.href = BASE + "index.html?view=dashboard&open=admin";
   admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
   var admNav = el("div"); admNav.append(admA); adm.append(admNav);
@@ -82,6 +83,37 @@
     settle();
   });
   if (document.readyState === "complete") settle(); else window.addEventListener("load", settle);
+
+  /* 5 Dec 2026 (performance pass): a line that only says the page is loading its data becomes a
+     grey block of the same place (assets/l2-frame.css .l2-sk), so the page keeps its shape while
+     the data comes; the words stay for screen readers. */
+  var WAIT = /^(Loading|Reading|Restoring your browser sign-in)\b[^]{0,90}$/, WAITS = null;
+  function waitWords() {
+    if (WAITS) return WAITS;
+    var S = window.I18N_STRINGS; if (!S) return {};
+    WAITS = {};
+    [S.en, S.ne].forEach(function (d) { if (d) for (var k in d) if (/\.loading$/.test(k) && typeof d[k] === "string") WAITS[d[k].trim()] = 1; });
+    return WAITS;
+  }
+  function skeletons() {
+    var all = document.querySelectorAll(".l2f-content p, .l2f-content div, .l2f-content td, .l2f-content li, .l2f-content span"), i, n, t;
+    for (i = 0; i < all.length; i++) {
+      n = all[i];
+      if (n.children.length && !(n.children.length === 1 && n.firstElementChild.tagName === "SPAN")) { n.classList.remove("l2-sk"); continue; }
+      t = (n.textContent || "").trim();
+      n.classList[WAIT.test(t) || waitWords()[t] ? "add" : "remove"]("l2-sk");
+    }
+  }
+  var skTimer = null;
+  if (window.MutationObserver) new MutationObserver(function () { if (!skTimer) skTimer = setTimeout(function () { skTimer = null; skeletons(); }, 30); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  skeletons();
+
+  /* the same rail colours on every page that uses this frame */
+  if (!document.querySelector('link[href*="palet-bingkai.css"]')) {
+    var pal = document.createElement("link"); pal.rel = "stylesheet"; pal.href = BASE + "assets/palet-bingkai.css";
+    document.head.appendChild(pal);
+  }
   var stick = el("div", "dm-stick");
   stick.append(el("h2", null, "MHPSS Nepal"), scope, nav, host);
   side.append(stick);
