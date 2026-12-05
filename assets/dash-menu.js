@@ -52,7 +52,8 @@
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
     { key: "baseline",      group: null,        order: 10, status: "archive", name: "Historical Baseline",       blurb: "",                           href: "review-analytics-v48/?source=historical", adminOnly: true },
-    { key: "sample",        group: null,        order: 20, status: "archive", name: "Sample Data",               blurb: "",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
+    /* 5 Dec 2026 (owner decision): Sample Data (synthetic demo, window ended 30 Sep 2026) left the menu; the page stays reachable by its address. */
+    { key: "sample",        group: null,        order: 80, status: "parked",  name: "Sample Data",               blurb: "",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
     /* the sources of the next two forms were archived on 4 Dec 2026; the rows stay parked, in no menu */
     { key: "providers",     group: null,        order: 10, status: "parked",  name: "Provider register",         blurb: "Registrations for review",            tab: true },
     { key: "servicepoints", group: null,        order: 20, status: "parked",  name: "Service points",            blurb: "Registrations for review",            tab: true },

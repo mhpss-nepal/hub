@@ -180,7 +180,7 @@ header.top .sub{text-align:justify;hyphens:none}
 </aside>
 <!--/NAV-->
 <main class="wrap wide l2x" id="dashboard-main">
-<p class="rd-status"><span class="chip warn" data-i18n="rdd.notConf">Not yet confirmed</span> <span data-i18n="rdd.status">First compilation, 19 November 2026, from two sources: the CMC-Nepal flood-response staff list and the EDCD mental health activity workbook. Each organisation confirms or corrects its own rows through the Service Directory form. No staff names or phone numbers are shown on this page.</span></p>
+<p class="rd-status"><span class="chip warn" data-i18n="rdd.notConf">Not yet confirmed</span> <span data-i18n="rdd.status">First compilation, 19 November 2026, from two lists: the CMC-Nepal flood-response staff list and the EDCD mental health activity workbook. Each organisation confirms or corrects its own rows through its confirmation link. No staff names or phone numbers are shown on this page.</span></p>
 <p class="rd-status" id="confState" hidden></p>
 <div class="rd-districts" id="dChips" role="group" aria-label="District"></div>
 <div class="kpis" id="kpis"></div>
@@ -199,7 +199,7 @@ header.top .sub{text-align:justify;hyphens:none}
 <section class="panel2"><h2 data-i18n="rdd.orgs.h">Organisations and how widely they work</h2><div class="body"><div class="rd-bars" id="bars"></div><p class="src" data-i18n="rdd.orgs.src">Bar length = number of palikas where the organisation appears in at least one source. Tap an organisation to see where it works.</p></div></section>
 <section class="panel2"><h2 data-i18n="rdd.hl.h">Helplines</h2><div class="body"><div class="rd-hl" id="hl"></div><p class="src"><span data-i18n="rdd.hl.checked">Only numbers confirmed by the coordination team are shown here. Other helplines are added once each number has been checked with its operator.</span></p></div></section>
 </div>
-<section class="panel2"><h2 data-i18n="rdd.shn.h">School Health Nurse schools: confirmation</h2><div class="body"><p data-i18n="rdd.shn.p">The 106 schools with a School Health Nurse trained in October 2026 confirm their location and official phone number through their own link. The status page shows only whether each school has confirmed and when, without contact details.</p><p><a href="https://mhpss-nepal.github.io/form/school-status.html" target="_blank" rel="noopener" data-i18n="rdd.shn.a">Open the confirmation status page</a></p></div></section>
+<section class="panel2"><h2 data-i18n="rdd.shn.h">School Health Nurse schools: confirmation</h2><div class="body"><p data-i18n="rdd.shn.p">Unity in Health (UIH) runs the School Health Nurse programme in 117 schools. Each school confirms its location and official phone number through its own link. The status page shows only whether each school has confirmed and when, without contact details.</p><p><a href="https://mhpss-nepal.github.io/form/school-status.html" target="_blank" rel="noopener" data-i18n="rdd.shn.a">Open the confirmation status page</a></p></div></section>
 <section class="panel2"><h2 data-i18n="rdd.find.h">What stands out</h2><div class="body"><ul class="rd-find" id="find"></ul></div></section>
 <details class="panel2 rd-db" id="db"><summary><span><b data-i18n="rdd.db.full">Full database</b> &middot; <span id="dbCount"></span> <span data-i18n="rdd.db.rows">organisation–palika rows</span></span><span class="rd-open" data-i18n="rdd.db.open">Open</span></summary><div class="body">
 <div class="filters">
@@ -207,13 +207,13 @@ header.top .sub{text-align:justify;hyphens:none}
  <div><label for="fOrg" data-i18n="rdd.org">Organisation</label><select id="fOrg"></select></div>
  <div><label for="fService" data-i18n="rdd.svc">Service</label><select id="fService"></select></div> <div><label for="fCadre" data-i18n="rdd.cadF">Cadre</label><select id="fCadre"></select></div>
 </div>
-<div class="rd-tabs" role="tablist"><button type="button" role="tab" data-tab="rows" aria-selected="true" data-i18n="rdd.tab.rows">Service points</button><button type="button" role="tab" data-tab="matrix" data-i18n="rdd.tab.matrix">Who is where</button><button type="button" role="tab" data-tab="gaps" data-i18n="rdd.tab.gaps">Detail by service</button></div>
+<div class="rd-tabs" role="tablist"><button type="button" role="tab" data-tab="rows" aria-selected="true" data-i18n="rdd.tab.rows">Organisation by palika</button><button type="button" role="tab" data-tab="matrix" data-i18n="rdd.tab.matrix">Who is where</button><button type="button" role="tab" data-tab="gaps" data-i18n="rdd.tab.gaps">Detail by service</button></div>
 <div data-pane="rows"><div class="scroll"><table class="t rd-rows" id="list"></table></div><p class="src" data-i18n="rdd.rows.src">Tap a row for funding partners, cadres and sources.</p></div>
 <div data-pane="matrix" hidden><div class="scroll"><table class="t matrix" id="matrix"></table></div><p class="src" data-i18n="rdd.mx.src">A dot means the organisation appears in that palika in at least one source.</p></div>
 <div data-pane="gaps" hidden><div class="scroll"><table class="t" id="gaps"></table></div></div>
 <div class="rd-dl"><button type="button" class="btn2" id="xlsx" data-i18n="rdd.xlsx">Download Excel (all rows)</button><button type="button" class="btn2" id="csv" data-i18n="rdd.csv">Download CSV (this view)</button></div>
 </div></details>
-<p class="src"><span data-i18n="rdd.foot2">Services are shown on the activity codes of the IASC Multi-sectoral MHPSS Assessment Toolkit (Tool 4), with the MSP number where there is one, the same codes as the Service Directory form.</span> <span data-i18n="rdd.foot">Service groups are taken from the activity descriptions in the source files. Dates are the latest Bikram Sambat date in the activity log; dates written in AD or later than Mangsir 2083 were left out as probable entry errors. The map appears once organisations confirm service points with the form, which records each pin.</span></p>
+<p class="src"><span data-i18n="rdd.foot2">Services are shown on the activity codes of the IASC Multi-sectoral MHPSS Assessment Toolkit (Tool 4), with the MSP number where there is one, the same codes as the Service Directory form.</span> <span data-i18n="rdd.foot">Dates are in the Bikram Sambat calendar. Dates that look like entry errors were left out.</span></p>
 </main>
 <script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
 <script src="assets/codes.js"></script>

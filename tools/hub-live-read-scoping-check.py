@@ -37,8 +37,7 @@ HUB = Path(__file__).resolve().parent.parent
 # to be present.
 SURFACES = {
     "legacy-dashboard.html": {"declared": "Q_KINDS"},
-    "forms.html": {"declared": "LIVE_KINDS"},
-    "field-output-home.html": {"declared": "KINDS"},
+    # 5 Dec 2026: forms.html and field-output-home.html were removed.
 }
 
 # A listener that names no kind: FB.watch(fn, err). Matches `.watch(` followed by

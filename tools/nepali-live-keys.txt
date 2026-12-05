@@ -183,7 +183,6 @@ hst.5ws.h1
 hst.5ws.h1own
 hst.5ws.k.act
 hst.5ws.k.day
-hst.5ws.k.held
 hst.5ws.k.rep
 hst.5ws.more
 hst.5ws.moreP
@@ -192,7 +191,6 @@ hst.5ws.none
 hst.5ws.noneAll
 hst.5ws.s.act
 hst.5ws.s.day
-hst.5ws.s.held
 hst.5ws.s.rep
 hst.5ws.st.mine
 hst.5ws.st.scope
@@ -259,7 +257,6 @@ hst.tab.scope
 hst.tr.foot
 hst.tr.h1
 hst.tr.k.ev
-hst.tr.k.held
 hst.tr.k.part
 hst.tr.more
 hst.tr.moreP
@@ -267,7 +264,6 @@ hst.tr.new
 hst.tr.none
 hst.tr.noneAll
 hst.tr.s.ev
-hst.tr.s.held
 hst.tr.s.part
 hst.tr.signin
 hst.tr.st.mine
@@ -380,7 +376,6 @@ rdd.f4
 rdd.f5
 rdd.f6
 rdd.find.h
-rdd.foot
 rdd.fund
 rdd.h1
 rdd.hint
@@ -425,12 +420,10 @@ rdd.orgsS
 rdd.palika
 rdd.pickNone
 rdd.rows.src
-rdd.status
 rdd.sub
 rdd.svc
 rdd.tab.gaps
 rdd.tab.matrix
-rdd.tab.rows
 rdd.unconf
 rdd.xlsx
 send.allOrgs

@@ -56,7 +56,9 @@ class DashMenu(unittest.TestCase):
                                   ("Service Directory", ["dir-links", "directory", "dir-shn", "dir-pages"]),
                                   ("Events", ["msp-tot"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits"])
-        self.assertEqual(self.d["admin_main"]["arch"], ["baseline", "sample"])
+        # 5 Dec 2026 (owner decision): Sample Data left the menu
+        self.assertEqual(self.d["admin_main"]["arch"], ["baseline"])
+        self.assertEqual(self.items["sample"]["status"], "parked")
 
     def test_b_every_row_has_a_valid_group_and_status(self):
         d = self.d
@@ -240,7 +242,7 @@ class DashMenu(unittest.TestCase):
         self.assertNotIn('nav.coordination', read("assets/l2-frame.js"))
         self.assertNotRegex(read("index.html"), r'<div class="navgroup"')
         self.assertIn('<span data-i18n="l2f.admin.t">Administration</span><small', read("index.html"))
-        for k in ("baseline", "sample"):
+        for k in ("baseline",):
             self.assertEqual(self.items[k]["blurb"], "", k)
         self.assertIn('el("nav", "dm-panel")', read("assets/dash-menu.js"))   # panel links wear the rail's own link style
 
