@@ -51,7 +51,8 @@ class DashMenu(unittest.TestCase):
 
     def test_a_menu_order_is_the_agreed_one(self):
         groups = [(g["title"], g["items"]) for g in self.d["admin_main"]["groups"]]
-        self.assertEqual(groups, [("Reports", ["5ws", "training", "grief"]),
+        # 5 Dec 2026 (owner decision): Overview for coordination leads first in Reports
+        self.assertEqual(groups, [("Reports", ["overview", "5ws", "training", "grief"]),
                                   ("Service Directory", ["dir-links", "directory", "dir-shn", "dir-pages"]),
                                   ("Events", ["msp-tot"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits"])

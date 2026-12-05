@@ -39,6 +39,8 @@
   var STATUSES = ["menu", "manage", "archive", "parked"];
 
   var ITEMS = [
+    /* 5 Dec 2026 (owner decision): key figures for coordination leads; administrators only until the Viewer role exists */
+    { key: "overview",      group: "reports",   order: 5,  status: "menu",    name: "Overview",                  blurb: "Key figures for coordination leads", href: "overview.html", adminOnly: true, tkey: "dm.overview.t", skey: "dm.overview.s" },
     { key: "5ws",           group: "reports",   order: 10, status: "menu",    name: "5Ws Reports",               blurb: "Activities by place and type",        tab: true, ownerOnly: true },
     { key: "training",      group: "reports",   order: 20, status: "menu",    name: "Training & orientation",    blurb: "Sessions and participants",           tab: true },
     { key: "grief",         group: "reports",   order: 30, status: "menu",    name: "Grief Mapping",             blurb: "By palika · totals only",         href: "grief.html" },
