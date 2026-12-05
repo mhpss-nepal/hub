@@ -25,11 +25,17 @@
 (function (root) {
   "use strict";
 
+  /* icon: a small line drawing in front of the group name (24 x 24, drawn in the text colour) */
   var GROUPS = [
-    { key: "reports",   name: "Reports",           i18n: "dm.grp.reports" },
-    { key: "directory", name: "Service Directory", i18n: "dm.grp.directory" },
-    { key: "events",    name: "Events",            i18n: "dm.grp.events" }
+    { key: "reports",   name: "Reports",           i18n: "dm.grp.reports",   icon: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>' },
+    { key: "directory", name: "Service Directory", i18n: "dm.grp.directory", icon: '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
+    { key: "events",    name: "Events",            i18n: "dm.grp.events",    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>' }
   ];
+  /* 5 Dec 2026 (owner request): each group opens and closes, like the Wakaf dashboard. What a person
+     closed is remembered on this device; the group of the page that is open is always open. */
+  var SHUT_KEY = "mhpss-dm-shut";
+  function shutList() { try { var v = JSON.parse(root.localStorage.getItem(SHUT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function saveShut(list) { try { root.localStorage.setItem(SHUT_KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ } }
   var STATUSES = ["menu", "manage", "archive", "parked"];
 
   var ITEMS = [
@@ -193,12 +199,32 @@
     nav.classList.add("dm-nav");
     nav.replaceChildren();
     track(nav.parentNode);
+    var shut = shutList();
     menuGroups(admin, owner).forEach(function (g) {
-      var box = el("div", "dm-grp"), title = i18n(el("div", "dm-gt", tr(g.group.i18n, g.group.name)), g.group.i18n);
-      title.id = "dm-g-" + g.group.key;
+      var key = g.group.key, box = el("div", "dm-grp"), title = el("button", "dm-gt");
+      title.type = "button"; title.id = "dm-g-" + key; box.id = "dm-l-" + key;
+      var ic = el("span", "dm-gt-ic"); ic.setAttribute("aria-hidden", "true");
+      ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (g.group.icon || "") + "</svg>";
+      var name = i18n(el("span", "dm-gt-name", tr(g.group.i18n, g.group.name)), g.group.i18n);
+      var count = el("span", "dm-gt-n", String(g.items.length)), chev = el("span", "dm-chev");
+      count.setAttribute("aria-hidden", "true"); chev.setAttribute("aria-hidden", "true");
+      title.append(ic, name, count, chev);
       box.setAttribute("role", "group"); box.setAttribute("aria-labelledby", title.id);
+      title.setAttribute("aria-controls", box.id);
       box.appendChild(title);
-      g.items.forEach(function (it) { box.appendChild(item(it, o.linkClass || "", !!o.onTab)); });
+      var rows = g.items.map(function (it) { var n = item(it, o.linkClass || "", !!o.onTab); box.appendChild(n); return n; });
+      var here = g.items.some(function (it) { return it.key === o.current; });
+      function set(open) {
+        title.setAttribute("aria-expanded", String(open));
+        box.classList[open ? "remove" : "add"]("dm-shut");
+        rows.forEach(function (n) { n.hidden = !open; });
+      }
+      set(here || shut.indexOf(key) < 0);
+      title.addEventListener("click", function () {
+        var open = title.getAttribute("aria-expanded") !== "true", list = shutList().filter(function (k) { return k !== key; });
+        if (!open) list.push(key);
+        saveShut(list); set(open);
+      });
       nav.appendChild(box);
     });
 

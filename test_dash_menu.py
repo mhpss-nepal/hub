@@ -335,6 +335,24 @@ class FiveWsParked(unittest.TestCase):
         css = read("assets/hub-home.css")
         self.assertNotRegex(css.lower(), r"#(ffd700|ffc107|daa520|d4af37|c9a227|f5c542|e6b800|ffeb3b|fbc02d)\b")  # no gold or yellow
 
+    def test_groups_open_and_close_and_the_name_is_the_parent(self):
+        """5 Dec 2026 (owner request): the group name is the larger line with an open/close arrow, as on
+        the Wakaf dashboard; the pages under it are smaller and set in."""
+        for g in self.d["admin_main"]["groups"]:
+            self.assertEqual(g["head"]["tag"], "button")
+            self.assertEqual(g["head"]["expanded"], "true")
+            self.assertEqual(g["head"]["controls"], g["head"]["boxId"])
+            self.assertEqual(g["head"]["count"], str(len(g["items"])))
+        c = self.d["collapse"]
+        self.assertEqual(c["before"], [False] * len(c["before"]))
+        self.assertEqual(c["after"], [True] * len(c["after"]))
+        self.assertEqual(c["closed"][0], "false"); self.assertIn("dm-shut", c["closed"][1])
+        self.assertEqual(c["reopened"], "true")
+        css = read("assets/dash-menu.css")
+        size = lambda sel: float(re.search(sel + r"\{[^}]*font-size:([0-9.]+)px", css).group(1))
+        self.assertGreater(size(r"\.dm-gt"), size(r"body\.l2-frame \.l2f-side nav\.dm-nav \.dm-grp > a"))
+        self.assertIn("mhpss-dm-shut", read("assets/dash-menu.js"))
+
     def test_tot_answer_key_is_for_the_owner_only(self):
         m = read("msp-tot.html")
         self.assertIn("<span data-owner-only hidden>Section B answer key (MSP team, Annex 3)", m)

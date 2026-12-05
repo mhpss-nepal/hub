@@ -93,4 +93,18 @@
   if (nav && window.MutationObserver) new MutationObserver(paint).observe(nav, { attributes: true, attributeFilter: ["hidden"] });
   home.querySelector(".hh-out").onclick = function () { var b = document.getElementById("signOut"); if (b) b.click(); };
   paint();
+
+  /* one screen, no scrolling: the page is as tall as the screen below the bar above it */
+  function fit() {
+    var w = home.querySelector(".hh-wrap");
+    if (!w || home.hidden) return;
+    var top = Math.max(0, Math.round(w.getBoundingClientRect().top + (window.pageYOffset || 0)));
+    home.style.setProperty("--hh-top", top + "px");
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  if (window.MutationObserver) new MutationObserver(fit).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+  var note = document.getElementById("accountNotice");
+  if (note && window.MutationObserver) new MutationObserver(fit).observe(note, { childList: true, characterData: true, subtree: true });
 })();
