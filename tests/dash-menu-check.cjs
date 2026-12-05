@@ -28,9 +28,9 @@ vm.runInContext(fs.readFileSync(path.join(ROOT, "assets/dash-menu.js"), "utf8"),
 const M = win.DASH_MENU;
 
 function walk(n, f) { f(n); n.children.forEach(c => walk(c, f)); }
-function draw(admin, mode) {
+function draw(admin, mode, owner) {
   const nav = new N("nav"), host = new N("div"), adminNode = new N("div"); adminNode.id = "adminNode";
-  const o = { doc: document, nav, host, admin, current: "5ws", adminNode };
+  const o = { doc: document, nav, host, admin, owner: !!owner, current: "5ws", adminNode };
   if (mode === "main") Object.assign(o, { linkClass: "house-link", onTab: () => {} }); else o.base = "../";
   M.render(o);
   const groups = nav.children.map(g => ({ title: g.children[0].textContent, role: g.attrs.role, items: g.children.slice(1).map(i => i.attrs["data-house"]) }));
@@ -41,13 +41,15 @@ function draw(admin, mode) {
   const hrefs = []; walk(nav, n => { if (n.tag === "a") hrefs.push(n.attrs.href); }); walk(panel, n => { if (n.tag === "a") hrefs.push(n.attrs.href); });
   const kinds = {}; nav.children.forEach(g => g.children.slice(1).forEach(i => kinds[i.attrs["data-house"]] = i.tag));
   const adminInPanel = s.admin.children.some(c => c.id === "adminNode");
-  return { groups, list, arch, archTitle, hrefs, kinds, adminInPanel, host };
+  const badges = {}; nav.children.forEach(g => g.children.slice(1).forEach(i => { const b = i.children.find(c => c.className === "dm-hidden"); if (b) badges[i.attrs["data-house"]] = b.textContent; }));
+  return { groups, list, arch, archTitle, hrefs, kinds, adminInPanel, badges, host };
 }
 const out = { registry: M.ITEMS, groups: M.GROUPS, statuses: M.STATUSES, frozen: Object.isFrozen(M), en: win.I18N_STRINGS.en };
-for (const admin of [false, true]) for (const mode of ["main", "frame"]) { const r = draw(admin, mode); delete r.host; out[(admin ? "admin" : "other") + "_" + mode] = r; }
+for (const [who, admin, owner] of [["other", false, false], ["admin", true, true], ["delegate", true, false]]) for (const mode of ["main", "frame"]) { const r = draw(admin, mode, owner); delete r.host; out[who + "_" + mode] = r; }
+out.isOwner = { gmail: M.isOwner("asroriadib@gmail.com"), who: M.isOwner("Adib.Asrori@who.int "), other: M.isOwner("laxman@cmc.example"), empty: M.isOwner("") };
 
 // the panel: opens and closes from the button, from Escape, and from a click outside
-const r = draw(true, "frame"), host = r.host, gear = host.__dmGear, panel = host.__dmPanel, act = [];
+const r = draw(true, "frame", true), host = r.host, gear = host.__dmGear, panel = host.__dmPanel, act = [];
 act.push(["start", panel.hidden, gear.attrs["aria-expanded"]]);
 gear.fire("click"); act.push(["open", panel.hidden, gear.attrs["aria-expanded"]]);
 host.fire("keydown", { key: "Escape", preventDefault() {} }); act.push(["escape", panel.hidden, gear.attrs["aria-expanded"], document.activeElement === gear]);

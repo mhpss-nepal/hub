@@ -101,7 +101,7 @@ td.c,th.c{text-align:center}
     </div>
     <div class="card" id="scores">
       <h2 style="margin:0 0 2px;font-size:18px;color:var(--deep)">Pre/post survey scores</h2>
-      <p class="note" style="margin:0">Scored as each survey arrives. Section B (knowledge): one point per question against the MSP answer key; question 2 counts only when a, b, d and e are all ticked and nothing else. Section A (self-rating): mean of the eight statements, 1–7.</p>
+      <p class="note" style="margin:0">Scored as each survey arrives. Section B (knowledge): one point per question against the MSP answer key<span data-owner-only hidden>; question 2 counts only when a, b, d and e are all ticked and nothing else</span>. Section A (self-rating): mean of the eight statements, 1–7.</p>
       <div class="scs" id="scSum"></div>
       <div class="key"><span><i class="p0"></i>Pre-survey</span><span><i class="p1"></i>Post-survey</span></div>
       <div class="sci"><div><h3>Section B: correct answers per question</h3><ul id="scB"></ul></div><div><h3>Section A: mean self-rating per statement (1–7)</h3><ul id="scA"></ul></div></div>
@@ -132,7 +132,7 @@ td.c,th.c{text-align:center}
       <p class="note" style="margin:0 0 4px"><label for="meFac">Facilitator column in the M&amp;E files</label></p>
       <input class="search" id="meFac" type="text" maxlength="160" placeholder="Facilitator name(s), as they should appear in the MSP M&amp;E template" style="width:100%;max-width:640px;margin:0 0 6px">
       <p class="note">The two M&amp;E files follow the columns of the MSP Capacity Building M&amp;E Template V2 (sheets “Pre &amp; Post tests” and “Evaluations”), one row per survey, without names or IDs: paste the rows under the example row of each sheet. Section B is already marked Correct or Incorrect.</p>
-      <p class="note">Contact details are for the workshop organisers only: please do not forward the list or screenshots of it. Section B answer key (MSP team, Annex 3): 1 d · 2 a, b, d, e · 3 d · 4 c · 5 c.</p>
+      <p class="note">Contact details are for the workshop organisers only: please do not forward the list or screenshots of it. <span data-owner-only hidden>Section B answer key (MSP team, Annex 3): 1 d · 2 a, b, d, e · 3 d · 4 c · 5 c.</span></p>
     </div>
   </div>
 </main>
@@ -141,6 +141,8 @@ td.c,th.c{text-align:center}
 <script src="review-current-v51/fb-config.js"></script>
 <script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
 <script src="review-current-v51/current-auth.js"></script>
+<script>/* 5 Dec 2026 (owner decision): the answer key shows to the system owner only */
+window.BaselineAuth&&BaselineAuth.onChange(function(u){var own=!!(u&&window.DASH_MENU&&DASH_MENU.isOwner(u.email));Array.prototype.forEach.call(document.querySelectorAll("[data-owner-only]"),function(n){n.hidden=!own;});});</script>
 <script src="assets/access-api.js"></script>
 <script src="assets/i18n-strings.js"></script>
 <script src="assets/i18n.js"></script>

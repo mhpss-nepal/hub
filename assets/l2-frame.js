@@ -39,7 +39,7 @@
   var nav = el("nav"); nav.setAttribute("aria-label", "Dashboard sections");
   var isAdmin = false;
   var adm = el("div", "l2f-admin"); adm.hidden = true;
-  var admA = el("a"); admA.href = BASE + "index.html?view=dashboard&house=5ws&open=admin";
+  var admA = el("a"); admA.href = BASE + "index.html?view=dashboard&open=admin";
   admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
   var admNav = el("div"); admNav.append(admA); adm.append(admNav);
   var host = el("div", "dm-manage");

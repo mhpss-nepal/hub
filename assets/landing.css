@@ -12,3 +12,6 @@
 
 /* Keep numbering outside screenshots and allow readable detail views on phones. */
 .guide-step img{cursor:zoom-in;max-height:460px}.guide-step img:focus-visible{outline:3px solid #1e7384;outline-offset:4px}.guide-zoom-hint{font-weight:650}#guide-image-dialog{width:min(960px,calc(100vw - 24px));max-height:92dvh;padding:16px;border:1px solid #b9ccda;border-radius:16px;color:#19334b}#guide-image-dialog::backdrop{background:#102e46bb}.guide-image-toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;background:white;z-index:1;padding-bottom:12px}.guide-image-toolbar h2{font-size:18px;margin:0}.guide-image-toolbar button{flex-shrink:0}.guide-image-scroll{overflow:auto;max-height:75dvh}#guide-image-large{display:block;width:auto;max-width:none;height:auto;min-width:100%;max-height:none} @media(max-width:650px){.guide-step img{max-height:none}.guide-image-toolbar{align-items:flex-start}.guide-image-toolbar h2{font-size:16px}#guide-image-dialog{padding:12px}#guide-image-large{min-width:100%;width:auto}.guide-copy p,.card p{text-align:left}}
+
+/* 5 Dec 2026: four cards on the home page while the 5Ws are parked (My Dashboard and the 5Ws guide are hidden) */
+@media(min-width:851px){.grid.four{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}}

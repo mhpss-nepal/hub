@@ -3,7 +3,7 @@
  * Clinical houses remain data-free; directory credentials/publication remain held. */
 (function(root){'use strict';
 const houses=[
- {key:'5ws',blurb:'Activities by place and type',name:'5Ws Reports',ne:'5Ws प्रतिवेदन',section:'5ws',source:'5ws-report.html',unit:'Session attendances, not unique people',state:'Existing reporting scope'},
+ {key:'5ws',ownerOnly:true,blurb:'Activities by place and type',name:'5Ws Reports',ne:'5Ws प्रतिवेदन',section:'5ws',source:'5ws-report.html',unit:'Session attendances, not unique people',state:'Existing reporting scope'},
  {key:'directory',name:'Service Directory',ne:'सेवा निर्देशिका',blurb:'Who offers what, by palika',link:'directory.html'},
  {key:'grief',name:'Grief Mapping',ne:'Grief Mapping',blurb:'By palika · totals only',link:'grief.html'},
  {key:'team',name:'Team and access',ne:'Team and access',blurb:'Add field staff · check records',link:'team.html'},
@@ -32,5 +32,9 @@ function nav(parent,account,key,choose){root.DASH_MENU.render({nav:parent,host:p
  const panel=el('section',undefined,'house-results');panel.append(el('h2','Source & readiness'),el('p',h.note||'No approved source is connected.'));const table=el('table'),caption=el('caption','Required boundaries before results can be shown');table.append(caption);const body=el('tbody');for(const [k,v]of [['Input instrument',h.source?'../form/'+h.source:'Existing separate section'],['Reading authority',account?.role==='admin'?'Verified administrator · full navigation; receiving model availability is separate':h.key==='selfreport'?'Not configured':approved?'Existing section only · no new grant':h.key==='providers'||h.key==='servicepoints'?'Separate approved directory access required':'Not confirmed for this account'],['Results & export','Unavailable · no approved read model'],['Collection status','Not activated by this dashboard']]){const tr=el('tr'),th=el('th',k);th.scope='row';tr.append(th,el('td',v));body.append(tr);}table.append(body);panel.append(table);parent.append(panel);
  const d=el('details',undefined,'house-details');d.append(el('summary','Access and source details'),el('p','All homes are visible so the right instrument can be found. Visibility, a registration request or approval for 5Ws never grants sibling or clinical access. Unknown values stay unavailable. No legacy records are uploaded. New home-specific explanatory copy remains English pending translation review.'));parent.append(d);
 }
-root.ALL_HOMES=Object.freeze({houses,label,nav,mount,clear});
+/* 5 Dec 2026: the 5Ws are parked (system owner only). visible() and firstTab() keep the dashboard from
+   opening a house the person cannot see; the server refuses the data in any case. */
+function visible(key){const h=houses.find(x=>x.key===key);if(!h)return false;if(h.ownerOnly)return !!(root.DASH_MENU&&root.DASH_MENU.signedInOwner());return true;}
+function firstTab(sections){const list=(sections||[]).filter(visible);if(list.length)return list[0];return visible('5ws')?'5ws':'training';}
+root.ALL_HOMES=Object.freeze({houses,label,nav,mount,clear,visible,firstTab});
 })(window);
