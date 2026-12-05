@@ -56,3 +56,6 @@ body.l2-frame .l2f-context button:focus-visible,
    not an action, so it reads as plain text */
 .l2x .rd-status .chip.warn[data-i18n="rdd.notConf"],
 .rd-status .chip.warn[data-i18n="rdd.notConf"]{background:none!important;border:0!important;border-radius:0!important;padding:0!important;color:#7a4b00!important;font-size:inherit!important;font-weight:600!important}
+
+/* 5 Dec 2026: the owner badge "Hidden · only you" (parked 5Ws): soft pastel blue, the same on the rail and on the page */
+.dm-hidden{background:#e3eef8;color:#2b4f6e;border-color:#c5d9ec}

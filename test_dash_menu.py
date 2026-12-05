@@ -88,7 +88,7 @@ class DashMenu(unittest.TestCase):
                 for k in shown:
                     self.assertEqual(self.items[k]["status"], "menu", "%s in the %s menu" % (k, mode))
                 for k, it in self.items.items():
-                    if it["status"] == "menu" and (admin == "admin" or not it.get("adminOnly")):
+                    if it["status"] == "menu" and (admin == "admin" or not (it.get("adminOnly") or it.get("ownerOnly"))):
                         self.assertIn(k, shown, k)
                     if it["status"] == "parked":
                         self.assertNotIn(k, shown + r["list"] + r["arch"], k)
@@ -124,7 +124,7 @@ class DashMenu(unittest.TestCase):
         homes = read("assets/instrument-homes.js")
         data_keys = re.findall(r"\{key:'([a-z0-9-]+)'", homes.split("function nav(")[0])
         landing = read("assets/landing.js")
-        self.assertIn("if(!ALL_HOMES.houses.some(h=>h.key===tab))tab='5ws'", landing)
+        self.assertIn("if(!ALL_HOMES.houses.some(h=>h.key===tab))tab=ALL_HOMES.firstTab()", landing)
         for k, it in self.items.items():
             if it.get("tab"):
                 self.assertIn(k, data_keys, "%s has no home to open in the main dashboard" % k)
@@ -251,6 +251,113 @@ class DashMenu(unittest.TestCase):
         for k in ("dm.grp.reports", "dm.grp.directory", "dm.grp.events", "dm.manage", "dm.archive"):
             self.assertEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 2, k)
             self.assertIn('"%s",' % k, machine)
+
+
+class FiveWsParked(unittest.TestCase):
+    """5 Dec 2026 (owner decision): the 5Ws are parked. Only the system owner sees them, in every rail;
+    a future administrator from WHO or EDCD does not. The server refuses the data to everyone else."""
+    @classmethod
+    def setUpClass(cls):
+        node = shutil.which("node")
+        if not node:
+            raise unittest.SkipTest("node is not installed")
+        cls.d = json.loads(subprocess.run([node, str(ROOT / "tests/dash-menu-check.cjs")], capture_output=True, text=True, check=True).stdout)
+
+    def shown(self, who, mode):
+        r = self.d["%s_%s" % (who, mode)]
+        return [k for g in r["groups"] for k in g["items"]] + r["list"] + r["arch"]
+
+    def test_only_the_owner_sees_the_5ws(self):
+        for mode in ("main", "frame"):
+            self.assertIn("5ws", self.shown("admin", mode))
+            self.assertNotIn("5ws", self.shown("other", mode))
+            self.assertNotIn("5ws", self.shown("delegate", mode))
+            self.assertEqual(self.d["admin_%s" % mode]["badges"], {"5ws": "Hidden · only you"})
+            self.assertEqual(self.d["other_%s" % mode]["badges"], {})
+        reports = [g["items"] for g in self.d["other_main"]["groups"] if g["title"] == "Reports"]
+        self.assertEqual(reports, [["training", "grief"]])
+
+    def test_owner_list_matches_the_rules(self):
+        self.assertEqual(self.d["isOwner"], {"gmail": True, "who": True, "other": False, "empty": False})
+        rules = sorted((ROOT / "assets" / "fb.js").read_text(encoding="utf-8").split("var OWNERS = [OWNER, ")[1:2])
+        self.assertIn('"adib.asrori@who.int"', rules[0])
+        self.assertIn('var OWNER = "asroriadib@gmail.com";', read("assets/fb.js"))
+
+    def test_the_5ws_item_is_owner_only_not_admin_only(self):
+        it = [i for i in self.d["registry"] if i["key"] == "5ws"][0]
+        self.assertTrue(it.get("ownerOnly"))
+        self.assertFalse(it.get("adminOnly"))
+        self.assertIn("{key:'5ws',ownerOnly:true,", read("assets/instrument-homes.js"))
+
+    def test_home_page_and_dashboard_do_not_open_the_5ws_for_others(self):
+        idx = read("index.html")
+        home = idx[idx.index('<section id="landing">'):]
+        home = home[:home.index("</section>")]
+        self.assertNotIn("5Ws", home)                                  # no 5Ws on the home page
+        self.assertNotIn("5ws", home.lower().replace("hh-", ""))
+        land = read("assets/landing.js")
+        self.assertTrue("async function loadDashboard(){if(!ALL_HOMES.visible(tab))tab=ALL_HOMES.firstTab();" in land, "loadDashboard guard missing")
+        self.assertTrue("ALL_HOMES.houses.filter(h=>h.source&&!h.ownerOnly)" in land, "form list filter missing")
+        # only the first value of the variable may still say '5ws'; it is replaced before anything is drawn
+        self.assertEqual(land.count("tab='5ws'"), 1, "tab='5ws' assigned again in landing.js")
+        self.assertTrue("||'5ws'" not in land, "a fallback to the 5Ws house is back in landing.js")
+        self.assertNotIn("house=5ws", read("assets/l2-frame.js"))
+        for f in ("grief.html", "directory.html"):
+            self.assertNotIn("house=5ws", read(f), f)
+
+    def test_home_page_is_the_coordination_hub(self):
+        """5 Dec 2026 (owner decision): six cards by area of work in the Sadar Hati look; every card is
+        visible to everyone; a card that needs an account asks for sign-in when tapped; filtering by
+        access happens after sign-in, never by hiding cards at the door."""
+        idx = read("index.html")
+        home = idx[idx.index('<section id="landing">'):]
+        home = home[:home.index("</section>")]
+        cards = re.findall(r'class="hh-card hh-c-([a-z]+)', home)
+        self.assertEqual(cards, ["start", "start", "forms", "rep", "serv", "proj", "desk"])   # Start here + My account share a place
+        self.assertEqual(len(re.findall(r'class="hh-card[^"]*"[^>]* hidden', home)), 1)        # only My account waits for sign-in
+        for k in ("hh.start.h", "hh.forms.h", "hh.rep.h", "hh.serv.h", "hh.proj.h", "hh.desk.h"):
+            self.assertIn('data-i18n="%s"' % k, home)
+        for need in ("hh-c-rep", "hh-c-serv", "hh-c-proj", "hh-c-desk"):
+            self.assertRegex(home, r'class="hh-card %s[^"]*"[^>]*data-needs="sign-in"' % need)
+        self.assertNotRegex(home, r'class="hh-card hh-c-forms[^"]*"[^>]*data-needs')           # field forms open without an account
+        for keep in ('id="session"', 'id="signOut"', 'data-view="login"', 'data-view="register"', 'data-view="dashboard"'):
+            self.assertIn(keep, home)                                                           # landing.js still finds what it drives
+        js = read("assets/hub-home.js")
+        self.assertIn("e.stopPropagation(); ask(card)", js)
+        self.assertIn('mine.hidden = !isOwner(u)', js)                                          # My entries (5Ws) for the owner only
+        strings = read("assets/hub-home-strings.js")
+        en = re.findall(r'"(hh\.[a-z.]+)": "', strings.split("var ne")[0])
+        ne = re.findall(r'"(hh\.[a-z.]+)": "', strings.split("var ne")[1])
+        self.assertEqual(sorted(en), sorted(ne))                                               # every line has a Nepali draft
+        self.assertIn("src.machine.push(k)", strings)
+        self.assertLess(idx.index("assets/hub-home-strings.js"), idx.index("assets/i18n.js"))
+        self.assertLess(idx.index("assets/landing.js"), idx.index("assets/hub-home.js"))
+        css = read("assets/hub-home.css")
+        self.assertNotRegex(css.lower(), r"#(ffd700|ffc107|daa520|d4af37|c9a227|f5c542|e6b800|ffeb3b|fbc02d)\b")  # no gold or yellow
+
+    def test_groups_open_and_close_and_the_name_is_the_parent(self):
+        """5 Dec 2026 (owner request): the group name is the larger line with an open/close arrow, as on
+        the Wakaf dashboard; the pages under it are smaller and set in."""
+        for g in self.d["admin_main"]["groups"]:
+            self.assertEqual(g["head"]["tag"], "button")
+            self.assertEqual(g["head"]["expanded"], "true")
+            self.assertEqual(g["head"]["controls"], g["head"]["boxId"])
+            self.assertEqual(g["head"]["count"], str(len(g["items"])))
+        c = self.d["collapse"]
+        self.assertEqual(c["before"], [False] * len(c["before"]))
+        self.assertEqual(c["after"], [True] * len(c["after"]))
+        self.assertEqual(c["closed"][0], "false"); self.assertIn("dm-shut", c["closed"][1])
+        self.assertEqual(c["reopened"], "true")
+        css = read("assets/dash-menu.css")
+        size = lambda sel: float(re.search(sel + r"\{[^}]*font-size:([0-9.]+)px", css).group(1))
+        self.assertGreater(size(r"\.dm-gt"), size(r"body\.l2-frame \.l2f-side nav\.dm-nav \.dm-grp > a"))
+        self.assertIn("mhpss-dm-shut", read("assets/dash-menu.js"))
+
+    def test_tot_answer_key_is_for_the_owner_only(self):
+        m = read("msp-tot.html")
+        self.assertIn("<span data-owner-only hidden>Section B answer key (MSP team, Annex 3)", m)
+        self.assertIn("<span data-owner-only hidden>; question 2 counts only when", m)
+        self.assertIn("DASH_MENU.isOwner(u.email)", m)
 
 
 if __name__ == "__main__":

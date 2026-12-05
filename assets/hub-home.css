@@ -1,0 +1,150 @@
+/* MHPSS Nepal hub -- the home page (Coordination Hub), 5 Dec 2026.
+   The look of the Sadar Hati hub: cream ground, rounded gradient cards, serif headings, soft icon pieces.
+   A mosaic, not a row of equal boxes (owner request): the four working areas are the large tiles;
+   Start here and the Admin desk are the small ones. The whole page fits one screen on every size,
+   with no scrolling: sizes follow the height of the screen.
+   Scoped to #landing; the pages inside the dashboard keep their own styles. No gold or yellow. */
+body[data-view="landing"]{background:radial-gradient(1200px 600px at 80% -10%,#fff 0,rgba(255,255,255,0) 60%),linear-gradient(#faf6f1,#f3ede5);min-height:100vh}
+#landing{font-family:Manrope,Mukta,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2724}
+html[lang="ne"] #landing{font-family:Mukta,Manrope,system-ui,sans-serif}
+#landing .hh-wrap{box-sizing:border-box;height:calc(100vh - var(--hh-top,56px));height:calc(100dvh - var(--hh-top,56px));max-width:1240px;margin:0 auto;padding:clamp(12px,3vh,34px) 26px clamp(12px,2.6vh,28px);display:flex;flex-direction:column;text-align:center}
+#landing .hh-hero{flex:none}
+#landing .hh-mark{font-weight:800;color:#2c6f78;font-size:clamp(11px,1.6vh,14px);letter-spacing:.16em;text-transform:uppercase}
+#landing .hh-h1{font-family:Lora,Georgia,serif;font-weight:700;font-size:clamp(28px,5.6vh,52px);color:#12434b;margin:clamp(2px,.8vh,8px) 0 clamp(4px,.9vh,8px);line-height:1.08}
+#landing .hh-lead{color:#5d5853;font-size:clamp(13.5px,1.9vh,16.5px);line-height:1.5;margin:0 auto clamp(8px,1.6vh,16px);max-width:660px;text-align:center}
+#landing .hh-state{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid #e6dfd6;border-radius:999px;padding:clamp(5px,.9vh,9px) 18px;font-weight:700;font-size:clamp(12.5px,1.6vh,14px);color:#4b4540;box-shadow:0 2px 8px rgba(60,40,30,.05);margin:0 0 clamp(10px,2.4vh,26px);max-width:100%}
+#landing .hh-state #session{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#landing .hh-dot{width:9px;height:9px;border-radius:50%;border:2px solid #8a817a;flex:none}
+#landing.hh-signed .hh-dot{background:#2f7a5a;border-color:#2f7a5a}
+#landing #signOut{display:none!important}
+#landing .hh-foot{display:none}
+
+/* the mosaic: five columns, two rows; small tiles top-left and bottom-right */
+#landing .hh-grid{flex:1 1 auto;min-height:0;display:grid;gap:clamp(10px,1.8vh,20px);margin:0;padding:0;text-align:left;
+  grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  grid-template-areas:"start forms forms rep rep" "serv serv proj proj desk"}
+#landing .hh-start,#landing .hh-acc{grid-area:start}
+#landing .hh-c-forms{grid-area:forms}#landing .hh-c-rep{grid-area:rep}
+#landing .hh-c-serv{grid-area:serv}#landing .hh-c-proj{grid-area:proj}#landing .hh-desk{grid-area:desk}
+
+#landing .hh-card{position:relative;box-sizing:border-box;min-height:0;border-radius:22px;color:#fff;padding:clamp(14px,2.6vh,28px) clamp(16px,2vw,28px);display:flex;flex-direction:column;box-shadow:0 12px 26px rgba(50,30,30,.15);overflow:hidden;text-decoration:none;font:inherit;text-align:left;border:0;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+#landing .hh-card[hidden]{display:none}
+#landing a.hh-card:hover,#landing button.hh-card:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(50,30,30,.2)}
+#landing .hh-card:focus-visible{outline:3px solid #12434b;outline-offset:3px}
+#landing .hh-card:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+#landing .hh-pill{position:absolute;right:clamp(12px,1.6vw,20px);top:clamp(12px,1.8vh,20px);background:rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1.3;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#landing .hh-ic{flex:none;width:clamp(30px,5.4vh,54px);height:clamp(30px,5.4vh,54px);margin:0 0 clamp(6px,1.4vh,14px)}
+#landing .hh-ic svg{width:100%;height:100%;display:block}
+#landing .hh-card h2{font-family:Lora,Georgia,serif;font-size:clamp(20px,3.3vh,30px);font-weight:700;margin:0 0 clamp(4px,.9vh,10px);line-height:1.15;color:#fff}
+#landing .hh-card p{margin:0 0 clamp(6px,1.2vh,14px);font-size:clamp(13px,1.75vh,15px);line-height:1.5;opacity:.95;color:#fff;text-align:left;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#landing .hh-go,#landing .hh-lk{margin-top:auto;font-weight:800;font-size:clamp(13px,1.7vh,15px)}
+#landing .hh-lk{display:inline-flex;gap:7px;align-items:center}
+#landing .hh-lk[hidden],#landing .hh-go[hidden]{display:none}
+#landing .hh-btns{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+#landing .hh-b{background:#fff;color:#155c64;border-radius:10px;padding:clamp(6px,1vh,10px) 14px;font:inherit;font-weight:800;font-size:clamp(13px,1.6vh,14.5px);border:1.5px solid #fff;cursor:pointer}
+#landing .hh-b.hh-o{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+#landing .hh-b[hidden]{display:none}
+#landing .hh-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* the small tiles: smaller heading, shorter words */
+#landing .hh-start h2,#landing .hh-acc h2,#landing .hh-desk h2{font-size:clamp(18px,2.7vh,24px)}
+#landing .hh-start p,#landing .hh-acc p,#landing .hh-desk p{font-size:clamp(12.5px,1.6vh,14px);-webkit-line-clamp:3}
+#landing .hh-start .hh-ic,#landing .hh-acc .hh-ic,#landing .hh-desk .hh-ic{width:clamp(28px,4.4vh,44px);height:clamp(28px,4.4vh,44px)}
+#landing .hh-start .hh-pill,#landing .hh-acc .hh-pill,#landing .hh-desk .hh-pill{font-size:10px;padding:4px 10px}
+
+#landing .hh-c-start{background:#efe6d8}
+#landing .hh-c-forms{background:linear-gradient(140deg,#a3404d,#772c37)}
+#landing .hh-c-rep{background:linear-gradient(140deg,#4373a3,#2c4b6e)}
+#landing .hh-c-serv{background:linear-gradient(140deg,#6e5690,#4c3a5e)}
+#landing .hh-c-proj{background:linear-gradient(140deg,#93506a,#653046)}
+#landing .hh-c-desk{background:linear-gradient(140deg,#5b6f8a,#354356)}
+#landing .hh-card.hh-lock{filter:saturate(.55);opacity:.72;cursor:not-allowed}
+#landing .hh-card.hh-lock:hover{transform:none}
+
+/* short screens: the words under the large headings give way first, then the icons */
+@media (max-height:760px){#landing .hh-start p,#landing .hh-acc p,#landing .hh-desk p{-webkit-line-clamp:2}#landing .hh-card p{-webkit-line-clamp:2}}
+@media (max-height:640px){#landing .hh-lead{display:none}#landing .hh-ic{display:none}}
+
+/* tablet and phone: the four large tiles in two pairs; Start here and the Admin desk become slim bars */
+@media (max-width:900px){
+  #landing .hh-wrap{padding-left:16px;padding-right:16px}
+  #landing .hh-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;
+    grid-template-areas:"start start" "forms rep" "serv proj" "desk desk"}
+  #landing .hh-start,#landing .hh-acc,#landing .hh-desk{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:clamp(10px,1.6vh,14px) 16px;border-radius:16px}
+  #landing .hh-start .hh-ic,#landing .hh-acc .hh-ic,#landing .hh-desk .hh-ic{width:30px;height:30px;margin:0}
+  #landing .hh-start h2,#landing .hh-acc h2,#landing .hh-desk h2{font-size:19px;margin:0}
+  #landing .hh-start p,#landing .hh-acc p,#landing .hh-desk p,#landing .hh-start .hh-pill,#landing .hh-acc .hh-pill,#landing .hh-desk .hh-pill{display:none}
+  #landing .hh-start .hh-btns,#landing .hh-acc .hh-btns,#landing .hh-desk .hh-go,#landing .hh-desk .hh-lk{margin:0 0 0 auto}
+  #landing .hh-card:after{width:160px;height:160px;right:-50px;top:-50px}
+  #landing .hh-pill{position:static;align-self:flex-start;order:-1;margin:0 0 clamp(6px,1.2vh,12px);font-size:9.5px;padding:3px 9px;max-width:100%}
+}
+@media (max-width:600px){
+  #landing .hh-wrap{padding:clamp(10px,2.2vh,22px) 12px clamp(10px,1.6vh,16px)}
+  #landing .hh-lead{display:none}
+  #landing .hh-grid{gap:10px}
+  #landing .hh-card{border-radius:16px;padding:12px 13px}
+  #landing .hh-card h2{font-size:clamp(17px,2.6vh,21px)}
+  #landing .hh-card p{font-size:12.5px;-webkit-line-clamp:3}
+  #landing .hh-ic{width:clamp(26px,4.4vh,36px);height:clamp(26px,4.4vh,36px);margin-bottom:6px}
+  #landing .hh-go{font-size:13px}
+  #landing .hh-start h2,#landing .hh-acc h2,#landing .hh-desk h2{font-size:17px}
+  #landing .hh-start .hh-ic,#landing .hh-acc .hh-ic,#landing .hh-desk .hh-ic{width:26px;height:26px}
+  #landing .hh-b{padding:6px 11px;font-size:13px}
+}
+@media (max-width:600px) and (max-height:720px){#landing .hh-card p{display:none}}
+
+.hh-veil{position:fixed;inset:0;z-index:50;background:rgba(40,25,25,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.hh-veil[hidden]{display:none}
+.hh-dlg{position:relative;background:#fff;border-radius:18px;max-width:450px;width:100%;padding:28px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.3);font-family:Manrope,Mukta,system-ui,sans-serif;color:#2b2724}
+.hh-dlg h3{font-family:Lora,Georgia,serif;font-size:25px;margin:0 0 8px;color:#12434b;padding-right:28px}
+.hh-dlg p{margin:0 0 16px;color:#5d5853}
+.hh-dlg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hh-dk{background:#155a63;color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:800;cursor:pointer}
+.hh-link{background:none;border:0;padding:4px 0;color:#2c5f8f;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline}
+.hh-dlg small{display:block;margin-top:14px;color:#7a726b;font-size:13.5px}
+.hh-x{position:absolute;right:14px;top:12px;background:none;border:0;font-size:24px;line-height:1;color:#7a726b;cursor:pointer;padding:4px 8px}
+@media(prefers-reduced-motion:reduce){#landing .hh-card{transition:none}#landing a.hh-card:hover,#landing button.hh-card:hover{transform:none}}
+/* Devanagari: no letter spacing (it breaks the joined letters) */
+html[lang="ne"] #landing .hh-mark,html[lang="ne"] #landing .hh-pill{letter-spacing:0}
+/* the shortest screens (and the Nepali notice above the page): keep heading, label and action only */
+@media (max-height:700px){#landing .hh-start p,#landing .hh-acc p{display:none}}
+@media (max-width:600px) and (max-height:720px){#landing .hh-mark{display:none}#landing .hh-h1{font-size:26px}#landing .hh-pill{margin-bottom:4px}#landing .hh-ic{width:24px;height:24px;margin-bottom:4px}html[lang="ne"] #landing .hh-ic{display:none}}
+@media (min-width:901px) and (max-height:760px){#landing .hh-start .hh-ic,#landing .hh-acc .hh-ic,#landing .hh-desk .hh-ic{display:none}#landing .hh-start .hh-b,#landing .hh-acc .hh-b{padding:5px 10px;font-size:12.5px}}
+/* small tiles on wide screens: the label sits above the heading, never over it */
+@media (min-width:901px){#landing .hh-start .hh-pill,#landing .hh-acc .hh-pill,#landing .hh-desk .hh-pill{position:static;align-self:flex-start;order:-1;margin:0 0 clamp(6px,1.2vh,12px);max-width:100%}}
+/* Nepali labels: a little larger, with room for the vowel marks */
+html[lang="ne"] #landing .hh-pill{font-size:11px;line-height:1.55;padding-top:2px;padding-bottom:2px}
+@media (min-width:901px) and (max-height:800px){html[lang="ne"] #landing .hh-start p,html[lang="ne"] #landing .hh-acc p{display:none}}
+/* nothing inside a tile is squeezed: what does not fit is left out by the rules above, never cut */
+#landing .hh-card > *{flex-shrink:0}
+/* small tiles on wide screens: tighter, so the two buttons sit side by side */
+@media (min-width:901px){#landing .hh-start,#landing .hh-acc,#landing .hh-desk{padding-left:clamp(14px,1.4vw,22px);padding-right:clamp(14px,1.4vw,22px)}
+  #landing .hh-start .hh-b,#landing .hh-acc .hh-b{padding-left:11px;padding-right:11px;font-size:13px}}
+/* each tile decides by its own height what it can show (container queries): the words go first,
+   then the icon, then the label; the heading and the action always stay */
+#landing .hh-c-forms,#landing .hh-c-rep,#landing .hh-c-serv,#landing .hh-c-proj{container-type:size}
+@media (min-width:901px){#landing .hh-start,#landing .hh-acc,#landing .hh-desk{container-type:size}}
+@container (max-height:230px){#landing .hh-card p{-webkit-line-clamp:2}}
+@container (max-height:200px){#landing .hh-card p{display:none}}
+@container (max-height:150px){#landing .hh-card .hh-ic{display:none}}
+@container (max-height:110px){#landing .hh-card .hh-pill{display:none}}
+@container (max-height:280px){html[lang="ne"] #landing .hh-card p{display:none}}
+@container (max-height:190px){html[lang="ne"] #landing .hh-card .hh-ic{display:none}}
+
+/* 5 Dec 2026 (owner choice M1, "Teal bertingkat"): the tiles take the colours of the inside of the dashboard:
+   the four working areas in four tones of the rail teal; Start here and the Admin desk in sand, teal text. */
+body[data-view="landing"]{background:#fbf7f0}
+#landing .hh-h1{color:#0e3b43}#landing .hh-mark{color:#2c6f78}
+#landing .hh-card{box-shadow:0 10px 24px rgba(14,59,67,.14)}
+#landing .hh-c-forms{background:linear-gradient(140deg,#155a63,#0e3b43)}
+#landing .hh-c-rep{background:linear-gradient(140deg,#24808a,#155a63)}
+#landing .hh-c-serv{background:linear-gradient(140deg,#2c6f78,#1b4f57)}
+#landing .hh-c-proj{background:linear-gradient(140deg,#3d8a8f,#24676d)}
+#landing .hh-start,#landing .hh-acc,#landing .hh-desk{background:#efe6d8;color:#0e3b43;box-shadow:inset 0 0 0 1px #e3d5bf}
+#landing .hh-start h2,#landing .hh-acc h2,#landing .hh-desk h2,#landing .hh-start p,#landing .hh-acc p,#landing .hh-desk p,#landing .hh-desk .hh-go{color:#0e3b43}
+#landing .hh-start .hh-pill,#landing .hh-acc .hh-pill,#landing .hh-desk .hh-pill{background:#0e3b43;color:#fff}
+#landing .hh-start .hh-b{background:#0e3b43;color:#fff;border-color:#0e3b43}
+#landing .hh-start .hh-b.hh-o{background:transparent;color:#0e3b43;border-color:#0e3b43}
+#landing .hh-start:after,#landing .hh-desk:after{background:rgba(14,59,67,.05)}
+#landing .hh-acc .hh-b{background:#0e3b43;color:#fff;border-color:#0e3b43}#landing .hh-acc .hh-b.hh-o{background:transparent;color:#0e3b43;border-color:#0e3b43}
+#landing .hh-desk .hh-lk{color:#0e3b43}#landing .hh-start .hh-b:focus-visible,#landing .hh-acc .hh-b:focus-visible{outline-color:#0e3b43}
+#landing.hh-signed .hh-dot{background:#2c6f78;border-color:#2c6f78}

@@ -12,6 +12,9 @@
      archive  in the Manage panel, under "Archive" (admin only)
      parked   in no menu; the direct link (?house=<key>) keeps working
    adminOnly  shown to administrators only, in the menu and in the panel
+   ownerOnly  shown to the system owner only (5 Dec 2026: the parked 5Ws). Not the same as adminOnly:
+              administrators from WHO and EDCD will be added later and must not see these items.
+              Navigation is not authority: the server refuses parked modules to everyone else.
    tab        opens a section inside index.html (a button in the main rail,
               a link to index.html?view=dashboard&house=<key> elsewhere)
    href       a page of its own (relative to the hub folder)
@@ -22,15 +25,21 @@
 (function (root) {
   "use strict";
 
+  /* icon: a small line drawing in front of the group name (24 x 24, drawn in the text colour) */
   var GROUPS = [
-    { key: "reports",   name: "Reports",           i18n: "dm.grp.reports" },
-    { key: "directory", name: "Service Directory", i18n: "dm.grp.directory" },
-    { key: "events",    name: "Events",            i18n: "dm.grp.events" }
+    { key: "reports",   name: "Reports",           i18n: "dm.grp.reports",   icon: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>' },
+    { key: "directory", name: "Service Directory", i18n: "dm.grp.directory", icon: '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
+    { key: "events",    name: "Events",            i18n: "dm.grp.events",    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>' }
   ];
+  /* 5 Dec 2026 (owner request): each group opens and closes, like the Wakaf dashboard. What a person
+     closed is remembered on this device; the group of the page that is open is always open. */
+  var SHUT_KEY = "mhpss-dm-shut";
+  function shutList() { try { var v = JSON.parse(root.localStorage.getItem(SHUT_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function saveShut(list) { try { root.localStorage.setItem(SHUT_KEY, JSON.stringify(list)); } catch (e) { /* storage blocked */ } }
   var STATUSES = ["menu", "manage", "archive", "parked"];
 
   var ITEMS = [
-    { key: "5ws",           group: "reports",   order: 10, status: "menu",    name: "5Ws Reports",               blurb: "Activities by place and type",        tab: true },
+    { key: "5ws",           group: "reports",   order: 10, status: "menu",    name: "5Ws Reports",               blurb: "Activities by place and type",        tab: true, ownerOnly: true },
     { key: "training",      group: "reports",   order: 20, status: "menu",    name: "Training & orientation",    blurb: "Sessions and participants",           tab: true },
     { key: "grief",         group: "reports",   order: 30, status: "menu",    name: "Grief Mapping",             blurb: "By palika · totals only",         href: "grief.html" },
     { key: "dir-links",     group: "directory", order: 10, status: "menu",    name: "Links per organisation",    blurb: "Confirmation link for each organisation", href: "directory-links.html#hP", hash: "hP", adminOnly: true, tkey: "dm.dir-links.t", skey: "dm.dir-links.s" },
@@ -64,24 +73,55 @@
     "dm.dir-shn.t": "School Health Nurses",
     "dm.dir-shn.s": "School links and confirmation",
     "dm.dir-pages.t": "All pages and forms",
-    "dm.dir-pages.s": "Public page, forms and school status"
+    "dm.dir-pages.s": "Public page, forms and school status",
+    "dm.hidden.only": "Hidden · only you"
   };
   /* English text for the new keys. Nepali is left out on purpose: the page
      shows the English text until a Nepali line is added to the dictionary. */
   var S = root.I18N_STRINGS;
   if (S && S.en) for (var nk in NEW_KEYS) if (Object.prototype.hasOwnProperty.call(NEW_KEYS, nk) && S.en[nk] == null) S.en[nk] = NEW_KEYS[nk];
+  /* 5 Dec 2026: Nepali machine draft for the owner badge, marked as machine text for the shared engine
+     and queued for the Nepali reviewer. English is authoritative. */
+  var NE_DRAFT = { "dm.hidden.only": "लुकाइएको · तपाईंलाई मात्र" };
+  if (S && S.ne) for (var nd in NE_DRAFT) if (Object.prototype.hasOwnProperty.call(NE_DRAFT, nd) && S.ne[nd] == null) {
+    S.ne[nd] = NE_DRAFT[nd];
+    var src = S._meta && S._meta.source;
+    if (src && src.machine && src.machine.indexOf && src.machine.indexOf(nd) < 0) { try { src.machine.push(nd); } catch (e) { /* frozen list */ } }
+  }
+
+  /* ---- the system owner (5 Dec 2026) ----------------------------------
+     The owner's two sign-ins, kept in step with isOwner() in the Firestore rules and with the owner
+     bindings of the server. This copy only decides what the menu shows. */
+  var OWNERS = ["asroriadib@gmail.com", "adib.asrori@who.int"];
+  function isOwner(mail) { return OWNERS.indexOf(String(mail || "").trim().toLowerCase()) >= 0; }
+  function signedInOwner() {
+    try { var u = root.BaselineAuth && root.BaselineAuth.currentUser && root.BaselineAuth.currentUser(); return !!(u && isOwner(u.email)); }
+    catch (e) { return false; }
+  }
+  /* the small "Hidden · only you" label, after the first heading of a section the owner alone can see */
+  function badge(doc) {
+    var n = (doc || root.document).createElement("span");
+    n.className = "dm-hidden"; n.setAttribute("data-i18n", "dm.hidden.only");
+    n.textContent = tr("dm.hidden.only", "Hidden · only you");
+    return n;
+  }
+  function badgeHeading(host) {
+    if (!host || !host.querySelector || !signedInOwner()) return;
+    var h = host.querySelector("h1, h2");
+    if (h && !h.querySelector(".dm-hidden")) { h.appendChild(root.document.createTextNode(" ")); h.appendChild(badge()); }
+  }
 
   /* ---- the model: what a person sees, as plain data ------------------ */
-  function seen(it, admin) { return !it.adminOnly || !!admin; }
+  function seen(it, admin, owner) { if (it.ownerOnly) return !!owner; return !it.adminOnly || !!admin; }
   function sorted(list) { return list.slice().sort(function (a, b) { return a.order - b.order; }); }
   function groupIndex(k) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === k) return i; return -1; }
 
-  function menuGroups(admin) {
+  function menuGroups(admin, owner) {
     return GROUPS.map(function (g) {
-      return { group: g, items: sorted(ITEMS.filter(function (it) { return it.status === "menu" && it.group === g.key && seen(it, admin); })) };
+      return { group: g, items: sorted(ITEMS.filter(function (it) { return it.status === "menu" && it.group === g.key && seen(it, admin, owner); })) };
     }).filter(function (g) { return g.items.length; });
   }
-  function listFor(status, admin) { return sorted(ITEMS.filter(function (it) { return it.status === status && seen(it, admin); })); }
+  function listFor(status, admin, owner) { return sorted(ITEMS.filter(function (it) { return it.status === status && seen(it, admin, owner); })); }
   /* which item is current: the page, and the part of it that is open (the #id in the address) */
   function resolve(page, hash) {
     var h = String(hash || "").replace(/^#/, "");
@@ -125,6 +165,7 @@
   }
   function render(o) {
     var d = o.doc || root.document, admin = !!o.admin, base = o.base || "";
+    var owner = o.owner != null ? !!o.owner : signedInOwner();
     function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function i18n(node, key) { node.setAttribute("data-i18n", key); return node; }
     function label(it) {
@@ -148,6 +189,7 @@
         n.appendChild(c);
         if (String(c.tagName).toLowerCase() === "small" && c.textContent) n.setAttribute("title", c.textContent);
       });
+      if (it.ownerOnly && owner) { var b = badge(d); n.insertBefore ? n.insertBefore(b, n.children[1] || null) : n.appendChild(b); }
       if (o.current === it.key) { n.classList.add("active"); n.setAttribute("aria-current", "page"); }
       return n;
     }
@@ -157,12 +199,32 @@
     nav.classList.add("dm-nav");
     nav.replaceChildren();
     track(nav.parentNode);
-    menuGroups(admin).forEach(function (g) {
-      var box = el("div", "dm-grp"), title = i18n(el("div", "dm-gt", tr(g.group.i18n, g.group.name)), g.group.i18n);
-      title.id = "dm-g-" + g.group.key;
+    var shut = shutList();
+    menuGroups(admin, owner).forEach(function (g) {
+      var key = g.group.key, box = el("div", "dm-grp"), title = el("button", "dm-gt");
+      title.type = "button"; title.id = "dm-g-" + key; box.id = "dm-l-" + key;
+      var ic = el("span", "dm-gt-ic"); ic.setAttribute("aria-hidden", "true");
+      ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (g.group.icon || "") + "</svg>";
+      var name = i18n(el("span", "dm-gt-name", tr(g.group.i18n, g.group.name)), g.group.i18n);
+      var count = el("span", "dm-gt-n", String(g.items.length)), chev = el("span", "dm-chev");
+      count.setAttribute("aria-hidden", "true"); chev.setAttribute("aria-hidden", "true");
+      title.append(ic, name, count, chev);
       box.setAttribute("role", "group"); box.setAttribute("aria-labelledby", title.id);
+      title.setAttribute("aria-controls", box.id);
       box.appendChild(title);
-      g.items.forEach(function (it) { box.appendChild(item(it, o.linkClass || "", !!o.onTab)); });
+      var rows = g.items.map(function (it) { var n = item(it, o.linkClass || "", !!o.onTab); box.appendChild(n); return n; });
+      var here = g.items.some(function (it) { return it.key === o.current; });
+      function set(open) {
+        title.setAttribute("aria-expanded", String(open));
+        box.classList[open ? "remove" : "add"]("dm-shut");
+        rows.forEach(function (n) { n.hidden = !open; });
+      }
+      set(here || shut.indexOf(key) < 0);
+      title.addEventListener("click", function () {
+        var open = title.getAttribute("aria-expanded") !== "true", list = shutList().filter(function (k) { return k !== key; });
+        if (!open) list.push(key);
+        saveShut(list); set(open);
+      });
       nav.appendChild(box);
     });
 
@@ -194,9 +256,9 @@
     }
     var s = panel.__slots;
     s.list.replaceChildren(); s.arch.replaceChildren();
-    listFor("manage", admin).forEach(function (it) { s.list.appendChild(item(it, ((o.linkClass || "") + " dm-link").trim(), false)); });
+    listFor("manage", admin, owner).forEach(function (it) { s.list.appendChild(item(it, ((o.linkClass || "") + " dm-link").trim(), false)); });
     if (o.adminNode && o.adminNode.parentNode !== s.admin) s.admin.appendChild(o.adminNode);
-    var arch = listFor("archive", admin);
+    var arch = listFor("archive", admin, owner);
     if (arch.length) {
       s.arch.appendChild(i18n(el("div", "dm-sub", tr("dm.archive", "Archive")), "dm.archive"));
       arch.forEach(function (it) { s.arch.appendChild(item(it, ((o.linkClass || "") + " dm-link").trim(), false)); });
@@ -205,8 +267,9 @@
 
   root.DASH_MENU = Object.freeze({
     GROUPS: GROUPS, STATUSES: STATUSES, ITEMS: ITEMS,
-    menuGroups: menuGroups, manageList: function (a) { return listFor("manage", a); },
-    archiveList: function (a) { return listFor("archive", a); },
+    menuGroups: menuGroups, manageList: function (a, w) { return listFor("manage", a, w); },
+    archiveList: function (a, w) { return listFor("archive", a, w); },
+    OWNERS: OWNERS.slice(), isOwner: isOwner, signedInOwner: signedInOwner, badgeHeading: badgeHeading,
     find: find, groupIndex: groupIndex, resolve: resolve, hasHash: hasHash, render: render
   });
 

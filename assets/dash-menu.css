@@ -16,8 +16,24 @@
 }
 .dm-nav{flex:1 1 auto;min-height:0;overflow-y:auto;padding:0 4px;margin:0 -4px}
 
-.dm-grp{margin:0}
-.dm-gt{margin:10px 10px 2px;font-size:12.5px;font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;color:inherit;opacity:.78}
+/* 5 Dec 2026 (owner request): the group name is the parent, so it is the larger line, with an icon,
+   the number of pages in it and an open/close arrow. The pages under it are smaller and set in. */
+.dm-grp{margin:0 0 4px}
+.dm-gt{display:flex;align-items:center;gap:9px;width:100%;box-sizing:border-box;margin:10px 0 2px;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;font-size:15.5px;font-weight:700;line-height:1.3;letter-spacing:0;text-transform:none;text-align:left;cursor:pointer}
+.dm-gt:hover{background:rgb(255 255 255 / .08)}
+.dm-gt:focus-visible{outline:3px solid currentColor;outline-offset:1px}
+.dm-gt-ic{display:inline-flex;flex:none;width:19px;height:19px}
+.dm-gt-ic svg{width:100%;height:100%}
+.dm-gt-name{flex:1 1 auto;min-width:0}
+.dm-gt-n{flex:none;font-size:11.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;background:rgb(255 255 255 / .14)}
+.dm-grp:not(.dm-shut) .dm-gt-n{display:none}
+.dm-chev{flex:none;width:7px;height:7px;margin:0 3px 3px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .15s ease;opacity:.85}
+.dm-gt[aria-expanded="false"] .dm-chev{transform:rotate(-45deg);margin-bottom:0}
+.dm-grp > [hidden]{display:none!important}
+#dashboard .sidebar nav.dm-nav .dm-grp > a,
+#dashboard .sidebar nav.dm-nav .dm-grp > button:not(.dm-gt),
+body.l2-frame .l2f-side nav.dm-nav .dm-grp > a{margin-left:20px!important;font-size:13.5px;font-weight:500}
+@media(prefers-reduced-motion:reduce){.dm-chev{transition:none}}
 
 /* Manage: pinned at the foot of the rail, and at the foot of the screen on a long page */
 .dm-manage{position:sticky;bottom:0;z-index:3;flex:none;margin-top:auto;padding:8px 0 4px;background:inherit;border-top:1px solid rgb(255 255 255 / .22)}
@@ -67,3 +83,11 @@ body.l2-frame .l2f-side nav.dm-nav a small{display:none!important}
   #dashboard .sidebar nav.dm-nav button,
   body.l2-frame .l2f-side nav.dm-nav a{min-height:44px}
 }
+
+/* 5 Dec 2026: "Hidden · only you" next to a section only the system owner can see (the parked 5Ws); colours in palet-bingkai.css */
+.dm-hidden{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid;font-size:11px;font-weight:600;line-height:1.6;letter-spacing:0;vertical-align:middle;white-space:nowrap}
+nav.dm-nav .dm-hidden{align-self:flex-start;width:fit-content;margin:2px 0 0;font-size:10px;padding:0 6px}
+
+/* the group name is a button inside the rail; the rail's item rule must not reshape it */
+#dashboard .sidebar nav.dm-nav button.dm-gt,
+body.l2-frame .l2f-side nav.dm-nav button.dm-gt{display:flex;min-height:0;margin:10px 0 2px;padding:9px 10px;font-size:15.5px;font-weight:700;line-height:1.3;background:transparent;color:inherit;width:100%;border:0}
