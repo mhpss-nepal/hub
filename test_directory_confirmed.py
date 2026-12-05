@@ -54,8 +54,17 @@ def test_rows_marked_confirmed():
     assert "await confirmed();" in o and "confirmed: true" in o
 
 
+def test_school_pfa_is_first_contact():
+    # Owner decision 5 Dec 2026 (1a): PFA delivered at schools is a first contact point (MSP 3.2), not MSP 3.8;
+    # the compilation pages place "School-based activities" like the confirmation cards do.
+    for page in ("directory.html", "assets/overview.js"):
+        t = (ROOT / page).read_text(encoding="utf-8").replace(" ", "")
+        assert '"School-basedactivities":["FC"]' in t, page
+
+
 if __name__ == "__main__":
     test_loaded_by_both_pages()
     test_reader_logic()
     test_rows_marked_confirmed()
+    test_school_pfa_is_first_contact()
     print("ok")
