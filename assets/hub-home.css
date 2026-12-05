@@ -51,7 +51,7 @@ html[lang="ne"] #landing{font-family:Mukta,Manrope,system-ui,sans-serif}
 #landing .hh-start .hh-ic,#landing .hh-acc .hh-ic,#landing .hh-desk .hh-ic{width:clamp(28px,4.4vh,44px);height:clamp(28px,4.4vh,44px)}
 #landing .hh-start .hh-pill,#landing .hh-acc .hh-pill,#landing .hh-desk .hh-pill{font-size:10px;padding:4px 10px}
 
-#landing .hh-c-start{background:linear-gradient(140deg,#24808a,#155a63)}
+#landing .hh-c-start{background:#efe6d8}
 #landing .hh-c-forms{background:linear-gradient(140deg,#a3404d,#772c37)}
 #landing .hh-c-rep{background:linear-gradient(140deg,#4373a3,#2c4b6e)}
 #landing .hh-c-serv{background:linear-gradient(140deg,#6e5690,#4c3a5e)}
@@ -129,3 +129,22 @@ html[lang="ne"] #landing .hh-pill{font-size:11px;line-height:1.55;padding-top:2p
 @container (max-height:110px){#landing .hh-card .hh-pill{display:none}}
 @container (max-height:280px){html[lang="ne"] #landing .hh-card p{display:none}}
 @container (max-height:190px){html[lang="ne"] #landing .hh-card .hh-ic{display:none}}
+
+/* 5 Dec 2026 (owner choice M1, "Teal bertingkat"): the tiles take the colours of the inside of the dashboard:
+   the four working areas in four tones of the rail teal; Start here and the Admin desk in sand, teal text. */
+body[data-view="landing"]{background:#fbf7f0}
+#landing .hh-h1{color:#0e3b43}#landing .hh-mark{color:#2c6f78}
+#landing .hh-card{box-shadow:0 10px 24px rgba(14,59,67,.14)}
+#landing .hh-c-forms{background:linear-gradient(140deg,#155a63,#0e3b43)}
+#landing .hh-c-rep{background:linear-gradient(140deg,#24808a,#155a63)}
+#landing .hh-c-serv{background:linear-gradient(140deg,#2c6f78,#1b4f57)}
+#landing .hh-c-proj{background:linear-gradient(140deg,#3d8a8f,#24676d)}
+#landing .hh-start,#landing .hh-acc,#landing .hh-desk{background:#efe6d8;color:#0e3b43;box-shadow:inset 0 0 0 1px #e3d5bf}
+#landing .hh-start h2,#landing .hh-acc h2,#landing .hh-desk h2,#landing .hh-start p,#landing .hh-acc p,#landing .hh-desk p,#landing .hh-desk .hh-go{color:#0e3b43}
+#landing .hh-start .hh-pill,#landing .hh-acc .hh-pill,#landing .hh-desk .hh-pill{background:#0e3b43;color:#fff}
+#landing .hh-start .hh-b{background:#0e3b43;color:#fff;border-color:#0e3b43}
+#landing .hh-start .hh-b.hh-o{background:transparent;color:#0e3b43;border-color:#0e3b43}
+#landing .hh-start:after,#landing .hh-desk:after{background:rgba(14,59,67,.05)}
+#landing .hh-acc .hh-b{background:#0e3b43;color:#fff;border-color:#0e3b43}#landing .hh-acc .hh-b.hh-o{background:transparent;color:#0e3b43;border-color:#0e3b43}
+#landing .hh-desk .hh-lk{color:#0e3b43}#landing .hh-start .hh-b:focus-visible,#landing .hh-acc .hh-b:focus-visible{outline-color:#0e3b43}
+#landing.hh-signed .hh-dot{background:#2c6f78;border-color:#2c6f78}
