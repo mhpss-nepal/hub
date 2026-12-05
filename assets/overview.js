@@ -101,12 +101,13 @@
 
   /* ---- panes ---- */
   var GRIEF = null, TRAIN = null;
+  function nm(list, l) { var c = {}; l.forEach(function (p) { if (p.confirmed) c[p.org] = 1; }); return list.map(function (o) { return c[o] ? o + " \u2713" : o; }).join(", "); }
   function paint() {
     var l = rows(), orgs = uniq(l.map(function (p) { return p.org; })), pals = uniq(l.filter(function (p) { return p.code; }).map(function (p) { return p.key; }));
     var dists = uniq(l.map(function (p) { return p.district; })), codes = uniq([].concat.apply([], l.map(function (p) { return p.svc; }))).filter(function (c) { return c.indexOf("X:") !== 0; });
     $("#whoBig").innerHTML = big([[orgs.length, L("ov.who.orgs", "organisations")], [l.length, L("ov.who.rows", "organisation–palika records")]]);
     $("#whoT").innerHTML = "<thead><tr><th>" + esc(L("ov.col.g", "Service group")) + "</th><th>" + esc(L("ov.col.orgs", "Organisations")) + "</th></tr></thead><tbody>" +
-      GROUPS.map(function (g) { var o = uniq(l.filter(function (p) { return p.svc.some(function (s) { return g.codes.indexOf(s) >= 0; }); }).map(function (p) { return p.org; })).sort(); return "<tr><td>" + esc(g.name) + (g.msp ? "<br><small>" + esc(g.msp) + "</small>" : "") + "</td><td>" + (o.length ? esc(o.join(", ")) : '<span style="color:#9aa8b6">' + esc(L("ov.none", "None recorded")) + "</span>") + "</td></tr>"; }).join("") + "</tbody>";
+      GROUPS.map(function (g) { var o = uniq(l.filter(function (p) { return p.svc.some(function (s) { return g.codes.indexOf(s) >= 0; }); }).map(function (p) { return p.org; })).sort(); return "<tr><td>" + esc(g.name) + (g.msp ? "<br><small>" + esc(g.msp) + "</small>" : "") + "</td><td>" + (o.length ? esc(nm(o, l)) : '<span style="color:#9aa8b6">' + esc(L("ov.none", "None recorded")) + "</span>") + "</td></tr>"; }).join("") + "</tbody>";
     $("#whatBig").innerHTML = big([[codes.length, L("ov.what.n2", "types of service recorded")]]);
     var bars = uniq([].concat.apply([], l.map(function (p) { return p.svc; }))).map(function (c) { return [c, uniq(l.filter(function (p) { return p.svc.indexOf(c) >= 0; }).map(function (p) { return p.org; })).length]; }).sort(function (a, b) { return b[1] - a[1]; });
     var mx = Math.max.apply(null, [1].concat(bars.map(function (b) { return b[1]; })));
@@ -118,7 +119,7 @@
     w.push([{ t: "—", s: false }, L("ov.whom.5ws", "people reached by MHPSS services")]);
     $("#whomBig").innerHTML = big(w);
     $("#whomN").textContent = L("ov.whom.note", "People reached by MHPSS services will come from the 5Ws once the common indicators are agreed and the reporting form reopens. Grief and training figures cover all districts; the filters do not apply to them.");
-    $("#whenBig").innerHTML = big([[day(SEED.compiled), L("ov.when.c", "first compilation of service records")], [L("ov.when.nc", "Not yet confirmed"), L("ov.when.st", "status of the records")], [day(Date.now()), L("ov.when.r", "grief and training totals read")]]);
+    $("#whenBig").innerHTML = big([[day(SEED.compiled), L("ov.when.c", "first compilation of service records")], [L("ov.when.cf", "{a} of {n}", { a: CONF.answered, n: CONF.links }), L("ov.when.cfs", "organisations have confirmed their own rows")], [day(Date.now()), L("ov.when.r", "grief and training totals read")]]);
     drawMap("#miniMap", false); legend("#lg1");
     drawMap("#bigMap", true); legend("#lg2");
     /* palika table */
@@ -129,11 +130,31 @@
       '</tbody><tfoot><tr><td colspan="2"><b>' + esc(L("ov.total", "Total organisations")) + '</b></td><td class="n"><b>' + orgs.length + "</b></td></tr></tfoot>";
     /* presence matrix */
     $("#presT").innerHTML = "<thead><tr><th>" + esc(L("ov.f.d", "District")) + "</th><th>" + esc(L("ov.f.p", "Palika")) + "</th>" + GROUPS.map(function (g) { return "<th>" + esc(g.name) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-      Object.keys(byD).sort().map(function (d) { return byD[d].map(function (x, i) { return "<tr>" + (i ? "" : '<td rowspan="' + byD[d].length + '"><b>' + esc(d) + "</b></td>") + "<td>" + esc(x.code ? x.palika : L("ov.dw", "District level")) + "</td>" + GROUPS.map(function (g) { var o = uniq(l.filter(function (p) { return p.key === x.key && p.svc.some(function (s) { return g.codes.indexOf(s) >= 0; }); }).map(function (p) { return p.org; })); return '<td class="' + hcls(o.length) + '" style="font-size:12px">' + (o.length ? esc(o.join(", ")) : "") + "</td>"; }).join("") + "</tr>"; }).join(""); }).join("") + "</tbody>";
+      Object.keys(byD).sort().map(function (d) { return byD[d].map(function (x, i) { return "<tr>" + (i ? "" : '<td rowspan="' + byD[d].length + '"><b>' + esc(d) + "</b></td>") + "<td>" + esc(x.code ? x.palika : L("ov.dw", "District level")) + "</td>" + GROUPS.map(function (g) { var o = uniq(l.filter(function (p) { return p.key === x.key && p.svc.some(function (s) { return g.codes.indexOf(s) >= 0; }); }).map(function (p) { return p.org; })); return '<td class="' + hcls(o.length) + '" style="font-size:12px">' + (o.length ? esc(nm(o, l)) : "") + "</td>"; }).join("") + "</tr>"; }).join(""); }).join("") + "</tbody>";
   }
 
   async function grief() { try { var s = await AccessAPI.griefSummary(""); if (s && s.protocol === "grief-summary/1") GRIEF = s; } catch (e) { GRIEF = null; } }
   async function training() { try { var d = await TRAINING_API.create(BaselineAuth).current(true); d.check(); var part = 0, held = 0; d.rows.forEach(function (r) { if (r.payload.counts_held_by_lead) held++; else part += r.payload.trained_total; }); var p = people(part); if (held && !p.s) p.t = "≥ " + p.t; TRAIN = p; } catch (e) { TRAIN = null; } }
+
+  /* answers of the partner confirmation cards replace that organisation's compilation rows (owner decision 5 Dec 2026) */
+  var CONF = { links: 0, answered: 0 };
+  async function confirmed() {
+    if (!window.DirectoryConfirmed) return;
+    try {
+      var DC = await DirectoryConfirmed.load(); CONF = { links: DC.links, answered: DC.answered };
+      var cands = (GEO ? GEO.pal.map(function (x) { return { code: x.p, name: x.n, district: x.dn }; }) : [])
+        .concat(P.filter(function (p) { return p.code; }).map(function (p) { return { code: p.code, name: p.palika, district: p.district }; }));
+      Object.keys(DC.byOrg).forEach(function (org) {
+        var c = DC.byOrg[org]; P = P.filter(function (p) { return p.org !== org; });
+        c.points.forEach(function (pt) {
+          var m = DirectoryConfirmed.resolve(pt, cands), seedName = m.code && P.filter(function (p) { return p.code === m.code; })[0];
+          P.push({ org: org, district: m.district, palika: m.code ? (seedName ? seedName.palika : m.name) : pt.place, code: m.code, key: m.code || ("D:" + m.district), svc: pt.svc.slice(), last: c.at, confirmed: true });
+        });
+      });
+      var x = uniq([].concat.apply([], P.map(function (p) { return p.svc.filter(function (s) { return s.indexOf("X:") === 0; }); }))).sort();
+      groups(x);
+    } catch (e) { /* no answers can be read: the compilation stays as it is */ }
+  }
 
   var started = false;
   async function start() {
@@ -144,6 +165,7 @@
     var html = await (await fetch("directory.html", { cache: "no-cache" })).text();
     var m = html.match(/const SEED=(\{[\s\S]*?\});\n/); if (!m) { $("#noAccess").hidden = false; return; }
     load(JSON.parse(m[1]));
+    await confirmed();
     $("#asof").textContent = L("ov.asof", "as of {d}", { d: day(Date.now()) });
     $("#app").hidden = false; filters(); paint();
     await Promise.all([grief(), training()]); paint();
