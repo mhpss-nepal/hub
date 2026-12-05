@@ -16,10 +16,15 @@ class DirectorySummaryFirst(unittest.TestCase):
     def test_palika_lookup_comes_first_and_gaps_stay_neutral(self):
         """29 Nov 2026: the team read the page as a directory and could not find who works where.
         A palika lookup now sits above the heatmap; missing data is shown in neutral grey, never as
-        a red zero, and protection services appear as a column only once a source records them."""
+        a red zero, and protection services appear as a column only once a source records them.
+        5 Dec 2026 (one code base): the columns are the groups of the Tool 4 codes (the three MSP blocks,
+        first contact, recorded without a code); case management (28) sits inside "Focused support", so
+        there is no separate protection column, and the protection note stays until a source records 28."""
         self.assertLess(DIR.index('id="look"'), DIR.index('id="heat"'))
         self.assertIn('function buildLook()', DIR)
-        self.assertIn('const HG=GROUPS.slice(0,hasProt()?5:4);', DIR)
+        self.assertIn('const HG=GROUPS;', DIR)
+        self.assertIn('const SVC=T4G.flatMap(g=>g.codes)', DIR)
+        self.assertIn('if(protNone())F.push(L("rdd.f6"', DIR)
         self.assertNotIn('[0,"Protection services"', DIR)
 
     def test_heatmap_cells_open_the_organisations(self):
