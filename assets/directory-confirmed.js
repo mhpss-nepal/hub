@@ -38,17 +38,37 @@
     return { byOrg: byOrg, links: links.length, answered: answered };
   }
   /* finds the palika code for a place: candidates = [{ code, name, district }] */
+  function norm(s) { return String(s || "").toLowerCase().replace(/\b(rural municipality|sub-metropolitan city|metropolitan city|municipality|gaunpalika|nagarpalika|rm)\b/g, " ").replace(/\s+/g, " ").trim(); }
+  /* every district name of Nepal (codes.js), else the districts of the candidates */
+  function districts(candidates) {
+    var D = (root.CODES && root.CODES.DISTRICTS || []).map(function (d) { return d.name; });
+    if (!D.length) D = candidates.map(function (c) { return String(c.district); });
+    return D.filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+  }
+  function isDistrict(x, candidates) { var n = norm(x); return districts(candidates).filter(function (d) { return d.toLowerCase() === n; })[0] || ""; }
   function match(pt, candidates) {
     var n = pt.palikaName.toLowerCase(), d = pt.district.toLowerCase();
     var hit = candidates.filter(function (c) { return (!d || String(c.district).toLowerCase() === d) && String(c.name).toLowerCase().indexOf(n) === 0; })[0];
-    return hit || null;
+    if (hit) return hit;
+    /* places typed by partners (added services, new places) come in any order, e.g. "Nuwakot, Bidur Municipality,
+       field office" (QC 5 Dec 2026): find the part that is a district, then a palika of that district among the others */
+    var parts = String(pt.place || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    for (var i = 0; i < parts.length; i++) {
+      var dist = isDistrict(parts[i], candidates); if (!dist) continue;
+      for (var j = 0; j < parts.length; j++) {
+        if (j === i) continue; var p = norm(parts[j]); if (p.length < 3) continue;
+        hit = candidates.filter(function (c) { return String(c.district).toLowerCase() === dist.toLowerCase() && norm(c.name).indexOf(p) === 0; })[0];
+        if (hit) return hit;
+      }
+    }
+    return null;
   }
   /* a place written without "palika, district" (a hospital, "Remote (telephone)"): the first district named in it,
      else "Remote or national" */
   function resolve(pt, candidates) {
     var m = match(pt, candidates); if (m) return { district: m.district, code: m.code, name: m.name };
-    var d = pt.district;
-    if (!d) { var lab = pt.place.toLowerCase(); d = candidates.map(function (c) { return String(c.district); }).filter(function (x, i, a) { return x && a.indexOf(x) === i && lab.indexOf(x.toLowerCase()) >= 0; })
+    var d = isDistrict(pt.district, candidates);
+    if (!d) { var lab = String(pt.place || "").toLowerCase(); d = districts(candidates).filter(function (x) { return lab.indexOf(x.toLowerCase()) >= 0; })
       .sort(function (a, b) { return lab.indexOf(a.toLowerCase()) - lab.indexOf(b.toLowerCase()); })[0] || ""; }
     return { district: d || (root.I18N && I18N.t ? I18N.t("rdd.remote", "Remote or national") : "Remote or national"), code: "", name: "" };
   }
