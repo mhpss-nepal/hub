@@ -38,7 +38,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 FORM_DIR = Path(os.environ.get("MHPSS_FORM_DIR", ROOT.parent / "form")).resolve()
 
-HUB_PAGES = ["index.html", "access.html", "directory.html", "field-output-home.html", "forms.html",
+# 5 Dec 2026 (owner decision): access.html, forms.html and field-output-home.html were removed (404)
+HUB_PAGES = ["index.html", "directory.html",
              "grief.html", "legacy-dashboard.html", "staff-5ws-shell.html", "team.html", "training.html"]
 FORM_PAGES = ["index.html", "5ws-report.html", "training-report.html", "service-point.html",
               "provider-register.html", "cards.html", "phq9.html", "selfreport.html",
@@ -159,8 +160,7 @@ class BarInBrowser(unittest.TestCase):
         txt: a.map(x => x.innerText.trim()), hscroll: document.documentElement.scrollWidth > innerWidth + 1 } }"""
 
     def test_bar_on_top_full_width_with_three_links(self):
-        cases = [("hub/", "/hub/"), ("hub/directory.html", "/hub/"), ("hub/forms.html", "/hub/"),
-                 ("hub/field-output-home.html", "/hub/"), ("hub/training.html", "/hub/"),
+        cases = [("hub/", "/hub/"), ("hub/directory.html", "/hub/"), ("hub/training.html", "/hub/"),
                  ("form/", "/form/"), ("form/5ws-report.html", "/form/"), ("form/service-point.html", "/form/"),
                  ("form/preview/referral-directory.html", "/form/"), ("form/phq9.html", "/form/")]
         for width in (390, 1440):
@@ -193,7 +193,7 @@ class BarInBrowser(unittest.TestCase):
         """29 Nov 2026: the Referral Directory, Grief Mapping, training, field-output,
         cards and closed-form pages had no ENG/NEP switch at all."""
         pages = ["hub/", "hub/directory.html", "hub/grief.html", "hub/team.html", "hub/legacy-dashboard.html",
-                 "hub/training.html", "hub/field-output-home.html", "hub/forms.html", "hub/access.html",
+                 "hub/training.html",
                  "form/", "form/5ws-report.html", "form/training-report.html", "form/service-point.html",
                  "form/provider-register.html", "form/cards.html", "form/phq9.html", "form/selfreport.html",
                  "form/preview/referral-directory.html", "form/preview/grief-early-assessment.html",

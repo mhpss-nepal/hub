@@ -87,7 +87,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
   <div id="app" class="hidden">
     <div class="kpis" id="kpis"></div>
     <section class="card" aria-labelledby="hP">
-      <h2 id="hP">Partner confirmation links · Stage 1</h2>
+      <h2 id="hP">Confirmation links, one per organisation</h2>
       <p class="note" style="margin:0">One link per organisation. Each link opens only that organisation's services: share it only with its focal person. <b>View</b> opens the page without marking it as opened and without a Send button.</p>
       <div class="scroll"><table><thead><tr><th>Organisation</th><th>Link</th><th>Created</th><th>Opened by the organisation</th><th>Answers</th><th></th></tr></thead><tbody id="pRows"></tbody></table></div>
       <div class="tools"><label class="note" style="margin:0"><input type="checkbox" id="showTest"> Show test links</label><button class="btn ghost" id="dlP">Download partner links (CSV)</button><button class="btn ghost" id="dlA">Download all answers (CSV)</button></div>
@@ -234,8 +234,7 @@ function pages(){
   var P=[["Service Directory · public page","Find services by palika (website)",SITE+"/referral-directory.html","#1f6fb2"],
     ["Service Directory · dashboard","Who offers what, by palika (coordination)","directory.html","#0f8a7e"],
     ["Full directory form","Register a new service point (sign-in)",SITE+"/form/preview/referral-directory.html","#7b3fa0"],
-    ["School status page","Which schools have confirmed (open to all)",SITE+"/form/school-status.html","#c2571a"],
-    ["Stage 2 · service-point pins","After Stage 1 is validated (in preparation)","","#9AA8AD"]];
+    ["School status page","Which schools have confirmed (open to all)",SITE+"/form/school-status.html","#c2571a"]];
   $("pages").innerHTML=P.map(function(p){return p[2]?'<a class="pg" style="--c:'+p[3]+'" target="_blank" rel="noopener" href="'+esc(p[2])+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></a>':'<div class="pg" style="--c:'+p[3]+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';}).join("");
 }
 function wire(){

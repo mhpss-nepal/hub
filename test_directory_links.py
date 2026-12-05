@@ -43,13 +43,13 @@ class DirectoryLinks(unittest.TestCase):
         self.assertIn("isOpen=q?true:!!sOpen[d]", PAGE)
 
 
-    def test_directory_pages_card_list_has_five_cards_in_order(self):
+    def test_directory_pages_card_list_has_four_cards_in_order(self):
         # the two earlier forms (provider register, service point register) were archived on 4 Dec 2026,
-        # so their cards were removed from the list; the five that remain keep their order
+        # so their cards were removed from the list; 5 Dec 2026: the "Stage 2" placeholder card went too
         body = PAGE[PAGE.index("function pages(){"):PAGE.index("function wire(){")]
         names = re.findall(r'\["([^"]+)","[^"]*",', body)
         self.assertEqual(names, ["Service Directory \u00b7 public page", "Service Directory \u00b7 dashboard", "Full directory form",
-                                 "School status page", "Stage 2 \u00b7 service-point pins"])
+                                 "School status page"])
         self.assertNotIn("earlier form", body)
         self.assertNotIn("/form/provider-register.html", body)
         self.assertNotIn("/form/service-point.html", body)

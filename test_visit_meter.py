@@ -20,10 +20,7 @@ CFG = {
  "meter": "assets/visit-meter.js",
  "pages": [
   "index.html",
-  "access.html",
   "directory.html",
-  "field-output-home.html",
-  "forms.html",
   "grief.html",
   "legacy-dashboard.html",
   "staff-5ws-shell.html",
