@@ -40,6 +40,11 @@ BASE = "https://%s.goatcounter.com/api/v0" % SITE
 COUNTING_SINCE = dt.date(2026, 11, 29)
 MAX_DAYS = 400
 PAUSE = 0.35            # GoatCounter allows 4 requests a second
+# 5 Dec 2026: four scheduled runs (1-5 Dec) got HTTP 404 on the FIRST page of
+# /stats/hits, while the same request answered normally later the same day.
+# The first page is now asked again after these pauses (seconds), then once
+# more with plain dates, before the run gives up.
+RETRY_WAITS = (20, 90)
 HUB_KEEP = ("view", "house")
 SIZE_IDS = {"phone", "largephone", "tablet", "desktop", "desktophd", "unknown"}
 PATH_OK = re.compile(r"^/[A-Za-z0-9/._-]{0,160}$")
@@ -156,6 +161,19 @@ def window_lists(api, start, end):
     return out
 
 
+def first_page_again(api, start, end):
+    """The first page of /stats/hits, asked again after a 404: after each pause in
+    RETRY_WAITS, then once with plain dates (start day, end day)."""
+    for wait in RETRY_WAITS:
+        time.sleep(wait)
+        try:
+            return api.get("/stats/hits", start=iso(start), end=iso(end), limit=100) or {}
+        except GoatCounterError as e:
+            if e.code != 404:
+                raise
+    return api.get("/stats/hits", start=start.strftime("%Y-%m-%d"), end=end.strftime("%Y-%m-%d"), limit=100) or {}
+
+
 def build(api, now=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     end = now.replace(minute=0, second=0, microsecond=0) + dt.timedelta(hours=1)
@@ -170,22 +188,28 @@ def build(api, now=None):
             d = api.get("/stats/hits", start=iso(start), end=iso(end), limit=100,
                         exclude_paths=",".join(str(i) for i in seen) or None) or {}
         except GoatCounterError as e:
-            # 1 Dec 2026: a later page answered 404 (the first page and every
-            # probe were fine). One retry with the ids as repeated parameters;
-            # if that fails too, keep the pages already read, mark the summary
-            # as truncated and say why, instead of publishing nothing.
-            if page_no == 0 or e.code != 404:
+            if e.code != 404:
                 raise
-            try:
-                d = api.get("/stats/hits", start=iso(start), end=iso(end), limit=100,
-                            exclude_paths=[str(i) for i in seen]) or {}
-            except GoatCounterError as e2:
-                if e2.code != 404:
-                    raise
-                truncated = True
-                paging_note = "page %d of /stats/hits answered HTTP 404; %d paths read before it" % (page_no + 1, len(seen))
-                print("GoatCounter paging stopped: " + paging_note, file=sys.stderr)
-                break
+            if page_no == 0:
+                # 5 Dec 2026: see RETRY_WAITS. Raises if every try answers 404.
+                d = first_page_again(api, start, end)
+                paging_note = "first page of /stats/hits answered HTTP 404 and was read on a later try"
+                print("GoatCounter: " + paging_note, file=sys.stderr)
+            else:
+                # 1 Dec 2026: a later page answered 404 (the first page and every
+                # probe were fine). One retry with the ids as repeated parameters;
+                # if that fails too, keep the pages already read, mark the summary
+                # as truncated and say why, instead of publishing nothing.
+                try:
+                    d = api.get("/stats/hits", start=iso(start), end=iso(end), limit=100,
+                                exclude_paths=[str(i) for i in seen]) or {}
+                except GoatCounterError as e2:
+                    if e2.code != 404:
+                        raise
+                    truncated = True
+                    paging_note = "page %d of /stats/hits answered HTTP 404; %d paths read before it" % (page_no + 1, len(seen))
+                    print("GoatCounter paging stopped: " + paging_note, file=sys.stderr)
+                    break
         hits = d.get("hits") or []
         for h in hits:
             if h.get("event"):
