@@ -17,7 +17,7 @@
 
   /* ---- service codes, as on the Service Directory page ---- */
   var T4 = typeof DIRECTORY_SERVICES !== "undefined" ? DIRECTORY_SERVICES : [], T4G = typeof DIRECTORY_GROUPS !== "undefined" ? DIRECTORY_GROUPS : [];
-  var SRC_MAP = { "Psychological first aid": ["FC"], "Basic psychosocial support": ["FC"], "Individual counselling": ["24"], "Group counselling": ["24"], "Creative / recreational activities": ["17"], "School-based activities": ["FC"], "Specialised mental health care": ["31"], "GBV case management": ["28"], "Child protection case management": ["28"] };
+  var SRC_MAP = { "Psychological first aid": ["FC"], "Basic psychosocial support": ["FC"], "Individual counselling": ["24"], "Group counselling": ["24"], "Creative / recreational activities": ["17"], "School-based activities": ["19"], "Specialised mental health care": ["31"], "GBV case management": ["28"], "Child protection case management": ["28"] };
   function svcName(id) { if (id === "FC") return L("rdd.svc.fcS", "First contact (PFA)"); if (id.indexOf("X:") === 0) return id.slice(2); var t = T4.filter(function (x) { return x.code === id; })[0]; return t ? (t.show ? t.show + " " : "") + t.name : id; }
   var GROUPS = [];
   function groups(xids) {
