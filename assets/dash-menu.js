@@ -78,15 +78,30 @@
   };
   /* English text for the new keys. Nepali is left out on purpose: the page
      shows the English text until a Nepali line is added to the dictionary. */
-  var S = root.I18N_STRINGS;
-  if (S && S.en) for (var nk in NEW_KEYS) if (Object.prototype.hasOwnProperty.call(NEW_KEYS, nk) && S.en[nk] == null) S.en[nk] = NEW_KEYS[nk];
-  /* 5 Dec 2026: Nepali machine draft for the owner badge, marked as machine text for the shared engine
-     and queued for the Nepali reviewer. English is authoritative. */
+  function addKeys(S) {
+    if (!S) return;
+    if (S.en) for (var nk in NEW_KEYS) if (Object.prototype.hasOwnProperty.call(NEW_KEYS, nk) && S.en[nk] == null) S.en[nk] = NEW_KEYS[nk];
+    /* 5 Dec 2026: Nepali machine draft for the owner badge, marked as machine text for the shared engine
+       and queued for the Nepali reviewer. English is authoritative. */
+    if (S.ne) for (var nd in NE_DRAFT) if (Object.prototype.hasOwnProperty.call(NE_DRAFT, nd) && S.ne[nd] == null) {
+      S.ne[nd] = NE_DRAFT[nd];
+      var src = S._meta && S._meta.source;
+      if (src && src.machine && src.machine.indexOf && src.machine.indexOf(nd) < 0) { try { src.machine.push(nd); } catch (e) { /* frozen list */ } }
+    }
+  }
   var NE_DRAFT = { "dm.hidden.only": "लुकाइएको · तपाईंलाई मात्र" };
-  if (S && S.ne) for (var nd in NE_DRAFT) if (Object.prototype.hasOwnProperty.call(NE_DRAFT, nd) && S.ne[nd] == null) {
-    S.ne[nd] = NE_DRAFT[nd];
-    var src = S._meta && S._meta.source;
-    if (src && src.machine && src.machine.indexOf && src.machine.indexOf(nd) < 0) { try { src.machine.push(nd); } catch (e) { /* frozen list */ } }
+  /* On the Layer 2 pages the dictionary loads after this file: the keys are added the moment it
+     arrives (5 Dec 2026), so no "[dm.hidden.only]" placeholder is ever drawn. */
+  if (root.I18N_STRINGS) addKeys(root.I18N_STRINGS);
+  else {
+    try {
+      Object.defineProperty(root, "I18N_STRINGS", { configurable: true, enumerable: true,
+        get: function () { return undefined; },
+        set: function (v) {
+          Object.defineProperty(root, "I18N_STRINGS", { value: v, writable: true, configurable: true, enumerable: true });
+          try { addKeys(v); } catch (e) { /* dictionary of another shape */ }
+        } });
+    } catch (e) { /* cannot watch: the page shows English */ }
   }
 
   /* ---- the system owner (5 Dec 2026) ----------------------------------
@@ -94,10 +109,47 @@
      bindings of the server. This copy only decides what the menu shows. */
   var OWNERS = ["asroriadib@gmail.com", "adib.asrori@who.int"];
   function isOwner(mail) { return OWNERS.indexOf(String(mail || "").trim().toLowerCase()) >= 0; }
-  function signedInOwner() {
-    try { var u = root.BaselineAuth && root.BaselineAuth.currentUser && root.BaselineAuth.currentUser(); return !!(u && isOwner(u.email)); }
-    catch (e) { return false; }
+  /* ---- the last known menu (5 Dec 2026, owner request: no jump while the sign-in restores) -------
+     While the browser restores the sign-in (up to two seconds), the page does not yet know who is
+     there. The menu then draws what this browser saw last time: two yes/no flags, no name or email.
+     A sign-out or a different account clears them. Navigation is not authority: the server still
+     refuses every page and record to an account that may not see it. */
+  var ROLE_KEY = "mhpss-dm-role", authKnown = false, lastRender = null;
+  function lastRole() { try { var v = JSON.parse(root.localStorage.getItem(ROLE_KEY) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  /* h: a short fingerprint of the account, so a different account on the same browser starts clean */
+  function tag(mail) { var s = String(mail || "").trim().toLowerCase(), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  function keepRole(admin, owner) {
+    var u = currentUser();
+    try { root.localStorage.setItem(ROLE_KEY, JSON.stringify({ a: !!admin, o: !!owner, h: u ? tag(u.email) : "" })); } catch (e) { /* storage blocked */ }
   }
+  function dropRole() { try { root.localStorage.removeItem(ROLE_KEY); } catch (e) { /* storage blocked */ } }
+  function currentUser() { try { return root.BaselineAuth && root.BaselineAuth.currentUser && root.BaselineAuth.currentUser(); } catch (e) { return null; } }
+  function signedInOwner() {
+    var u = currentUser();
+    if (u) return isOwner(u.email);
+    if (authKnown) return false;
+    var r = lastRole(); return !!(r && r.o);
+  }
+  /* follow the sign-in once the sign-in script is there (it loads after this file on most pages) */
+  (function hook() {
+    var si = root.setInterval, ci = root.clearInterval;
+    if (typeof si !== "function" || typeof ci !== "function") return;
+    var waits = 0, t = si(function () {
+      var A = root.BaselineAuth;
+      if (A && A.onChange) {
+        ci(t);
+        try {
+          A.onChange(function (u, st) {
+            var r = st && st.restoration;
+            if (u || r === "signed-out" || r === "failed") authKnown = true;
+            if (!u && r === "signed-out") dropRole();
+            if (u) { var old = lastRole(); keepRole(old && old.h === tag(u.email) ? old.a : false, isOwner(u.email)); }
+            if (lastRender && (u || r === "signed-out")) render(lastRender);
+          });
+        } catch (e) { /* optional */ }
+      } else if (++waits > 120) ci(t);
+    }, 25);
+  })();
   /* the small "Hidden · only you" label, after the first heading of a section the owner alone can see */
   function badge(doc) {
     var n = (doc || root.document).createElement("span");
@@ -164,8 +216,18 @@
     }
   }
   function render(o) {
-    var d = o.doc || root.document, admin = !!o.admin, base = o.base || "";
+    lastRender = o;
+    var d = o.doc || root.document, base = o.base || "";
     var owner = o.owner != null ? !!o.owner : signedInOwner();
+    /* admin: true or false once the page knows the account; null or undefined while it is still
+       asking the server, and then the last known answer of this browser is drawn */
+    var admin;
+    if (o.admin === true || o.admin === false) {
+      admin = o.admin;
+      if (currentUser()) keepRole(admin, owner);
+    } else {
+      admin = root.DASH_MENU ? root.DASH_MENU.lastAdmin() : false;
+    }
     function el(tag, cls, text) { var n = d.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function i18n(node, key) { node.setAttribute("data-i18n", key); return node; }
     function label(it) {
@@ -270,6 +332,7 @@
     menuGroups: menuGroups, manageList: function (a, w) { return listFor("manage", a, w); },
     archiveList: function (a, w) { return listFor("archive", a, w); },
     OWNERS: OWNERS.slice(), isOwner: isOwner, signedInOwner: signedInOwner, badgeHeading: badgeHeading,
+    lastAdmin: function () { var u = currentUser(), r = authKnown && !u ? null : lastRole(); return !!(r && r.a && (!u || r.h === tag(u.email))); },
     find: find, groupIndex: groupIndex, resolve: resolve, hasHash: hasHash, render: render
   });
 

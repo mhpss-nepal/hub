@@ -36,7 +36,7 @@ with sync_playwright() as p:
      page.goto(origin+'/?view=dashboard&house=gbv');page.wait_for_selector('#dashOther .house-status');check(f'{width} gbv not self granted','not commissioned' in page.locator('#dashOther').inner_text())  # gbv is parked: reached by ?house=gbv, not through the menu
     if role=='admin':
      if width==390:page.locator('#menuToggle').click()
-     page.locator('#openAdmin').click();page.wait_for_function("document.getElementById('dashboardStatus').textContent.startsWith('Complete authorized operational')")
+     page.locator('#openAdmin').click();page.wait_for_function("document.getElementById('dashboardStatus').textContent.startsWith('Administration is up to date')")
    check(f'{width} {role} no document overflow',page.evaluate('document.documentElement.scrollWidth===innerWidth'))
    page.screenshot(path=str(E/f'{role}-{width}.png'),full_page=True)
    page.locator('[data-view="landing"]:visible').first.click();page.locator('#signOut').click();check(f'{width} {role} signout clears frame',page.locator('#dashboardFrame').get_attribute('src') is None);c.close()
