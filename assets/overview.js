@@ -142,8 +142,9 @@
     if (!window.DirectoryConfirmed) return;
     try {
       var DC = await DirectoryConfirmed.load(); CONF = { links: DC.links, answered: DC.answered };
-      var cands = (GEO ? GEO.pal.map(function (x) { return { code: x.p, name: x.n, district: x.dn }; }) : [])
-        .concat(P.filter(function (p) { return p.code; }).map(function (p) { return { code: p.code, name: p.palika, district: p.district }; }));
+      /* own rows first, so a district keeps the spelling of the records (Chitwan, not Chitawan) */
+      var cands = P.filter(function (p) { return p.code; }).map(function (p) { return { code: p.code, name: p.palika, district: p.district }; })
+        .concat(GEO ? GEO.pal.map(function (x) { return { code: x.p, name: x.n, district: x.dn }; }) : []);
       Object.keys(DC.byOrg).forEach(function (org) {
         var c = DC.byOrg[org]; P = P.filter(function (p) { return p.org !== org; });
         c.points.forEach(function (pt) {
