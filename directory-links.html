@@ -167,8 +167,8 @@ function answerRows(){
   var out=[];(data.links||[]).forEach(function(l){var L=linkOf(l);(l.resp||[]).forEach(function(r,n){
     var A=dec({mapValue:{fields:r._f.answers?r._f.answers.mapValue.fields:{}}})||{},o=A._org||{};
     var base=[l.orgName,n+1,npt(r.at),r.name,r.role,PROVIDERS[o.type]||o.type||"",PFA[o.pfa]||"",o.pfaBy||"",o.pfaWhen||""];
-    var emit=function(src,act,prop,a,place,p){out.push(base.concat([src,act,prop?typeName(L,prop):"",typeName(L,a.code),a.method||a.other||"",ROLE[a.role]||"",names(GROUPS,a.groups),names(CADRES,a.cadres),place,STATUS[p.status]||"",p.hours||"",p.phone||"",p.phone?(p.publishPhone?"yes":"no"):""]));};
-    (L.rows||[]).forEach(function(row){var a=A[row.id]||{};(row.locations||[]).forEach(function(loc){emit("records",row.activity,row.main||"",a,loc.label,(a.places||{})[loc.id]||{});});(a.newPlaces||[]).forEach(function(p){emit("records",row.activity,row.main||"",a,"Added: "+(p.place||""),p);});});
+    var emit=function(src,act,prop,a,place,p,rid,pid){out.push(base.concat([src,rid||"",pid||"",act,prop?typeName(L,prop):"",typeName(L,a.code),a.method||a.other||"",ROLE[a.role]||"",names(GROUPS,a.groups),names(CADRES,a.cadres),place,STATUS[p.status]||"",p.hours||"",p.phone||"",p.phone?(p.publishPhone?"yes":"no"):""]));};
+    (L.rows||[]).forEach(function(row){var a=A[row.id]||{};(row.locations||[]).forEach(function(loc){emit("records",row.activity,row.main||"",a,loc.label,(a.places||{})[loc.id]||{},row.id,loc.id);});(a.newPlaces||[]).forEach(function(p){emit("records",row.activity,row.main||"",a,"Added: "+(p.place||""),p,row.id,"");});});
     (dec(r._f.added)||[]).forEach(function(a){(a.places||[]).forEach(function(p){emit("added",a.activity||"",null,a,p.place||"",p);});});
   });});return out;}
 function $(i){return document.getElementById(i);}
@@ -243,7 +243,7 @@ function wire(){
   $("sClose").onclick=function(){sOpen={};render();};
   Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){sView=b.getAttribute("data-s");Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});
   $("dlP").onclick=function(){csv("Service Directory partner links.csv",["Organisation","Kind","Created","Opened","Answers","Link"],data.links.map(function(l){return [l.orgName,l.test?"test":l.open?"live":"closed",npt(l.createdAt),npt(l.openedAt),l.answers,CONFIRM+l._id];}));};
-  $("dlA").onclick=function(){csv("Service Directory partner answers.csv",["Organisation","Answer no.","Sent","Name","Role","Type of organisation","Oriented in PFA","Orientation by","Orientation month","Source","Service","Proposed type","Type","Method or description","Referrals","Who it is for","Who provides it","Place","Status","Days and hours","Phone","Phone may be public"],answerRows());};
+  $("dlA").onclick=function(){csv("Service Directory partner answers.csv",["Organisation","Answer no.","Sent","Name","Role","Type of organisation","Oriented in PFA","Orientation by","Orientation month","Source","Row ID","Place ID","Service","Proposed type","Type","Method or description","Referrals","Who it is for","Who provides it","Place","Status","Days and hours","Phone","Phone may be public"],answerRows());};
   $("dlS").onclick=function(){csv("Service Directory school links.csv",["School","Palika","District","Confirmed","Link"],data.schools.map(function(s){return [s.name,s.palika,s.district,npt(s.at),SCHOOL+s.id];}));};
 }
 async function start(){
