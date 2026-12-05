@@ -105,7 +105,7 @@ td.h0{background:#f4f7fa;color:#9aa8b6}td.h1{background:#d9e7f5}td.h2{background
         <div class="pane"><h2 data-i18n="ov.whom">For whom</h2><div class="big" id="whomBig"></div><p class="note" id="whomN"></p>
           <h2 style="margin-top:14px" data-i18n="ov.where">Where</h2><div class="big" id="whereBig"></div><div class="map" id="miniMap"></div><div class="legend" id="lg1"></div></div>
       </div>
-      <div class="pane" style="margin-top:16px"><h2 data-i18n="ov.when">When</h2><div class="big" id="whenBig"></div><p class="note" data-i18n="ov.when.n">Service records are a first compilation from two sources; each organisation confirms or corrects its own rows through its confirmation link.</p></div>
+      <div class="pane" style="margin-top:16px"><h2 data-i18n="ov.when">When</h2><div class="big" id="whenBig"></div><p class="note" data-i18n="ov.when.n2">Rows of an organisation that has answered its confirmation link come from that answer (services still running, by place). The other rows are the first compilation from two sources until their organisation answers.</p></div>
     </section>
     <section data-pane="map" hidden>
       <h2 style="color:var(--blue);margin:0 0 8px" data-i18n="ov.map.h">Organisations by palika</h2>
@@ -116,7 +116,7 @@ td.h0{background:#f4f7fa;color:#9aa8b6}td.h1{background:#d9e7f5}td.h2{background
       <h2 style="color:var(--blue);margin:0 0 8px" data-i18n="ov.pres.h">Organisations by palika and service group</h2>
       <div class="scroll"><table class="pt" id="presT"></table></div>
     </section>
-    <footer class="pb-foot"><span data-i18n="ov.src">Sources: CMC-Nepal flood-response staff list; EDCD mental health activity workbook; Grief Conversation form; training reports from partners. Boundaries: OCHA COD-AB Nepal (Survey Department of Nepal).</span><span data-i18n="ov.priv">Totals only. Counts of people under 5 are shown as “fewer than 5”.</span></footer>
+    <footer class="pb-foot"><span data-i18n="ov.src">Sources: CMC-Nepal flood-response staff list; EDCD mental health activity workbook; Grief Conversation form; training reports from partners. Boundaries: OCHA COD-AB Nepal (Survey Department of Nepal).</span><span data-i18n="ov.priv2">Totals only. Counts of people under 5 are shown as “fewer than 5”. ✓ = confirmed by the organisation.</span></footer>
   </div>
   <div class="tip" id="tip"></div>
 </main>
@@ -129,6 +129,7 @@ td.h0{background:#f4f7fa;color:#9aa8b6}td.h1{background:#d9e7f5}td.h2{background
 <script src="review-current-v51/current-auth.js"></script>
 <script src="assets/access-api.js"></script>
 <script src="assets/training-api.js"></script>
+<script src="assets/directory-confirmed.js"></script>
 <script src="assets/i18n-strings.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/overview.js"></script>
