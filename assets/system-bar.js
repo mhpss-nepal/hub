@@ -86,6 +86,22 @@
     "#mx-sysbar .mx-sep{display:none}#mx-sysbar .mx-in{gap:6px}#mx-sysbar #i18nbar button{min-width:40px;padding:6px 7px}}",
     "@media (max-width:360px){#mx-sysbar .mx-site .mx-ar{margin-right:2px}#mx-sysbar a{padding:0 5px}}",
     "@media print{#mx-sysbar{display:none}}",
+    /* 5 Dec 2026 (owner decision): one way back on every page. A trail under the bar
+       ("← Dashboard › Service Directory › Directory", "← Field forms › 5Ws Activity Report");
+       its first step always returns to the home of that part. It replaces the page's own
+       "← Dashboard home" row and the "All forms" button in form headers. */
+    "#mx-sysbar .mx-trail{background:#eef4fa;color:#24476b;border-bottom:1px solid #d6e2ee;",
+    "font:600 14px/1.35 'Mukta','Noto Sans Devanagari','Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif;",
+    "display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:6px clamp(12px,3.2vw,40px);min-height:40px}",
+    "#mx-sysbar .mx-trail[hidden]{display:none}",
+    "#mx-sysbar .mx-trail a{color:#1f5f8b;min-height:32px;padding:0 4px;margin-left:-4px;text-decoration:none}",
+    "#mx-sysbar .mx-trail a:hover{background:#dde9f5;text-decoration:underline}",
+    "#mx-sysbar .mx-trail .mx-tsep{color:#8aa0b5}",
+    "#mx-sysbar .mx-trail .mx-tcur{color:#20313b}",
+    "@media (max-width:640px){#mx-sysbar .mx-trail .mx-tmid{display:none}}",
+    "body.mx-has-trail .l2f-bar,body.mx-has-trail #dashboard>.dashbar{display:none!important}",
+    "body.mx-has-trail .spacer+a[href='index.html'],body.mx-has-trail .sp+a[href='index.html']{display:none!important}",
+    "body.mx-has-trail nav[aria-label='Training navigation']>a[href='./'],body.mx-has-trail #trainingProcessed{display:none!important}",
 
     /* ---- one frame: the same page ground, card shape, padding and gaps on
        every dashboard and form page (29 Nov 2026). Two card sizes only:
@@ -130,8 +146,6 @@
 
   var site = el("a", "mx-site");
   site.href = ROOT;
-  site.appendChild(el("span", "mx-ar", "←"));
-  site.lastChild.setAttribute("aria-hidden", "true");
   site.appendChild(el("span", "mx-long", "MHPSS Nepal website", "nav.website"));
   site.appendChild(el("span", "mx-short", "Website", "nav.websiteShort"));
 
@@ -146,6 +160,100 @@
 
   inner.append(site, right);
   bar.appendChild(inner);
+
+  /* ---- the trail (5 Dec 2026) ----------------------------------------- */
+  var trail = el("div", "mx-trail");
+  trail.setAttribute("role", "navigation");
+  trail.setAttribute("aria-label", "You are here");
+  trail.hidden = true;
+  bar.appendChild(trail);
+  var FORM_PAGES = {
+    "5ws-report.html": ["5Ws Activity Report", "nav.t.5ws"],
+    "training-report.html": ["Training report", "nav.t.training"],
+    "cards.html": ["Form cards", "nav.t.cards"],
+    "phq9.html": ["PHQ-9", "nav.t.phq9"],
+    "selfreport.html": ["Self-report", "nav.t.selfreport"],
+    "service-point.html": ["Service point register", "nav.t.servicepoint"],
+    "provider-register.html": ["Provider register", "nav.t.provider"],
+    "referral-directory.html": ["Full directory form", "nav.t.dirform"],
+    "grief-early-assessment.html": ["Grief conversation", "nav.t.grief"],
+    "referral-directory-workshop.html": ["Workshop entry page", "nav.t.workshop"]
+  };
+  function word(key, en) {
+    try { if (window.I18N && I18N.lang() !== "en") { var v = I18N.t(key); if (v && v !== key && v.charAt(0) !== "[") return v; } } catch (e) { /* English */ }
+    return en;
+  }
+  function currentHouse() {
+    var a = document.querySelector("[data-house][aria-current], [data-house].active, [data-house][aria-selected='true']");
+    return a ? a.getAttribute("data-house") : "training";
+  }
+  function file() { var p = location.pathname; return p.slice(p.lastIndexOf("/") + 1); }
+  /* the steps for this page: [[text, href]...]; the last one is where the person is */
+  function steps() {
+    var f = file(), q = new URLSearchParams(location.search), M = window.DASH_MENU;
+    if (here === "forms") {
+      if (!f || f === "index.html" || f === "all-forms.html") return null;
+      var t = FORM_PAGES[f];
+      var name = t ? word(t[1], t[0]) : (document.title || "").split(/ [·—|] /)[0];
+      return [[word("nav.forms", "Field forms"), ROOT + "form/"], [name]];
+    }
+    var inBaseline = /\/review-analytics-v\d+\//.test(location.pathname);
+    if (!inBaseline && (!f || f === "index.html") && q.get("view") !== "dashboard") return null;
+    var first = [word("nav.coordination", "Dashboard"), ROOT + "hub/"];
+    var it = null;
+    if (M) {
+      var key = inBaseline ? "baseline"
+        : (!f || f === "index.html") ? (q.get("open") === "admin" ? "admin" : (q.get("house") || currentHouse()))
+        : null;
+      if (key) it = M.find(key);
+      else {
+        var h = location.hash.replace(/^#/, "");
+        var c = M.ITEMS.filter(function (x) { return x.href && x.href.split(/[?#]/)[0] === f; });
+        it = c.filter(function (x) { return h && x.hash === h; })[0] || c[0] || null;
+        if (!it && f === "training.html") it = M.find("training");
+      }
+    }
+    var out = [first];
+    if (it) {
+      var g = it.group && M.GROUPS.filter(function (x) { return x.key === it.group; })[0];
+      if (g) out.push([word(g.i18n, g.name)]);
+      else if (it.status === "manage") out.push([word("dm.manage", "Manage")]);
+      else if (it.status === "archive") out.push([word("dm.archive", "Archive")]);
+      out.push([word(it.tkey || ("dm." + it.key + ".t"), it.name)]);
+    } else if (key === "admin" || (q.get("open") === "admin")) {
+      out.push([word("dm.manage", "Manage")], [word("l2f.admin.t", "Administration")]);
+    } else if (f === "training.html") {
+      out.push([word("dm.grp.reports", "Reports")], [word("dm.training.t", "Training & orientation")]);
+    } else {
+      out.push([(document.title || "").split(/ [·—|] /)[0]]);
+    }
+    return out;
+  }
+  function drawTrail() {
+    var s = null;
+    try { s = steps(); } catch (e) { s = null; }
+    trail.textContent = "";
+    if (!s || s.length < 2) { trail.hidden = true; document.body && document.body.classList.remove("mx-has-trail"); return; }
+    s.forEach(function (st, i) {
+      var last = i === s.length - 1;
+      if (i) trail.appendChild(el("span", "mx-tsep" + (i > 1 ? " mx-tmid" : ""), "›")).setAttribute("aria-hidden", "true");
+      var n;
+      if (!last && st[1]) { n = el("a", i ? "mx-tmid" : null, (i ? "" : "← ") + st[0]); n.href = st[1]; }
+      else n = el("span", last ? "mx-tcur" : "mx-tmid", st[0]);
+      if (last) n.setAttribute("aria-current", "page");
+      trail.appendChild(n);
+    });
+    trail.hidden = false;
+    if (document.body) document.body.classList.add("mx-has-trail");
+  }
+  drawTrail();
+  document.addEventListener("DOMContentLoaded", drawTrail);
+  window.addEventListener("load", drawTrail);
+  window.addEventListener("popstate", drawTrail);
+  window.addEventListener("hashchange", drawTrail);
+  document.addEventListener("i18n:changed", drawTrail);
+  /* the dashboard view switches sections without loading a page: redraw after a click settles */
+  document.addEventListener("click", function () { setTimeout(drawTrail, 60); }, true);
 
   /* The bar is always the first thing on the page after the skip link.
      Notices that other scripts add to the top of <body> later (the
