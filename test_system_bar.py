@@ -154,7 +154,7 @@ class BarInBrowser(unittest.TestCase):
         return pg
 
     PROBE = """() => { const b = document.getElementById('mx-sysbar'); if (!b) return null;
-      const r = b.getBoundingClientRect(); const a = [...b.querySelectorAll('a')];
+      const r = b.getBoundingClientRect(); const a = [...b.querySelectorAll('.mx-in a')]; /* 5 Dec 2026: the trail under the bar has its own links */
       return { top: Math.round(r.top), left: Math.round(r.left), w: Math.round(r.width), vw: innerWidth,
         hrefs: a.map(x => new URL(x.href).pathname), cur: a.filter(x => x.hasAttribute('aria-current')).map(x => new URL(x.href).pathname),
         txt: a.map(x => x.innerText.trim()), hscroll: document.documentElement.scrollWidth > innerWidth + 1 } }"""
