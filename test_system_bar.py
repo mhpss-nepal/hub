@@ -46,7 +46,10 @@ FORM_PAGES = ["index.html", "5ws-report.html", "training-report.html", "service-
               "preview/referral-directory-workshop.html"]
 # forms that keep no draft on the phone: leaving them asks first
 GUARDED = ["training-report.html", "preview/referral-directory.html",
-           "preview/grief-early-assessment.html", "preview/referral-directory-workshop.html"]
+           "preview/grief-early-assessment.html"]
+# 5 Dec 2026: the workshop entry page is archived and its address is a notice with no form, so it has
+# nothing to guard. While the form repository still holds the old page (before its merge), it keeps the guard.
+WAS_GUARDED = "preview/referral-directory-workshop.html"
 
 
 def first_body_script(html: str) -> str | None:
@@ -91,7 +94,9 @@ class StaticFormPages(unittest.TestCase):
             with self.subTest(page=p):
                 got = first_body_script((FORM_DIR / p).read_text(encoding="utf-8"))
                 up = "../../" if p.startswith("preview/") else "../"
-                want = up + "hub/assets/system-bar.js" + (' data-guard="#f"' if p in GUARDED else "")
+                html = (FORM_DIR / p).read_text(encoding="utf-8")
+                guarded = p in GUARDED or (p == WAS_GUARDED and "<form" in html)
+                want = up + "hub/assets/system-bar.js" + (' data-guard="#f"' if guarded else "")
                 self.assertEqual(got, want)
 
     def test_form_headers_name_one_way_out(self):
