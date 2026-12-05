@@ -69,6 +69,12 @@ class PartnerAnswers5Dec2026(unittest.TestCase):
         self.assertIn('if(A._org)', self.h)
     def test_latest_answer_counts(self):
         self.assertIn('var L=linkOf(l),last=l.resp[l.resp.length-1]', self.h)
+    def test_answers_csv_carries_ids_5dec2026(self):
+        # Back-translation (owner, 5 Dec 2026): each answer line keeps the card's Row ID and Place ID, so it can be
+        # traced to the Back-Translation Key and the partner's original records.
+        self.assertIn('"Source","Row ID","Place ID","Service","Proposed type"', PAGE)
+        self.assertIn("(a.places||{})[loc.id]||{},row.id,loc.id);", PAGE)
+
 
 if __name__ == "__main__":
     unittest.main()
