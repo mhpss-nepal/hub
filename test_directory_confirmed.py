@@ -62,9 +62,31 @@ def test_school_pfa_is_first_contact():
         assert '"School-basedactivities":["FC"]' in t, page
 
 
+def test_place_labels_after_the_data_were_completed():
+    """5 Dec 2026: link labels with notes in brackets, other spellings and "not stated" places."""
+    js = textwrap.dedent(r"""
+    global.window = {}; global.fetch = null; require(process.argv[1]);
+    const DC = window.DirectoryConfirmed;
+    const C = [{code:"P1",name:"Belkotgadhi Municipality",district:"Nuwakot"},{code:"P2",name:"Tarakeshwor RM",district:"Nuwakot"},
+               {code:"P3",name:"Tarakeshwor Municipality",district:"Kathmandu"},{code:"P4",name:"Siddhalek RM",district:"Dhading"},
+               {code:"P5",name:"Bharatpur Metropolitan City",district:"Chitwan"},{code:"P6",name:"Ratnanagar",district:"Chitawan"}];
+    const r = s => { const p = s.split(","); return DC.resolve({place:s, palikaName:(p[0]||"").trim(), district:(p[1]||"").trim()}, C); };
+    console.log(JSON.stringify(["Belkotgadhi (sites to confirm), Nuwakot","Tarkeshwor, Nuwakot","Tarkeshwor","Siddhalek (from 5W)",
+      "Ratnanagar, Chitwan","district level / not stated","district level / not stated, Nuwakot","Remote (telephone)","TCPSC Thecho"].map(r)));
+    """)
+    out = json.loads(subprocess.run(["node", "-e", js, str(ROOT / "assets/directory-confirmed.js")], capture_output=True, text=True, check=True).stdout)
+    assert out[0]["code"] == "P1" and out[1]["code"] == "P2"
+    assert out[2]["code"] == ""                       # two districts have a Tarakeshwor: not guessed
+    assert out[3]["code"] == "P4"
+    assert out[4]["code"] == "P6" and out[4]["district"] == "Chitwan"   # one spelling per district
+    assert out[5]["district"] == "Place not stated" and out[6]["district"] == "Nuwakot"
+    assert out[7]["district"] == "Remote or national" and out[8]["district"] == "Place to be checked"
+
+
 if __name__ == "__main__":
     test_loaded_by_both_pages()
     test_reader_logic()
     test_rows_marked_confirmed()
+    test_place_labels_after_the_data_were_completed()
     test_school_pfa_is_first_contact()
     print("ok")

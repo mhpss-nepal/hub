@@ -63,14 +63,42 @@
     }
     return null;
   }
-  /* a place written without "palika, district" (a hospital, "Remote (telephone)"): the first district named in it,
-     else "Remote or national" */
+  /* a place written without "palika, district" (a hospital, "Remote (telephone)"): the first district named in it.
+     5 Dec 2026 (QC after the link data were completed): labels may carry notes in brackets ("Belkotgadhi (sites to
+     confirm), Nuwakot", "Siddhalek (from 5W)"), other spellings ("Tarkeshwor" for "Tarakeshwor", "Chitwan" for
+     "Chitawan") or no place at all ("district level / not stated"). Notes in brackets are dropped, names are compared
+     without vowels, a palika named alone is taken when only one district has it, and a place that cannot be placed
+     is shown as such instead of "Remote or national", which is kept for remote and telephone services. */
+  function cleanLabel(s) { return String(s || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").replace(/\s+,/g, ",").trim(); }
+  function skel(s) { var n = norm(s).replace(/[^a-z]/g, ""); return n.charAt(0) + n.slice(1).replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1"); }
+  function word(key, en) { try { if (root.I18N && I18N.lang && I18N.lang() !== "en") { var v = I18N.t(key); if (v && v !== key && v.charAt(0) !== "[") return v; } } catch (e) { /* English */ } return en; }
+  /* one spelling per district: the first one in the candidates (callers put their own rows first) */
+  function canon(d, candidates) { var k = skel(d); var c = candidates.filter(function (x) { return skel(x.district) === k; })[0]; return c ? String(c.district) : d; }
+  function fuzzyDistrict(x, candidates) { var k = skel(x); if (k.length < 3) return ""; var c = candidates.filter(function (y) { return skel(y.district) === k; })[0]; return c ? String(c.district) : ""; }
+  function fuzzyPalika(part, dist, candidates) {
+    var k = skel(part); if (k.length < 3) return null;
+    var hits = candidates.filter(function (c) { return (!dist || skel(c.district) === skel(dist)) && skel(c.name).indexOf(k) === 0; });
+    var ds = hits.map(function (c) { return skel(c.district); }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    return ds.length === 1 ? hits[0] : null;
+  }
   function resolve(pt, candidates) {
-    var m = match(pt, candidates); if (m) return { district: m.district, code: m.code, name: m.name };
-    var d = isDistrict(pt.district, candidates);
-    if (!d) { var lab = String(pt.place || "").toLowerCase(); d = districts(candidates).filter(function (x) { return lab.indexOf(x.toLowerCase()) >= 0; })
+    var place = cleanLabel(pt.place), parts = place.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+    var pt2 = { place: place, palikaName: parts[0] || "", district: parts[1] || "" };
+    var m = parts.length ? match(pt2, candidates) : null;
+    if (!m) {
+      var dist = "";
+      for (var i = 0; i < parts.length && !dist; i++) dist = isDistrict(parts[i], candidates) || fuzzyDistrict(parts[i], candidates);
+      for (var j = 0; j < parts.length && !m; j++) if (!dist || skel(parts[j]) !== skel(dist)) m = fuzzyPalika(parts[j], dist, candidates);
+    }
+    if (m) return { district: canon(m.district, candidates), code: m.code, name: m.name };
+    var d = "";
+    for (var q = 0; q < parts.length && !d; q++) d = isDistrict(parts[q], candidates) || fuzzyDistrict(parts[q], candidates);
+    if (!d) { var lab = place.toLowerCase(); d = districts(candidates).filter(function (x) { return lab.indexOf(x.toLowerCase()) >= 0; })
       .sort(function (a, b) { return lab.indexOf(a.toLowerCase()) - lab.indexOf(b.toLowerCase()); })[0] || ""; }
-    return { district: d || (root.I18N && I18N.t ? I18N.t("rdd.remote", "Remote or national") : "Remote or national"), code: "", name: "" };
+    if (d) return { district: canon(d, candidates), code: "", name: "" };
+    if (/remote|telephone|phone|online|helpline/i.test(place)) return { district: word("rdd.remote", "Remote or national"), code: "", name: "" };
+    if (/not stated|district level|ward level/i.test(place)) return { district: word("rdd.notStated", "Place not stated"), code: "", name: "" };
+    return { district: word("rdd.unmatched", "Place to be checked"), code: "", name: "" };
   }
   root.DirectoryConfirmed = Object.freeze({ load: load, match: match, resolve: resolve });
 })(window);
