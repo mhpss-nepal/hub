@@ -355,9 +355,14 @@ class FiveWsParked(unittest.TestCase):
 
     def test_tot_answer_key_is_for_the_owner_only(self):
         m = read("msp-tot.html")
-        self.assertIn("<span data-owner-only hidden>Section B answer key (MSP team, Annex 3)", m)
-        self.assertIn("<span data-owner-only hidden>; question 2 counts only when", m)
+        # 5 Dec 2026 (owner decision): closed even for the owner until "Show answer key" is pressed,
+        # so the page can stand on the registration-desk screen
+        self.assertIn('<span id="keyText" data-key-reveal hidden>Section B answer key (MSP team, Annex 3)', m)
+        self.assertIn("<span data-key-reveal hidden>; question 2 counts only when", m)
+        self.assertIn('id="keyBtn" data-owner-only hidden aria-expanded="false"', m)
         self.assertIn("DASH_MENU.isOwner(u.email)", m)
+        self.assertIn('if(!own)Array.prototype.forEach.call(document.querySelectorAll("[data-key-reveal]")', m)
+        self.assertNotIn("data-owner-only hidden>Section B", m)
 
 
 if __name__ == "__main__":
