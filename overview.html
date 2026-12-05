@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title data-i18n="ov.title">Overview — MHPSS Nepal</title>
+<!-- 5 Dec 2026 (owner decision): Overview for coordination leads (Viewer tier of the Access and
+     visibility model; Dr Kedar, EDCD leads and organisation heads). Aggregates only, read from the sources the
+     dashboard already uses: the Service Directory compilation (directory.html), the Grief Conversation
+     summary (/grief/summary, totals only) and training reports (/training/current). Laid out like the NDRRMA
+     5W dashboard the leads know (Who / What / Where / for Whom / When, page tabs, filters, palika map;
+     owner request 5 Dec 2026). Palika boundaries: ../assets/referral-geo.js of the public website (OCHA COD-AB).
+     No record about a person is read or shown. Counts of people under 5 are shown as "fewer than 5"
+     (owner decision 5 Dec 2026). Until the Viewer role exists (T3, after the MSP ToT) the page opens for
+     administrators only; the menu item shows only to them. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/l2-frame.css">
+<style>
+:root{--ink:#1d2b3a;--blue:#1f4e79;--blue2:#2f6aa8;--pale:#eaf2fa;--pale2:#f5f9fd;--line:#d8e4ef;--muted:#5a6b7c}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 Mukta,'Noto Sans Devanagari',system-ui,-apple-system,'Segoe UI',sans-serif}
+.pb{padding:18px clamp(12px,2.6vw,32px) 48px}
+.pb-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;border-bottom:2px solid var(--blue2);padding-bottom:10px}
+.pb-head h1{margin:0;font-size:clamp(24px,2.8vw,34px);line-height:1.1;color:var(--blue);font-weight:800}
+.pb-head .t{margin:2px 0 0;font-size:clamp(15px,1.5vw,19px);color:var(--blue2)}
+.pb-head .asof{text-align:right;color:var(--muted);font-size:13.5px}
+.pb-head .asof b{display:block;color:var(--blue);font-size:15px}
+.pb-tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 10px;padding-bottom:2px}
+.pb-tabs button{flex:1 0 auto;min-height:40px;padding:6px 16px;border:1px solid #c4d7ea;border-radius:6px;background:var(--pale);color:var(--blue);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.pb-tabs button[aria-selected="true"]{background:var(--blue2);border-color:var(--blue2);color:#fff}
+.pb-tabs button:focus-visible{outline:3px solid #8fb6de;outline-offset:2px}
+.pb-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.pb-filters label{display:block;font-size:13px;color:var(--muted)}
+.pb-filters select{width:100%;min-height:36px;margin-top:2px;font:inherit;font-size:14px;padding:4px 8px;border:1px solid #c4d7ea;border-radius:6px;background:#fff;color:var(--ink)}
+@media(max-width:700px){.pb-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pb-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+@media(max-width:1100px){.pb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:700px){.pb-grid{grid-template-columns:minmax(0,1fr)}}
+.pane{min-width:0;border-top:2px solid var(--blue2);padding-top:6px}
+.pane h2{margin:0 0 6px;font-size:16px;color:var(--blue);font-weight:800;letter-spacing:.02em}
+.big{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:flex-end;margin:4px 0 10px}
+.big div{min-width:70px}
+.big b{display:block;font-size:30px;line-height:1.05;color:var(--blue2);font-weight:700;font-variant-numeric:tabular-nums}
+.big b.s{font-size:16px;line-height:1.6}
+.big span{display:block;font-size:12.5px;color:var(--muted)}
+.sub{font-size:13.5px;font-weight:700;color:#9b2c2c;margin:8px 0 4px}
+.sub{color:var(--blue)}
+table.pt{width:100%;border-collapse:collapse;font-size:13px}
+table.pt th{text-align:left;font-weight:600;color:var(--muted);border-bottom:1px solid var(--line);padding:4px 6px}
+table.pt td{border-bottom:1px solid #edf2f7;padding:5px 6px;vertical-align:top;text-align:left}
+table.pt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(60px,1fr) 28px;gap:8px;align-items:center;font-size:13px;padding:3px 0;border-bottom:1px solid #edf2f7}
+.bars li .tr{height:12px;background:#eef3f8;border-radius:2px}
+.bars li .tr i{display:block;height:12px;background:var(--blue2);border-radius:2px}
+.bars li .v{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.map svg{display:block;width:100%;height:auto;background:var(--pale2);border:1px solid var(--line);border-radius:4px}
+.map path.p{stroke:#fff;stroke-width:.6;cursor:pointer}
+.map path.p:hover,.map path.p.on{stroke:var(--blue);stroke-width:1.6}
+.map path.d{fill:none;stroke:#7d93aa;stroke-width:.9;pointer-events:none}
+.map text{font-size:9px;fill:#4a5d72;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--muted);margin:6px 0 0}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:4px;vertical-align:-1px;border:1px solid #c4d7ea}
+.two{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+td.h0{background:#f4f7fa;color:#9aa8b6}td.h1{background:#d9e7f5}td.h2{background:#aecbea}td.h3{background:#6f9fd3;color:#fff}td.h4{background:#2f6aa8;color:#fff}
+.scroll{overflow-x:auto}
+.pb-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 18px;margin-top:18px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.state{border:1px dashed #b8cde2;border-radius:10px;padding:20px;color:#33475b;background:var(--pale2)}
+.state h2{margin:0 0 6px;font-size:18px;color:var(--blue)}
+.tip{position:fixed;pointer-events:none;background:#fff;border:1px solid #9cb7d3;border-radius:6px;padding:6px 9px;font-size:12.5px;color:var(--ink);z-index:20;display:none;max-width:260px}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css"></head>
+<body data-l2-page="overview">
+<script src="assets/system-bar.js"></script>
+<main class="pb" id="dashboard-main">
+  <header class="pb-head">
+    <div><h1 data-i18n="ov.h1">MHPSS Nepal</h1><p class="t" data-i18n="ov.t">Who, What, Where, for Whom and When · mental health and psychosocial services</p></div>
+    <div class="asof"><span data-i18n="ov.resp">Emergency response: Rasuwa Flood Response</span><b id="asof"></b></div>
+  </header>
+  <div class="state" id="loading"><p data-i18n="ov.loading">Loading the overview…</p></div>
+  <div class="state" id="noAccess" hidden><h2 data-i18n="ov.na.h">This overview is for coordination leads</h2><p data-i18n="ov.na.p">Access for lead accounts opens with the new roles after the MSP training of trainers. Ask the coordination team if you need the figures before then.</p></div>
+  <div id="app" hidden>
+    <nav class="pb-tabs" role="tablist" aria-label="Overview pages">
+      <button type="button" role="tab" data-tab="ov" aria-selected="true" data-i18n="ov.tab.ov">Overview</button>
+      <button type="button" role="tab" data-tab="map" aria-selected="false" data-i18n="ov.tab.map">Map by palika</button>
+      <button type="button" role="tab" data-tab="pres" aria-selected="false" data-i18n="ov.tab.pres">Organisation presence</button>
+    </nav>
+    <div class="pb-filters">
+      <label><span data-i18n="ov.f.d">District</span><select id="fD"></select></label>
+      <label><span data-i18n="ov.f.p">Palika</span><select id="fP"></select></label>
+      <label><span data-i18n="ov.f.o">Organisation</span><select id="fO"></select></label>
+      <label><span data-i18n="ov.f.g">Service group</span><select id="fG"></select></label>
+    </div>
+    <section data-pane="ov">
+      <div class="pb-grid">
+        <div class="pane"><h2 data-i18n="ov.who">Who</h2><div class="big" id="whoBig"></div><p class="sub" data-i18n="ov.who.s">Organisations by service group</p><div class="scroll"><table class="pt" id="whoT"></table></div></div>
+        <div class="pane"><h2 data-i18n="ov.what">What</h2><div class="big" id="whatBig"></div><p class="sub" data-i18n="ov.what.s">Organisations offering each service</p><ul class="bars" id="whatB"></ul><p class="note" data-i18n="ov.what.n">Services on the activity codes of the IASC MHPSS Assessment Toolkit (Tool 4), with the MSP number where there is one.</p></div>
+        <div class="pane"><h2 data-i18n="ov.whom">For whom</h2><div class="big" id="whomBig"></div><p class="note" id="whomN"></p>
+          <h2 style="margin-top:14px" data-i18n="ov.where">Where</h2><div class="big" id="whereBig"></div><div class="map" id="miniMap"></div><div class="legend" id="lg1"></div></div>
+      </div>
+      <div class="pane" style="margin-top:16px"><h2 data-i18n="ov.when">When</h2><div class="big" id="whenBig"></div><p class="note" data-i18n="ov.when.n">Service records are a first compilation from two sources; each organisation confirms or corrects its own rows through its confirmation link.</p></div>
+    </section>
+    <section data-pane="map" hidden>
+      <h2 style="color:var(--blue);margin:0 0 8px" data-i18n="ov.map.h">Organisations by palika</h2>
+      <div class="two"><div class="map" id="bigMap"></div><div class="scroll"><table class="pt" id="palT"></table></div></div>
+      <div class="legend" id="lg2"></div>
+    </section>
+    <section data-pane="pres" hidden>
+      <h2 style="color:var(--blue);margin:0 0 8px" data-i18n="ov.pres.h">Organisations by palika and service group</h2>
+      <div class="scroll"><table class="pt" id="presT"></table></div>
+    </section>
+    <footer class="pb-foot"><span data-i18n="ov.src">Sources: CMC-Nepal flood-response staff list; EDCD mental health activity workbook; Grief Conversation form; training reports from partners. Boundaries: OCHA COD-AB Nepal (Survey Department of Nepal).</span><span data-i18n="ov.priv">Totals only. Counts of people under 5 are shown as “fewer than 5”.</span></footer>
+  </div>
+  <div class="tip" id="tip"></div>
+</main>
+<script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
+<script src="assets/codes.js"></script>
+<script src="../assets/referral-geo.js"></script>
+<script src="assets/fb-config.js"></script>
+<script src="review-current-v51/fb-config.js"></script>
+<script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
+<script src="review-current-v51/current-auth.js"></script>
+<script src="assets/access-api.js"></script>
+<script src="assets/training-api.js"></script>
+<script src="assets/i18n-strings.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/overview.js"></script>
+<script src="assets/refine-hub.js"></script></body>
+</html>
