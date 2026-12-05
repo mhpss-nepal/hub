@@ -1313,7 +1313,34 @@ const CADRE_RANK = ["PSYT", "CPSY", "PSY", "PNUR", "MO", "HW", "PSC", "CPSW", "S
    codes" sheet of the partner validation workbook (2 Dec 2026).
    Cross-sector services (case management, CMR, safe houses, legal, police,
    tracing) keep their own section of the form; they are not in this list. */
+/* 5 Dec 2026 (Coordinator): ONE CODE BASE for the 5Ws and the Service Directory = the activity codes of the
+   IASC Multi-sectoral MHPSS Assessment Toolkit, Tool 4 (field test 2024, p. 65-67). `code` is the Tool 4 key
+   (kept in data and exports); `show` is what partners see: the MSP number, or "" for services outside the MSP,
+   which are listed by name. PFA is not a service code: frontline staff giving PFA are a first contact point
+   (MSP 3.2 counts their orientation, Tool 4 code 7, in the 5Ws). Case management (28) and clinical care for
+   survivors (27) are directory services. Decision record: "MHPSS Nepal Activity Codes - One Code Base for 5Ws
+   and Service Directory 5Dec2026". The 2 Dec list is kept below as DIRECTORY_SERVICES_V02 for schema 0.2. */
 const DIRECTORY_SERVICES = [
+  { code: "15", show: "3.4",  group: "community", name: "Community support groups", covers: "Peer, self-help and community-led groups that support well-being", msp: ["3.4"], iasc2012: "3.1, 3.3, 3.4" },
+  { code: "16", show: "3.5",  group: "community", name: "Early childhood development", covers: "Activities for young children and their caregivers, e.g. mother–baby spaces", msp: ["3.5"], iasc2012: "3.6" },
+  { code: "17", show: "3.6",  group: "community", name: "Group activities for children", covers: "Recreational, creative or structured group activities, including child-friendly spaces", msp: ["3.6"], iasc2012: "3.5, 4.1" },
+  { code: "18", show: "3.7",  group: "community", name: "Caregiver and parenting support", covers: "Sessions and follow-up for parents and other caregivers", msp: ["3.7"], iasc2012: "3.2" },
+  { code: "19", show: "3.8",  group: "community", name: "Psychosocial support in education", covers: "Support to students, classes or teachers at schools and learning spaces", msp: ["3.8"], iasc2012: "5.1, 5.2" },
+  { code: "20", show: "3.9",  group: "community", name: "Women and girls safe spaces", covers: "MHPSS activities in women and girls safe spaces (never shown on the public map)", msp: ["3.9"], iasc2012: "4.2", sensitive: true },
+  { code: "26", show: "3.10", group: "focused", name: "Mental health care in general health services", covers: "Care by general health workers using guidelines such as mhGAP", msp: ["3.10"], iasc2012: "9.1–9.3" },
+  { code: "27", show: "3.11", group: "focused", name: "MHPSS in clinical care for survivors of sexual violence or intimate partner violence", covers: "For example at One-stop Crisis Management Centres", msp: ["3.11"], iasc2012: "" },
+  { code: "25", show: "3.12", group: "focused", name: "Structured psychological interventions", covers: "Named, manualised interventions, e.g. Problem Management Plus", msp: ["3.12"], iasc2012: "8.4; 8.1, 8.2 when evidence-based", method: true },
+  { code: "28", show: "3.13", group: "focused", name: "Case management", covers: "A case worker follows the person through a case plan (GBV, child protection, other)", msp: ["3.13"], iasc2012: "7.2", method: true },
+  { code: "32", show: "3.14", group: "focused", name: "Psychiatric hospitals and institutions", covers: "Inpatient psychiatric care", msp: ["3.14"], iasc2012: "10.3" },
+  { code: "24", show: "", group: "other", name: "Psychosocial counselling", covers: "Individual, group, family or telephone counselling; name the type", msp: [], mspNote: "not in the MSP (basic counselling)", iasc2012: "8.1, 8.2", method: true },
+  { code: "31", show: "", group: "other", name: "Specialised mental health care outside psychiatric hospitals", covers: "Psychiatrists or clinical psychologists at general hospitals, clinics or camps", msp: [], mspNote: "not in the MSP (related to 3.10)", iasc2012: "10.1, 10.2", method: true },
+  { code: "21", show: "", group: "other", name: "Traditional, spiritual or religious support", covers: "Community healing practices and faith-based support", msp: [], mspNote: "not in the MSP", iasc2012: "3.7" },
+  { code: "22", show: "", group: "other", name: "Peer support by people with lived experience", covers: "Groups run by people with lived experience of mental health conditions", msp: [], mspNote: "not in the MSP", iasc2012: "" },
+  { code: "30", show: "", group: "other", name: "Support for alcohol or drug use problems", covers: "Structured interventions or self-help groups", msp: [], mspNote: "not in the MSP", iasc2012: "8.3" },
+  { code: "33", show: "", group: "other", name: "Other focused MHPSS service", covers: "Another service; describe it", msp: [], mspNote: "not in the MSP", iasc2012: "" },
+];
+
+const DIRECTORY_SERVICES_V02 = [
   { code: "1",  name: "Early childhood development", covers: "Activities for young children and their caregivers, e.g. mother–baby spaces", msp: ["3.5"], iasc2012: "3.6", toolkit2024: "16" },
   { code: "2",  name: "Group activities for children", covers: "Recreational, creative or structured group activities, including child-friendly spaces", msp: ["3.6"], iasc2012: "3.5, 4.1", toolkit2024: "17" },
   { code: "3",  name: "Group activities for adults and caregivers", covers: "Community support groups; parenting and caregiver sessions", msp: ["3.4", "3.7"], iasc2012: "3.1–3.4", toolkit2024: "15, 18" },
@@ -1352,18 +1379,18 @@ const MSP_ACTIVITIES = {
    blues and the sector icon colours (sampled from the PDF, 2 Dec 2026). Code 8 and 12 have no exact
    MSP activity and sit with focused support by nature; 10 Other stands apart. */
 const DIRECTORY_GROUPS = [
-  { id: "orient",    title: "Orient humanitarian actors and community members on MHPSS", short: "Basic psychosocial support", msp: "MSP 3.2", colour: "#376dbe", tint: "#eaf1fa", codes: ["11"] },
-  { id: "community", title: "Strengthen self-help and provide support to communities", short: "Community and self-help support", msp: "MSP 3.4–3.9", colour: "#24846c", tint: "#e8f4f0", codes: ["1", "2", "3", "4", "5"] },
-  { id: "focused",   title: "Provide focused support for people impaired by distress or mental health conditions", short: "Focused care", msp: "MSP 3.10–3.14", colour: "#842490", tint: "#f4eaf6", codes: ["6", "7", "8", "9", "12"] },
-  { id: "other",     title: "Other services", short: "Other", msp: "", colour: "#62828b", tint: "#eef2f3", codes: ["10"] },
+  { id: "community", title: "Strengthen self-help and provide support to communities", short: "Support to communities", msp: "MSP 3.4–3.9", colour: "#24846c", tint: "#e8f4f0", codes: ["15", "16", "17", "18", "19", "20"] },
+  { id: "focused",   title: "Provide focused support for people impaired by distress or mental health conditions", short: "Focused support", msp: "MSP 3.10–3.14", colour: "#842490", tint: "#f4eaf6", codes: ["26", "27", "25", "28", "32"] },
+  { id: "other",     title: "Other MHPSS services", short: "Other MHPSS services", msp: "not in the MSP", colour: "#62828b", tint: "#eef2f3", codes: ["24", "31", "21", "22", "30", "33"] },
 ];
 
 /* Types or methods offered as choices for codes 7, 11 and 12 (named interventions as published by WHO
    for PM+, Group PM+, SH+ and IPT). "Other" opens a text field. */
 const DIRECTORY_METHODS = {
-  "7":  ["Problem Management Plus (PM+)", "Group Problem Management Plus (Group PM+)", "Self-Help Plus (SH+)", "Interpersonal Psychotherapy (IPT)", "CBT-based intervention"],
-  "11": ["Psychological first aid (PFA)", "Basic psychosocial support, individual", "Basic psychosocial support, group"],
-  "12": ["Individual counselling", "Group counselling", "Family counselling", "Telephone or helpline counselling"],
+  "24": ["Individual counselling", "Group counselling", "Family counselling", "Telephone or helpline counselling"],
+  "25": ["Problem Management Plus (PM+)", "Group Problem Management Plus (Group PM+)", "Self-Help Plus (SH+)", "Interpersonal Psychotherapy (IPT)", "CBT-based intervention", "Problem-solving counselling"],
+  "28": ["GBV case management", "Child protection case management"],
+  "31": ["Psychotherapy", "Psychiatric medication", "Specialist consultation or hospital care"],
 };
 
 /* Organisations and programmes of the Referral Directory, with fixed IDs
@@ -1376,7 +1403,7 @@ const DIRECTORY_ORGS = [
   { id: "ORG-03", name: "CWIN Nepal", role: "Service provider", fivews: "CWIN", route: "link" },
   { id: "ORG-04", name: "KOSHISH", role: "Service provider", fivews: "KOS", route: "link" },
   { id: "ORG-05", name: "Nepal Red Cross Society", role: "Service provider", fivews: "NRCS", route: "link" },
-  { id: "ORG-06", name: "Unity in Health (School Health Nurse programme)", role: "Programme: 106 schools", fivews: "", route: "school" },
+  { id: "ORG-06", name: "Unity in Health (School Health Nurse programme)", role: "Programme: 117 schools", fivews: "", route: "school" },
   { id: "ORG-07", name: "Palika psychosocial counsellors", role: "Government (palika)", fivews: "", route: "to decide" },
   { id: "ORG-08", name: "Safer Migration (SaMi)", role: "Service provider (with palikas)", fivews: "SAMI", route: "link" },
   { id: "ORG-09", name: "Kathmandu Medical College", role: "Service provider", fivews: "", route: "link" },
@@ -1532,7 +1559,7 @@ window.CODES = {
   META, DISTRICTS, PALIKAS, SITES, ACTIVITIES, ACTIVITY_GROUPS, ACTIVITIES_V03, IASC_4WS_SUBCODES, ORGS, DONORS, CADRES, CADRE_RANK,
   TARGET_GROUPS, MODALITIES, STATUS,
   siteByCode, orgByCode, districtByCode, activityByCode, activityGroupByCode, palikaByCode,
-  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_ORGS, MSP_ACTIVITIES, DIRECTORY_GROUPS, DIRECTORY_METHODS,
+  ROSTER_SITES, FORM_SITES, DIRECTORY_SERVICES, DIRECTORY_SERVICES_V02, DIRECTORY_ORGS, MSP_ACTIVITIES, DIRECTORY_GROUPS, DIRECTORY_METHODS,
   activityResolve, activityIasc,
   label, labelOf, palikaName, ph, npCoverage
 };
