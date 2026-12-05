@@ -97,7 +97,10 @@ body.l2-frame .l2f-side nav.dm-nav button.dm-gt{display:flex;min-height:0;margin
 .dm-manage .dm-panel{position:static;margin:0 0 6px;max-height:min(50dvh,380px)}
 .dm-manage{display:flex;flex-direction:column-reverse}
 /* the owner label sits on the same line as the name in every rail */
-nav.dm-nav a[data-house="5ws"],nav.dm-nav button[data-house="5ws"]{display:flex!important;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px}
+nav.dm-nav a[data-house="5ws"],nav.dm-nav button[data-house="5ws"]{display:flex!important;flex-direction:row;flex-wrap:nowrap;align-items:center;column-gap:6px;white-space:nowrap}
+/* front-end test 5 Dec 2026: with the web font loaded the label wrapped to a second line on some pages and the rail moved; it stays on one line */
+nav.dm-nav [data-house="5ws"] > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+nav.dm-nav [data-house="5ws"] .dm-hidden{flex:none}
 nav.dm-nav .dm-hidden{margin:0}
 /* Administration is open: the rail marks Manage (the section open before is unmarked in index.html) */
 #dashboard.dm-admin-open .dm-manage .dm-gear{background:rgb(255 255 255 / .14)}
