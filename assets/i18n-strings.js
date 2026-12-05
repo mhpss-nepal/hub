@@ -277,7 +277,6 @@ window.I18N_STRINGS = {
       "hubHome.dash.tag",
       "hubHome.dash.h",
       "hubHome.dash.p",
-      "hubHome.dash.p2", /* 5 Dec 2026, machine draft (5Ws parked) */
       "hubHome.dash.a",
       "hubHome.reg.h1",
       "hubHome.reg.lead",
@@ -4847,7 +4846,6 @@ window.I18N_STRINGS = {
     "hubHome.dash.tag": "Coordination",
     "hubHome.dash.h": "Dashboard",
     "hubHome.dash.p": "5Ws reports, the service directory map and grief mapping by palika, in one place after sign-in.",
-    "hubHome.dash.p2": "Training reports, the service directory map and grief mapping by palika, in one place after sign-in.",
     "hubHome.dash.a": "Open the dashboard",
     "hubHome.reg.h1": "Register your staff account",
     "hubHome.reg.lead": "Tell us who you are and the role you are registering for. Your requested role and organisation do not grant access. Approved server assignments define your scope.",
@@ -4996,7 +4994,6 @@ window.I18N_STRINGS = {
     "hubHome.dash.tag": "समन्वय",
     "hubHome.dash.h": "ड्यासबोर्ड",
     "hubHome.dash.p": "5Ws प्रतिवेदन, सेवा निर्देशिकाको नक्सा र पालिकाअनुसार शोक नक्साङ्कन, साइन इन गरेपछि एउटै ठाउँमा।",
-    "hubHome.dash.p2": "तालिम प्रतिवेदन, सेवा निर्देशिकाको नक्सा र पालिकाअनुसार शोक नक्साङ्कन, साइन इन गरेपछि एउटै ठाउँमा।",
     "hubHome.dash.a": "ड्यासबोर्ड खोल्नुहोस्",
     "hubHome.reg.h1": "आफ्नो कर्मचारी खाता दर्ता गर्नुहोस्",
     "hubHome.reg.lead": "तपाईं को हुनुहुन्छ र कुन भूमिकाका लागि दर्ता गर्दै हुनुहुन्छ, हामीलाई बताउनुहोस्। तपाईंले अनुरोध गरेको भूमिका र संस्थाले मात्र पहुँच दिँदैन। तपाईंको दायरा सर्भरमा स्वीकृत जिम्मेवारीले निर्धारण गर्छ।",

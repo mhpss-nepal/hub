@@ -1,0 +1,57 @@
+/* MHPSS Nepal hub -- the home page (Coordination Hub), 5 Dec 2026.
+   The look of the Sadar Hati hub: cream ground, rounded gradient cards, serif headings, soft icon pieces.
+   Scoped to #landing; the pages inside the dashboard keep their own styles. No gold or yellow. */
+body[data-view="landing"]{background:radial-gradient(1200px 600px at 80% -10%,#fff 0,rgba(255,255,255,0) 60%),linear-gradient(#faf6f1,#f3ede5);min-height:100vh}
+#landing{font-family:Manrope,Mukta,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2b2724}
+html[lang="ne"] #landing{font-family:Mukta,Manrope,system-ui,sans-serif}
+#landing .hh-wrap{max-width:1180px;margin:0 auto;padding:46px 26px 40px;text-align:center}
+#landing .hh-mark{font-weight:800;color:#2c6f78;font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+#landing .hh-h1{font-family:Lora,Georgia,serif;font-weight:700;font-size:56px;color:#12434b;margin:12px 0 10px;line-height:1.1}
+#landing .hh-lead{color:#5d5853;font-size:17px;line-height:1.55;margin:0 auto 22px;max-width:640px;text-align:center}
+#landing .hh-state{display:inline-flex;align-items:center;gap:9px;background:#fff;border:1px solid #e6dfd6;border-radius:999px;padding:11px 22px;font-weight:700;font-size:14.5px;color:#4b4540;box-shadow:0 2px 8px rgba(60,40,30,.05);margin:0 0 34px}
+#landing .hh-dot{width:9px;height:9px;border-radius:50%;border:2px solid #8a817a;flex:none}
+#landing.hh-signed .hh-dot{background:#2f7a5a;border-color:#2f7a5a}
+#landing #signOut{display:none!important}
+#landing .hh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:left;margin:0;padding:0}
+#landing .hh-card{position:relative;border-radius:22px;color:#fff;padding:30px 30px 28px;min-height:292px;display:flex;flex-direction:column;box-shadow:0 14px 30px rgba(50,30,30,.16);overflow:hidden;text-decoration:none;font:inherit;text-align:left;border:0;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+#landing .hh-card[hidden]{display:none}
+#landing a.hh-card:hover,#landing button.hh-card:hover{transform:translateY(-2px);box-shadow:0 18px 34px rgba(50,30,30,.2)}
+#landing .hh-card:focus-visible{outline:3px solid #12434b;outline-offset:3px}
+#landing .hh-card:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);pointer-events:none}
+#landing .hh-pill{position:absolute;right:22px;top:22px;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 13px;font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1.3}
+#landing .hh-ic{width:58px;height:58px;margin:6px 0 16px}
+#landing .hh-ic svg{width:100%;height:100%;display:block}
+#landing .hh-card h2{font-family:Lora,Georgia,serif;font-size:29px;font-weight:700;margin:0 0 10px;line-height:1.15;color:#fff}
+#landing .hh-card p{margin:0 0 18px;font-size:15px;line-height:1.55;opacity:.95;color:#fff;text-align:left}
+#landing .hh-go,#landing .hh-lk{margin-top:auto;font-weight:800;font-size:15px}
+#landing .hh-lk{display:inline-flex;gap:7px;align-items:center}
+#landing .hh-lk[hidden],#landing .hh-go[hidden]{display:none}
+#landing .hh-btns{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap}
+#landing .hh-b{background:#fff;color:#155c64;border-radius:10px;padding:10px 18px;font:inherit;font-weight:800;font-size:14.5px;border:1.5px solid #fff;cursor:pointer}
+#landing .hh-b.hh-o{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+#landing .hh-b[hidden]{display:none}
+#landing .hh-b:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#landing .hh-c-start{background:linear-gradient(140deg,#24808a,#155a63)}
+#landing .hh-c-forms{background:linear-gradient(140deg,#a3404d,#772c37)}
+#landing .hh-c-rep{background:linear-gradient(140deg,#4373a3,#2c4b6e)}
+#landing .hh-c-serv{background:linear-gradient(140deg,#6e5690,#4c3a5e)}
+#landing .hh-c-proj{background:linear-gradient(140deg,#93506a,#653046)}
+#landing .hh-c-desk{background:linear-gradient(140deg,#5b6f8a,#354356)}
+#landing .hh-card.hh-lock{filter:saturate(.55);opacity:.72;cursor:not-allowed}
+#landing .hh-card.hh-lock:hover{transform:none}
+#landing .hh-foot{margin-top:40px;color:#8a817a;font-size:13.5px}
+.hh-veil{position:fixed;inset:0;z-index:50;background:rgba(40,25,25,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.hh-veil[hidden]{display:none}
+.hh-dlg{position:relative;background:#fff;border-radius:18px;max-width:450px;width:100%;padding:28px;text-align:left;box-shadow:0 24px 60px rgba(0,0,0,.3);font-family:Manrope,Mukta,system-ui,sans-serif;color:#2b2724}
+.hh-dlg h3{font-family:Lora,Georgia,serif;font-size:25px;margin:0 0 8px;color:#12434b;padding-right:28px}
+.hh-dlg p{margin:0 0 16px;color:#5d5853}
+.hh-dlg-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.hh-dk{background:#155a63;color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:800;cursor:pointer}
+.hh-link{background:none;border:0;padding:4px 0;color:#2c5f8f;font:inherit;font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline}
+.hh-dlg small{display:block;margin-top:14px;color:#7a726b;font-size:13.5px}
+.hh-x{position:absolute;right:14px;top:12px;background:none;border:0;font-size:24px;line-height:1;color:#7a726b;cursor:pointer;padding:4px 8px}
+@media(max-width:980px){#landing .hh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#landing .hh-h1{font-size:46px}}
+@media(max-width:600px){#landing .hh-wrap{padding:28px 16px}#landing .hh-h1{font-size:38px}#landing .hh-lead{font-size:15.5px}#landing .hh-grid{grid-template-columns:minmax(0,1fr);gap:16px}#landing .hh-card{min-height:0;padding:24px}#landing .hh-card h2{font-size:25px}#landing .hh-ic{width:48px;height:48px;margin:0 0 12px}#landing .hh-pill{right:16px;top:16px;font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){#landing .hh-card{transition:none}#landing a.hh-card:hover,#landing button.hh-card:hover{transform:none}}
+/* Devanagari: no letter spacing (it breaks the joined letters) */
+html[lang="ne"] #landing .hh-mark,html[lang="ne"] #landing .hh-pill{letter-spacing:0}

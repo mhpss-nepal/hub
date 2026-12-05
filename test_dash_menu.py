@@ -291,10 +291,10 @@ class FiveWsParked(unittest.TestCase):
 
     def test_home_page_and_dashboard_do_not_open_the_5ws_for_others(self):
         idx = read("index.html")
-        self.assertIn('data-view="entries" data-parked="5ws" hidden>', idx)
-        self.assertIn('data-view="guide" data-parked="5ws" hidden>', idx)
-        self.assertIn('data-i18n="hubHome.dash.p2">Training reports, the service directory map and grief mapping by palika', idx)
-        self.assertNotIn("Entry-only staff open their personal My Dashboard", idx)
+        home = idx[idx.index('<section id="landing">'):]
+        home = home[:home.index("</section>")]
+        self.assertNotIn("5Ws", home)                                  # no 5Ws on the home page
+        self.assertNotIn("5ws", home.lower().replace("hh-", ""))
         land = read("assets/landing.js")
         self.assertTrue("async function loadDashboard(){if(!ALL_HOMES.visible(tab))tab=ALL_HOMES.firstTab();" in land, "loadDashboard guard missing")
         self.assertTrue("ALL_HOMES.houses.filter(h=>h.source&&!h.ownerOnly)" in land, "form list filter missing")
@@ -304,9 +304,36 @@ class FiveWsParked(unittest.TestCase):
         self.assertNotIn("house=5ws", read("assets/l2-frame.js"))
         for f in ("grief.html", "directory.html"):
             self.assertNotIn("house=5ws", read(f), f)
-        t = read("assets/i18n-strings.js")
-        self.assertEqual(len(re.findall(r'"hubHome\.dash\.p2":', t)), 2)   # English + Nepali machine draft
-        self.assertIn('"hubHome.dash.p2", /* 5 Dec 2026, machine draft', t)
+
+    def test_home_page_is_the_coordination_hub(self):
+        """5 Dec 2026 (owner decision): six cards by area of work in the Sadar Hati look; every card is
+        visible to everyone; a card that needs an account asks for sign-in when tapped; filtering by
+        access happens after sign-in, never by hiding cards at the door."""
+        idx = read("index.html")
+        home = idx[idx.index('<section id="landing">'):]
+        home = home[:home.index("</section>")]
+        cards = re.findall(r'class="hh-card hh-c-([a-z]+)', home)
+        self.assertEqual(cards, ["start", "start", "forms", "rep", "serv", "proj", "desk"])   # Start here + My account share a place
+        self.assertEqual(len(re.findall(r'class="hh-card[^"]*"[^>]* hidden', home)), 1)        # only My account waits for sign-in
+        for k in ("hh.start.h", "hh.forms.h", "hh.rep.h", "hh.serv.h", "hh.proj.h", "hh.desk.h"):
+            self.assertIn('data-i18n="%s"' % k, home)
+        for need in ("hh-c-rep", "hh-c-serv", "hh-c-proj", "hh-c-desk"):
+            self.assertRegex(home, r'class="hh-card %s[^"]*"[^>]*data-needs="sign-in"' % need)
+        self.assertNotRegex(home, r'class="hh-card hh-c-forms[^"]*"[^>]*data-needs')           # field forms open without an account
+        for keep in ('id="session"', 'id="signOut"', 'data-view="login"', 'data-view="register"', 'data-view="dashboard"'):
+            self.assertIn(keep, home)                                                           # landing.js still finds what it drives
+        js = read("assets/hub-home.js")
+        self.assertIn("e.stopPropagation(); ask(card)", js)
+        self.assertIn('mine.hidden = !isOwner(u)', js)                                          # My entries (5Ws) for the owner only
+        strings = read("assets/hub-home-strings.js")
+        en = re.findall(r'"(hh\.[a-z.]+)": "', strings.split("var ne")[0])
+        ne = re.findall(r'"(hh\.[a-z.]+)": "', strings.split("var ne")[1])
+        self.assertEqual(sorted(en), sorted(ne))                                               # every line has a Nepali draft
+        self.assertIn("src.machine.push(k)", strings)
+        self.assertLess(idx.index("assets/hub-home-strings.js"), idx.index("assets/i18n.js"))
+        self.assertLess(idx.index("assets/landing.js"), idx.index("assets/hub-home.js"))
+        css = read("assets/hub-home.css")
+        self.assertNotRegex(css.lower(), r"#(ffd700|ffc107|daa520|d4af37|c9a227|f5c542|e6b800|ffeb3b|fbc02d)\b")  # no gold or yellow
 
     def test_tot_answer_key_is_for_the_owner_only(self):
         m = read("msp-tot.html")
