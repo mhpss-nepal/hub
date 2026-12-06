@@ -209,6 +209,8 @@ async function all(col){
   return j.filter(function(x){return x.document;}).map(function(x){var o={};Object.keys(x.document.fields).forEach(function(k){o[k]=val(x.document.fields[k]);});o._id=x.document.name.split("/").pop();return o;});
 }
 function npt(ts){if(!ts)return "";return new Date(ts).toLocaleString("en-GB",{timeZone:"Asia/Kathmandu",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});}
+/* QC 6 Dec 2026: one Nepal-time window (9-11 Dec) for registrations, counts and every export */
+function inWin(ts){var t=Date.parse(ts||"");return !isNaN(t)&&t>=Date.UTC(2026,11,8,18,15)&&t<Date.UTC(2026,11,11,18,15);}
 function todayNo(){var d=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kathmandu",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());return({"2026-12-09":1,"2026-12-10":2,"2026-12-11":3})[d]||0;}
 async function load(){
   var r=await Promise.all([all("msptot_people"),all("msptot_attendance"),all("msptot_responses")]);
@@ -216,7 +218,8 @@ async function load(){
   people.forEach(function(p){p.days={};p.pre=null;p.post=null;by[p.code]=p;});
   att.forEach(function(a){var p=by[a.code];if(p)p.days[a.day]=a.at;});
   resp.forEach(function(x){if(x.pid&&by[x.pid]){var p=by[x.pid];if(!p[x.form]||x.at>p[x.form].at)p[x.form]=x;}});
-  people.forEach(function(p){p.test=!(p.days[1]||p.days[2]||p.days[3]);});
+  /* a test entry: registered outside 9-11 Dec and never checked in; a valid registration counts before check-in */
+  people.forEach(function(p){p.test=!(p.days[1]||p.days[2]||p.days[3])&&!inWin(p.at);});
   data={people:people.sort(function(a,b){return String(a.name).localeCompare(String(b.name));}),evals:resp.filter(function(x){return x.form==="eval";}),resp:resp,at:new Date()};
   render();
 }
@@ -224,7 +227,7 @@ function inc(){return $("tests").checked;}
 function render(){
   if(!data)return;var P=data.people.filter(function(p){return inc()||!p.test;}),t=todayNo();
   var c=function(f){return P.filter(f).length;};
-  var ev=data.evals.filter(function(e){return inc()||((e.at||"")>="2026-12-08T18:15:00Z"&&(e.at||"")<"2026-12-11T18:15:00Z");}).length;
+  var ev=data.evals.filter(function(e){return inc()||inWin(e.at);}).length;
   var k=[["Registered",P.length,"","#0A242D"],["Day 1",c(function(p){return p.days[1];}),"Wed 9 Dec","#41B7B2"],["Day 2",c(function(p){return p.days[2];}),"Thu 10 Dec","#66AA6E"],["Day 3",c(function(p){return p.days[3];}),"Fri 11 Dec","#7C3781"],
     ["Pre-survey",c(function(p){return p.pre;}),"of "+P.length+" registered","#E5C158"],["Post-survey",c(function(p){return p.post;}),"of "+P.length+" registered","#CF5C4E"],["Evaluations",ev,"anonymous: count only","#5B6B75"]];
   renderClusters(P);renderScores(P);
@@ -290,9 +293,9 @@ function wire(){
   function fac(){return $("meFac").value.trim();}
   $("dlMePre").onclick=function(){var P=data.people.filter(function(p){return inc()||!p.test;});
     csv("MSP ToT 1 MandE Template - Pre and Post tests.csv",ME_PRE_HEAD,meRowsPrePost(P,fac()));};
-  $("dlMeEval").onclick=function(){var E=data.evals.filter(function(e){return inc()||((e.at||"")>="2026-12-08T18:15:00Z");});
+  $("dlMeEval").onclick=function(){var E=data.evals.filter(function(e){return inc()||inWin(e.at);});
     csv("MSP ToT 1 MandE Template - Evaluations.csv",ME_EVAL_HEAD,meRowsEval(E,fac()));};
-  $("dlEval").onclick=function(){var E=data.evals.filter(function(e){return inc()||((e.at||"")>="2026-12-08T18:15:00Z");});
+  $("dlEval").onclick=function(){var E=data.evals.filter(function(e){return inc()||inWin(e.at);});
     var ks=["m1","m2","m3","m4","m5","m6","m7","m8","q1","q2","q3","c11","c12","c13","c14","c15","q16"];
     csv("MSP ToT 1 Evaluation Answers (anonymous).csv",["M1","M2","M3","M4","M5","M6","M7","M8","Liked","Change","Other topics","C11","C12","C13","C14","C15","Comments"],
       E.map(function(e){var a=e.answers||{};return ks.map(function(k){return a[k];});}));};

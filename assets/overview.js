@@ -10,6 +10,7 @@
   var $ = function (s) { return document.querySelector(s); };
   function L(k, en, v) { var s = ""; try { if (window.I18N && I18N.lang() !== "en") { s = I18N.t(k); if (s && s.charAt(0) === "[") s = ""; } } catch (e) { s = ""; } if (!s) s = en; if (v) for (var x in v) s = s.split("{" + x + "}").join(v[x]); return s; }
   function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function stamp(d) { try { return new Date(d).toLocaleString("en-GB", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kathmandu" }) + " NPT"; } catch (e) { return ""; } }
   function day(d) { try { return new Date(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", timeZone: "Asia/Kathmandu" }); } catch (e) { return ""; } }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
   function people(n) { return n > 0 && n < MIN ? { t: L("ov.few", "fewer than 5"), s: true } : { t: String(n) }; }
@@ -42,6 +43,9 @@
     return P.filter(function (p) { return (!F.d || p.district === F.d) && (!F.p || p.key === F.p) && (!F.o || p.org === F.o) && (!g || p.svc.some(function (s) { return g.codes.indexOf(s) >= 0; })); });
   }
   function opt(sel, items, all) { var cur = $(sel).value; $(sel).innerHTML = '<option value="">' + esc(all) + "</option>" + items.map(function (i) { return '<option value="' + esc(i[0]) + '">' + esc(i[1]) + "</option>"; }).join(""); if (items.some(function (i) { return i[0] === cur; })) $(sel).value = cur; }
+  /* QC 6 Dec 2026: what the selectors show is what the figures count. A choice that is no longer offered is
+     cleared in both, never kept on screen alone. */
+  function sync() { [["#fD", "d"], ["#fP", "p"], ["#fO", "o"], ["#fG", "g"]].forEach(function (x) { var el = $(x[0]); if (!el) return; el.value = F[x[1]] || ""; if (el.value !== (F[x[1]] || "")) { F[x[1]] = ""; el.value = ""; } }); }
   function filters() {
     var all = L("ov.f.all", "All");
     opt("#fD", uniq(P.map(function (p) { return p.district; })).sort().map(function (d) { return [d, d]; }), all);
@@ -96,7 +100,7 @@
       tip.style.display = "block"; tip.style.left = (e.clientX + 14) + "px"; tip.style.top = (e.clientY + 10) + "px";
     });
     $(host).addEventListener("mouseleave", function () { tip.style.display = "none"; });
-    $(host).addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("path.p"); if (!t || !P.some(function (p) { return p.key === t.dataset.k; })) return; F.p = F.p === t.dataset.k ? "" : t.dataset.k; filters(); $("#fP").value = F.p; paint(); });
+    $(host).addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("path.p"); if (!t || !P.some(function (p) { return p.key === t.dataset.k; })) return; F.p = F.p === t.dataset.k ? "" : t.dataset.k; filters(); sync(); paint(); });
   }
 
   /* ---- panes ---- */
@@ -119,7 +123,7 @@
     w.push([{ t: "—", s: false }, L("ov.whom.5ws", "people reached by MHPSS services")]);
     $("#whomBig").innerHTML = big(w);
     $("#whomN").textContent = L("ov.whom.note", "People reached by MHPSS services will come from the 5Ws once the common indicators are agreed and the reporting form reopens. Grief and training figures cover all districts; the filters do not apply to them.");
-    $("#whenBig").innerHTML = big([[day(SEED.compiled), L("ov.when.c", "first compilation of service records")], [L("ov.when.cf", "{a} of {n}", { a: CONF.answered, n: CONF.links }), L("ov.when.cfs", "organisations have confirmed their own rows")], [day(Date.now()), L("ov.when.r", "grief and training totals read")]]);
+    $("#whenBig").innerHTML = big([[day(SEED.compiled), L("ov.when.c", "first compilation of service records")], CONF.ok ? [L("ov.when.cf", "{a} of {n}", { a: CONF.answered, n: CONF.links }), L("ov.when.cfs2", "organisations have confirmed their own rows · read {t}", { t: stamp(CONF.at) })] : ["—", L("ov.when.cfna", "Confirmation answers could not be read; the first compilation is shown")], (GRIEF || TRAIN) ? [day(Date.now()), L("ov.when.r", "grief and training totals read")] : ["—", L("ov.when.rna", "Grief and training totals could not be read")]]);
     drawMap("#miniMap", false); legend("#lg1");
     drawMap("#bigMap", true); legend("#lg2");
     /* palika table */
@@ -137,11 +141,12 @@
   async function training() { try { var d = await TRAINING_API.create(BaselineAuth).current(true); d.check(); var part = 0, held = 0; d.rows.forEach(function (r) { if (r.payload.counts_held_by_lead) held++; else part += r.payload.trained_total; }); var p = people(part); if (held && !p.s) p.t = "≥ " + p.t; TRAIN = p; } catch (e) { TRAIN = null; } }
 
   /* answers of the partner confirmation cards replace that organisation's compilation rows (owner decision 5 Dec 2026) */
-  var CONF = { links: 0, answered: 0 };
+  /* ok: false until the confirmation answers were read; then at = when (QC 6 Dec 2026: no "0 of 0" for a failed read) */
+  var CONF = { ok: false, links: 0, answered: 0, at: null };
   async function confirmed() {
     if (!window.DirectoryConfirmed) return;
     try {
-      var DC = await DirectoryConfirmed.load(); CONF = { links: DC.links, answered: DC.answered };
+      var DC = await DirectoryConfirmed.load(); CONF = { ok: true, links: DC.links, answered: DC.answered, at: new Date() };
       /* own rows first, so a district keeps the spelling of the records (Chitwan, not Chitawan) */
       var cands = P.filter(function (p) { return p.code; }).map(function (p) { return { code: p.code, name: p.palika, district: p.district }; })
         .concat(GEO ? GEO.pal.map(function (x) { return { code: x.p, name: x.n, district: x.dn }; }) : []);
@@ -177,7 +182,7 @@
     Array.prototype.forEach.call(document.querySelectorAll(".pb-tabs button"), function (x) { x.setAttribute("aria-selected", String(x === b)); });
     Array.prototype.forEach.call(document.querySelectorAll("[data-pane]"), function (p) { p.hidden = p.getAttribute("data-pane") !== b.getAttribute("data-tab"); });
   });
-  ["#fD", "#fP", "#fO", "#fG"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("change", function () { F = { d: $("#fD").value, p: $("#fP").value, o: $("#fO").value, g: $("#fG").value }; if (id === "#fD") { F.p = ""; F.o = ""; } filters(); paint(); }); });
+  ["#fD", "#fP", "#fO", "#fG"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("change", function () { F = { d: $("#fD").value, p: $("#fP").value, o: $("#fO").value, g: $("#fG").value }; if (id === "#fD") { F.p = ""; if (F.o && !P.some(function (p) { return p.org === F.o && (!F.d || p.district === F.d); })) F.o = ""; } filters(); sync(); paint(); }); });
   tipOn("#miniMap"); tipOn("#bigMap");
   function hook() {
     if (!window.BaselineAuth || !BaselineAuth.onChange) return setTimeout(hook, 50);
