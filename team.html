@@ -79,6 +79,9 @@ h2.sect{font-family:Lora,Georgia,serif;font-size:21px;color:#1b3a5f;margin:26px 
 @media(max-width:600px){.ppl thead{display:none}.ppl,.ppl tbody{display:block}.ppl tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:10px 0;border-bottom:1px solid #e3eaf1}
 table.t.ppl td{border:0;padding:0}.ppl td:empty{display:none}.ppl td:first-child{grid-column:1/-1;font-weight:700}.ppl td:nth-child(2){display:none}.ppl td:last-child{grid-column:1/-1;text-align:left;white-space:normal}.ppl .btn{margin:6px 6px 0 0}}
 @media(max-width:600px){.tw{padding:12px 12px 40px}.tbar h1{font-size:22px}.rec dl{grid-template-columns:minmax(0,38%) minmax(0,1fr)}}
+
+#people tr.orgh th{background:#eef4fa;color:#24476b;text-align:left;font-size:14.5px;padding:9px 10px;border-top:2px solid #c9d9ea}
+#people tr.orgh small{font-weight:500;color:#52647a;margin-left:6px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css"></head>
 <body data-l2-page="team"><script src="assets/system-bar.js"></script>
@@ -251,11 +254,20 @@ function renderPeople(){
 }
 function renderTable(){
   var ppl=team.people.map(function(p){return Object.assign({state:p.enabled?"active":"disabled"},p)}).concat(team.invitations.map(function(i){return Object.assign({state:"invited"},i)}));
-  ppl.sort(function(a,b){var o={invited:0,active:1,disabled:2};return (o[a.state]-o[b.state])||String(a.email).localeCompare(b.email)});
+  /* 6 Dec 2026 (owner decision): people grouped by organisation, so the list stays readable once more agencies join;
+     within an organisation: waiting for first sign-in first (as before), then coordinators, focal points, field staff. Each group heading counts the states. */
+  var RANK={admin:0,coordinator:1,focal:2,field:3};
+  var STO={invited:0,active:1,disabled:2};
+  ppl.sort(function(a,b){return String(org(a.org)).localeCompare(String(org(b.org)))||(STO[a.state]-STO[b.state])||((RANK[a.role]==null?9:RANK[a.role])-(RANK[b.role]==null?9:RANK[b.role]))||String(a.email).localeCompare(String(b.email))});
+  function groupHead(o){var g=ppl.filter(function(x){return x.org===o}),c=function(st){return g.filter(function(x){return x.state===st}).length};
+    var bits=[g.length+" "+T(g.length===1?"team.g.person":"team.g.people",g.length===1?"person":"people")];
+    if(c("active"))bits.push(c("active")+" "+T("team.g.active","active"));if(c("invited"))bits.push(c("invited")+" "+T("team.g.waiting","waiting for first sign-in"));if(c("disabled"))bits.push(c("disabled")+" "+T("team.g.off","turned off"));
+    return '<tr class="orgh"><th colspan="5" scope="rowgroup">'+esc(org(o)||T("team.g.noOrg","No organisation"))+' <small>'+esc(bits.join(" · "))+"</small></th></tr>"}
+
   $("#people").innerHTML="<thead><tr><th>"+esc(T("team.c.person","Person"))+"</th><th>"+esc(T("team.c.org","Organisation"))+"</th><th>"+esc(T("team.i.role","Role"))+"</th><th>"+esc(T("team.c.state","Status"))+"</th><th></th></tr></thead><tbody>"+
-   ppl.map(function(p,i){var lower=me.role==="admin"||(me.canInvite.indexOf(p.role)>=0&&p.org===me.org);
+   ppl.map(function(p,i){var head=(i===0||ppl[i-1].org!==p.org)?groupHead(p.org):"";var lower=me.role==="admin"||(me.canInvite.indexOf(p.role)>=0&&p.org===me.org);
      var acts=(p.state==="invited"?'<button class="btn" data-msg="'+i+'">'+esc(T("team.add.resend","Send sign-in message"))+"</button>":"")+(lower&&p.state!=="disabled"&&p.email!==me.email&&p.source!=="5Ws account"?'<button class="btn ghost" data-off="'+i+'">'+esc(T("team.off","Turn off"))+"</button>":"");
-     return "<tr><td>"+esc(p.email)+"</td><td>"+esc(org(p.org))+"</td><td>"+esc(T("team.role."+p.role,ROLE[p.role]||p.role))+'</td><td><span class="st '+p.state+'">'+esc(T("team.s."+p.state,{active:"Active",disabled:"Turned off",invited:"Waiting for first sign-in"}[p.state])).replace(/-/g,"\u2011")+"</span>"+(p.source==="5Ws account"?" <small>(5Ws)</small>":"")+"</td><td>"+acts+"</td></tr>"}).join("")+"</tbody>";
+     return head+"<tr><td>"+esc(p.email)+"</td><td>"+esc(org(p.org))+"</td><td>"+esc(T("team.role."+p.role,ROLE[p.role]||p.role))+'</td><td><span class="st '+p.state+'">'+esc(T("team.s."+p.state,{active:"Active",disabled:"Turned off",invited:"Waiting for first sign-in"}[p.state])).replace(/-/g,"\u2011")+"</span>"+(p.source==="5Ws account"?" <small>(5Ws)</small>":"")+"</td><td>"+acts+"</td></tr>"}).join("")+"</tbody>";
   $("#people").querySelectorAll("[data-msg]").forEach(function(b){b.onclick=function(){var p=ppl[+b.dataset.msg];step2(p.email);$("#step2").scrollIntoView({behavior:"smooth",block:"center"})}});
   $("#people").querySelectorAll("[data-off]").forEach(function(b){b.onclick=async function(){var p=ppl[+b.dataset.off];try{await A.disable(p.email);msg(T("team.offDone","Access turned off for")+" "+p.email,true);team=await A.team();renderTable()}catch(e){msg(e.message,false)}}});
 }
