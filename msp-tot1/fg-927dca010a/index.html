@@ -28,7 +28,33 @@
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(12px,3vw,32px) 40px}
-header{border-top:6px solid var(--teal);padding:16px 0 12px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:baseline}
+header{border-top:6px solid var(--teal);padding:16px 0 12px;display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:10px}
+.hlogo{width:40px;height:40px;flex:0 0 auto}
+.hero{display:flex;flex-wrap:wrap;gap:16px 22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:16px}
+.hero-logo{width:112px;height:112px;flex:0 0 auto}
+.hero-t{flex:1 1 320px;min-width:0}
+.np{flex:1 1 320px;background:#EEF4F8;border-left:4px solid #0A242D;padding:12px 16px;min-width:0}
+.np-k{font-size:13px;font-weight:700;color:#0A242D;letter-spacing:.03em;margin-bottom:6px}
+.np ol{margin:0;padding:0;list-style:none;counter-reset:np}
+.np li{counter-increment:np;display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:14px;padding:3px 0}
+.np li::before{content:counter(np);width:22px;height:22px;border-radius:50%;background:#0A242D;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.np li.now::before{background:var(--red)}
+.np .na{font-size:13px;color:var(--ink2);margin-top:8px;border-top:1px solid #d3e0e8;padding-top:7px}
+.kick{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.03em}
+.hero-h{font-size:clamp(21px,2.6vw,29px);line-height:1.2;margin:3px 0 6px}
+.hero-s{color:var(--ink2);font-size:14.5px}
+.g2x{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin-top:12px}
+.what p{margin:6px 0 0;font-size:15px}
+.what .sm{font-size:13.5px;color:var(--ink2)}
+.secs .row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.secs .row:first-of-type{border-top:0}
+.secs .n{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.secs .c{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.glance{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px}
+.glance .tile{text-align:left}
+.srcline{font-size:12px;color:var(--mute);margin-top:8px}
+@media (max-width:760px){.g2x{grid-template-columns:1fr}.glance{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:14px}.hero-logo{width:72px;height:72px}.glance .tile:last-child{grid-column:span 2}}
 h1{font-size:clamp(20px,2.4vw,26px);margin:0}
 .when{font-size:13.5px;color:var(--mute)}
 /* tabs */
@@ -182,8 +208,8 @@ ul.short{margin:6px 0 0;padding-left:18px}ul.short li{margin:2px 0}
 <body>
 <div class="wrap">
 <header>
-  <h1>MSP ToT 1 · Session Guide</h1>
-  <div class="when">9–11 Dec 2026 · Nagarkot · draft 6 Dec</div>
+  <div class="brand"><img class="hlogo" src="assets/msp-logo.png" alt="MHPSS MSP logo"><h1>MSP ToT 1 · Session Guide</h1></div>
+  <div class="when">9–11 Dec 2026 · Nagarkot · updated 6 Dec</div>
 </header>
 
 <nav class="tabs" role="tablist" aria-label="Pages">
@@ -198,6 +224,42 @@ ul.short{margin:6px 0 0;padding-left:18px}ul.short li{margin:2px 0}
 <div id="fsum" class="fsum" hidden></div>
 
 <section class="panel" id="p-ov">
+  <div class="hero">
+    <img class="hero-logo" src="assets/msp-logo.png" alt="MHPSS MSP logo">
+    <div class="hero-t">
+      <div class="kick">Facilitator guide · Training of Trainers 1</div>
+      <h2 class="hero-h">IASC MHPSS Minimum Service Package (MSP)</h2>
+      <div class="hero-s">9–11 December 2026 · Hotel Country Villa, Nagarkot<br>Organised by CMC-Nepal, supported by WHO Country Office Nepal, with the IASC MHPSS MSP global team</div>
+    </div>
+    <div class="np">
+      <div class="np-k">Nepal rollout of the MSP</div>
+      <ol>
+        <li class="now"><span><b>ToT 1</b> · national · 9–11 Dec 2026 · this guide</span></li>
+        <li><span><b>ToT 2 and ToT 3</b> · provincial and municipal · provinces and dates not yet established</span></li>
+        <li><span><b>Within three months</b> · each participant runs an MSP session or co-facilitates a later training</span></li>
+      </ol>
+      <div class="na">Adapted for Nepal in this ToT: referral mapping with the MHPSS Service Directory · School Health Nurse case · Nepal Puzzle Story (Annex 6B) · Nepal scenario challenges (Annex 8) · contextualization session</div>
+    </div>
+  </div>
+  <div class="grid g2x">
+    <div class="tile what"><b>What is the MSP?</b>
+      <p>The MSP informs humanitarian response planning. It offers an easy-to-follow guide to the highest priority MHPSS activities needed during a humanitarian crisis to address the mental health and psychosocial support needs of affected populations.</p>
+      <p class="sm">For all humanitarian actors: response coordinators, programme planners, donors, technical advisors and any organization or individual implementing MHPSS activities. Each activity has a brief introduction, a checklist of actions, and relevant guidelines, standards and tools. Additional tools: the MSP Gap Analysis Tool and the MSP Costing Tool.</p></div>
+    <div class="tile secs"><b>4 sections · 22 activities</b>
+      <div class="row"><span class="n" style="background:#0A242D">1</span><span>Inter-agency and intersectoral coordination and assessment</span><span class="c">2 activities</span></div>
+      <div class="row"><span class="n" style="background:#2a9a95">2</span><span>Essential components of all MHPSS programmes</span><span class="c">4 activities</span></div>
+      <div class="row"><span class="n" style="background:#7C3781">3</span><span>MHPSS programme activities</span><span class="c">14 activities</span></div>
+      <div class="row"><span class="n" style="background:#2E6B37">4</span><span>Activities and considerations for specific settings</span><span class="c">2 activities</span></div></div>
+  </div>
+  <div class="grid glance">
+    <div class="tile"><div class="big">3</div><div class="lab">days</div></div>
+    <div class="tile"><div class="big" id="gl-s"></div><div class="lab">sessions</div></div>
+    <div class="tile"><div class="big" id="gl-f"></div><div class="lab">facilitators</div></div>
+    <div class="tile"><div class="big">23</div><div class="lab">session decks</div></div>
+    <div class="tile"><div class="big" id="gl-p"></div><div class="lab">of teaching time is practice</div></div>
+  </div>
+  <div class="srcline">Source: IASC (2022), The Mental Health and Psychosocial Support Minimum Service Package, and its two-page summary; Nepal rollout: workshop concept note and facilitation brief (Dec 2026).</div>
+
   <h2>Participants vs MSP workshop 4–5 Nov</h2>
   <div class="grid g4">
     <div class="tile fill cT"><div class="big">25</div><div class="lab">seats · 22 organisations</div></div>
@@ -217,7 +279,7 @@ ul.short{margin:6px 0 0;padding-left:18px}ul.short li{margin:2px 0}
       <li>Asks “attended in Nov?” in the welcome line-up</li></ul></div>
   </div>
 
-  <h2>Time (proposed)</h2>
+  <h2>Time</h2>
   <div class="grid g4" id="tt"></div>
   <div class="legend"><span><b style="color:var(--red)">Red bold name</b> = lead facilitator; co-facilitators in plain text</span><span>Bar:</span><span>■ theory (grey)</span><span>■ practice (day colour)</span><span>■ other: registration, recap, surveys</span></div>
 
@@ -359,6 +421,8 @@ function show(id,jump){
 }
 tabs.forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-p'),true)})});
 var m=/^#day([123])$/.exec(location.hash); show(m?m[1]:'ov',false);
+/* overview: at a glance */
+document.getElementById('gl-s').textContent=S.length;document.getElementById('gl-f').textContent=FN.length;document.getElementById('gl-p').textContent=Math.round(tot[1]/(tot[0]+tot[1])*100)+'%';
 /* facilitator filter */
 var fac=document.getElementById('fac'),fsum=document.getElementById('fsum');
 FN.slice().sort(function(a,b){return a.replace(/^Dr /,'')<b.replace(/^Dr /,'')?-1:1}).forEach(function(n){var c=document.querySelectorAll('.ses[data-ppl*="|'+n+':"]').length;var o=document.createElement('option');o.value=n;o.textContent=n+' ('+c+')';fac.appendChild(o)});
