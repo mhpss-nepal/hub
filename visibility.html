@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title data-i18n="vis.title">Access and visibility — MHPSS Nepal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/design.css">
+<link rel="stylesheet" href="assets/l2-frame.css">
+<style>
+body{background:#f3f6f9;margin:0;font-family:Manrope,system-ui,sans-serif;color:#1d2b3a}
+.tw{max-width:1280px;margin:0 auto;padding:18px 20px 60px}
+.tw p,.tw li{text-align:justify;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal}
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.tbar h1{font-family:Lora,Georgia,serif;font-size:26px;margin:0;color:#1b3a5f}
+.card{background:#fff;border:1px solid #d6e0ea;border-radius:12px;padding:16px 18px;margin:0 0 16px}
+.card h2{font-size:18px;margin:0 0 10px;color:#1b3a5f}
+.lead{color:#52647a;font-size:14px;margin:0 0 10px}
+a.lnk{color:#1f6fb2;font-weight:700;text-decoration:none}
+label.f{display:block;font-size:13px;font-weight:700;color:#45546b;margin:8px 0 4px}
+input[type=email],input[type=password]{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #b9c8d6;border-radius:10px;background:#fff}
+.btn{white-space:nowrap;font:inherit;font-weight:700;font-size:14px;border:0;border-radius:10px;padding:10px 16px;background:#1f6fb2;color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:#1f6fb2;border:1px solid #1f6fb2}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.hidden{display:none!important}
+.msg{font-size:14px;margin:8px 0 0}
+.tabs{display:flex;gap:4px;border-bottom:2px solid #d6e0ea;margin:0 0 16px}
+.tabs button{font:inherit;font-weight:700;font-size:15px;color:#45546b;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 18px;cursor:pointer;border-radius:8px 8px 0 0}
+.tabs button[aria-selected=true]{color:#1b3a5f;border-bottom-color:#1f6fb2;background:#eef4fa}
+.tabs button:focus-visible,.seg button:focus-visible{outline:2px solid #1f6fb2;outline-offset:2px}
+.scroll{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+table.t th{background:#eef4fa;color:#24476b;text-align:left;padding:9px 10px;font-size:13px;border-bottom:2px solid #c9d9ea}
+table.t td{font-variant-numeric:tabular-nums;border-bottom:1px solid #e3eaf1;padding:9px 10px;vertical-align:middle;text-align:left}
+table.t td.n,table.t th.n{text-align:center}
+table.t td.zero{color:#8796a8}
+.wt{color:#6b7c8f;font-size:12.5px}
+.note{font-size:14px;color:#33475b;margin:12px 0 0}
+.levels{font-size:14px;color:#33475b;margin:0 0 12px}
+.vt td.nm{width:55%}
+.vt tr.ind td.nm{padding-left:30px;color:#33475b}
+.vt tr.mod td.nm{font-weight:700;color:#1b3a5f;background:#f7fafd}
+.vt tr.mod td{background:#f7fafd}
+.vt .sub{display:block;font-size:12.5px;color:#52647a;font-weight:400;margin-top:2px}
+.seg{display:inline-flex;border:1px solid #b9c8d6;border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-weight:600;font-size:13px;color:#33475b;background:#fff;border:0;border-right:1px solid #d6e0ea;padding:7px 14px;cursor:pointer;min-height:36px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:#1f6fb2;color:#fff}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button[aria-pressed=true]:disabled{opacity:.85;cursor:default}
+.locked{display:inline-block;font-size:13px;font-weight:600;color:#33475b;background:#eef2f6;border-radius:8px;padding:6px 12px}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.rules>div{background:#fff;border:1px solid #d6e0ea;border-left:4px solid #8fb3d6;border-radius:10px;padding:12px 14px;font-size:13.5px;color:#33475b;line-height:1.5;text-align:left}
+h2.sect{font-family:Lora,Georgia,serif;font-size:20px;color:#1b3a5f;margin:22px 0 10px}
+@media(max-width:1000px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .tw{padding:12px 12px 40px}.tbar h1{font-size:22px}.rules{grid-template-columns:1fr}
+ .tabs button{padding:10px 12px;font-size:14px;flex:1}
+ .st thead,.vt thead{display:none}.st,.st tbody,.st tr,.st td,.vt,.vt tbody,.vt tr,.vt td{display:block}
+ .st tr{padding:10px 0;border-bottom:1px solid #e3eaf1}.st td{border:0;padding:2px 0;text-align:left!important}
+ .st td.nm{font-weight:700;font-size:15px}.st td[data-l]::before{content:attr(data-l) ": ";color:#52647a;font-weight:600}
+ .vt tr{padding:8px 0;border-bottom:1px solid #e3eaf1}.vt td{border:0;padding:3px 0}
+ .vt tr.ind td.nm{padding-left:16px}.vt td.nm{width:auto}
+ .seg{display:flex;width:100%}.seg button{flex:1;padding:7px 4px}
+ .hist thead{display:none}.hist,.hist tbody,.hist tr,.hist td{display:block}.hist tr{padding:8px 0;border-bottom:1px solid #e3eaf1}.hist td{border:0;padding:1px 0}.hist td:first-child{color:#52647a;font-size:12.5px}
+}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css"></head>
+<body data-l2-page="access-vis"><script src="assets/system-bar.js"></script>
+<div class="tw">
+  <div class="tbar"><h1 data-i18n="vis.h1">Access and visibility</h1></div>
+
+  <div class="card" id="loading"><p class="lead" style="margin:0" data-i18n="vis.loading">Loading…</p></div>
+  <div class="card hidden" id="signedOut">
+    <h2 data-i18n="vis.signinH">Sign in</h2>
+    <p class="lead" data-i18n="vis.signinLead">This page is for the system owner. Sign in with your email.</p>
+    <div id="signin"></div>
+  </div>
+  <div class="card hidden" id="notOwner" role="status">
+    <p style="margin:0 0 10px" data-i18n="vis.notOwner">This page is for the system owner.</p>
+    <a class="lnk" href="./" data-i18n="vis.back">Back to the dashboard</a>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="tabs" role="tablist" aria-label="Access and visibility">
+      <button type="button" role="tab" id="tabOrg" aria-controls="panOrg" aria-selected="true" data-i18n="vis.tab.org">Organisations</button>
+      <button type="button" role="tab" id="tabVis" aria-controls="panVis" aria-selected="false" tabindex="-1" data-i18n="vis.tab.vis">Visibility</button>
+    </div>
+
+    <section id="panOrg" role="tabpanel" aria-labelledby="tabOrg">
+      <div class="card">
+        <div class="scroll"><table class="t st" id="orgTable"></table></div>
+        <p class="note" data-i18n="vis.org.note" data-i18n-html>Changes are made in <a class="lnk" href="team.html">Team and access</a>.</p>
+        <p class="msg" id="orgMsg" role="status"></p>
+      </div>
+    </section>
+
+    <section id="panVis" role="tabpanel" aria-labelledby="tabVis" class="hidden">
+      <div class="card">
+        <p class="levels" data-i18n="vis.levels">Hidden: only you. Internal: coordination administrators. Viewer: leaders and cluster coordinators with a Viewer card. Public: anyone, on public pages.</p>
+        <div class="scroll"><table class="t vt" id="visTable"></table></div>
+        <p class="msg" id="visMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="rules">
+        <div data-i18n="vis.rule1">Records per person, including scores, stay with the organisation that recorded them. They cannot be set to Viewer or Public.</div>
+        <div data-i18n="vis.rule2">On public pages, counts below 5 are shown as “fewer than 5” so that no one can be recognised in a small palika.</div>
+        <div data-i18n="vis.rule3">Figures taken from the national 5W go public only when NDRRMA has published or agreed to them.</div>
+        <div data-i18n="vis.rule4">Every change is kept in the history below and cannot be erased.</div>
+      </div>
+      <h2 class="sect" data-i18n="vis.hist.h">History</h2>
+      <div class="card"><div class="scroll" id="histBox"></div></div>
+    </section>
+  </div>
+</div>
+<script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
+<script src="assets/codes.js"></script>
+<script src="assets/fb-config.js"></script>
+<script src="review-current-v51/fb-config.js"></script>
+<script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
+<script src="review-current-v51/current-auth.js"></script>
+<script src="assets/access-api.js"></script>
+<script src="assets/i18n-strings.js"></script>
+<script src="assets/i18n.js"></script>
+<script>
+(function(){
+"use strict";
+var A=window.AccessAPI,T=A.T,esc=A.esc,C=window.CODES||{};
+var $=function(s){return document.querySelector(s)};
+var LEVELS=["hidden","internal","viewer","public"],LVN={hidden:"Hidden",internal:"Internal",viewer:"Viewer",public:"Public"};
+var ROLES=["field","coordinator","focal","viewer"],ROLEN={field:"Field Staff",coordinator:"Field Coordinator",focal:"Org Focal Point",viewer:"Viewer"};
+var FORMS={grief:"Grief",directory:"Service directory"};
+var me=null,team=null,vis=null,started=false,busy=false;
+function org(c){if(c==="ALL")return T("team.g.all","All organisations");var o=C.orgByCode&&C.orgByCode[c];return o?o.name:(c||"")}
+function lv(l){return T("vis.lv."+l,LVN[l]||l)}
+function show(id){["loading","signedOut","notOwner","app"].forEach(function(x){$("#"+x).classList.toggle("hidden",x!==id)})}
+function msg(sel,t,ok){var m=$(sel);m.textContent=t||"";m.style.color=ok===true?"#1a7f37":ok===false?"#a3221c":"#52647a"}
+function when(v){var d=new Date(v);if(isNaN(d))return String(v||"");var z=function(n){return String(n).padStart(2,"0")},M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return z(d.getDate())+" "+M[d.getMonth()]+" "+d.getFullYear()+" · "+z(d.getHours())+":"+z(d.getMinutes())}
+
+A.signInPanel($("#signin"),function(){start()});
+if(window.BaselineAuth)BaselineAuth.onChange(function(u,st){if(!u){me=null;started=false;if(!st||st.restoration!=="restoring")show("signedOut")}});
+setTimeout(function(){if(!$("#loading").classList.contains("hidden"))show("signedOut")},8000);
+
+async function start(){
+  if(started)return;started=true;
+  try{me=await A.me()}catch(e){started=false;return}
+  if(!(me&&me.role==="admin"&&me.owner===true)){show("notOwner");return}
+  show("app");
+  try{team=await A.team();renderOrgs()}catch(e){msg("#orgMsg",T("vis.fail","Could not load. Check the connection and refresh.")+" ("+e.message+")",false)}
+}
+
+/* Organisations tab: read-only, from /access/team */
+function renderOrgs(){
+  var rows=team.people.filter(function(p){return p.enabled!==false}).map(function(p){return{email:p.email,org:p.org,role:p.role,forms:p.forms||[],wait:false}})
+    .concat((team.invitations||[]).map(function(i){return{email:i.email,org:i.org,role:i.role,forms:i.forms||[],wait:true}}));
+  var by={};rows.forEach(function(r){var k=r.org||"";(by[k]=by[k]||[]).push(r)});
+  var keys=Object.keys(by).filter(function(k){return k!=="ALL"}).sort(function(a,b){return String(org(a)).localeCompare(String(org(b)))});
+  if(by.ALL)keys.push("ALL");
+  function row(k){
+    var g=by[k],cnt=function(r){return g.filter(function(x){return x.role===r}).length};
+    var forms=["grief","directory"].filter(function(f){return g.some(function(x){return x.forms.indexOf(f)>=0})}).map(function(f){return T("vis.f."+f,FORMS[f])});
+    var fps=g.filter(function(x){return x.role==="focal"}).map(function(x){return esc(x.email)+(x.wait?' <span class="wt">('+esc(T("vis.waiting","waiting for first sign-in"))+")</span>":"")});
+    return '<tr><td class="nm">'+esc(org(k))+"</td>"+ROLES.map(function(r){var n=cnt(r);return '<td class="n'+(n?"":" zero")+'" data-l="'+esc(T("team.role."+r,ROLEN[r]))+'">'+n+"</td>"}).join("")+
+      '<td data-l="'+esc(T("vis.c.forms","Forms"))+'">'+(forms.length?esc(forms.join(", ")):"—")+'</td><td data-l="'+esc(T("team.role.focal","Org Focal Point"))+'">'+(fps.length?fps.join("<br>"):"—")+"</td></tr>"}
+  $("#orgTable").innerHTML="<thead><tr><th>"+esc(T("vis.c.org","Organisation"))+"</th>"+ROLES.map(function(r){return '<th class="n">'+esc(T("team.role."+r,ROLEN[r]))+"</th>"}).join("")+"<th>"+esc(T("vis.c.forms","Forms"))+"</th><th>"+esc(T("vis.c.fpEmail","Focal point email"))+"</th></tr></thead><tbody>"+
+    (keys.length?keys.map(row).join(""):'<tr><td colspan="7">'+esc(T("vis.org.none","No organisation has a card yet."))+"</td></tr>")+"</tbody>";
+}
+
+/* Visibility tab */
+async function loadVis(){
+  try{vis=await A.visibility();renderVis()}catch(e){msg("#visMsg",T("vis.fail","Could not load. Check the connection and refresh.")+" ("+e.message+")",false)}
+}
+function renderVis(){
+  if(!vis||!vis.items)return;
+  var items=vis.items,mods=items.filter(function(i){return i.kind==="mod"}),out=[],seen={};
+  mods.forEach(function(m){out.push(m);seen[m.key]=1;items.forEach(function(i){if(i.kind!=="mod"&&i.parent===m.key){out.push(i);seen[i.key]=1}})});
+  items.forEach(function(i){if(!seen[i.key])out.push(i)});
+  function ctl(i){
+    if(i.fixed){var t=i.kind==="record"?T("vis.fixed.record","Recording organisation only"):(i.level==="hidden"?T("vis.fixed.hidden","Hidden · only you"):lv(i.level));return '<span class="locked">'+esc(t)+"</span>"}
+    var mx=i.max?LEVELS.indexOf(i.max):3;
+    return '<span class="seg" role="group" aria-label="'+esc(i.label)+'">'+LEVELS.map(function(l,n){return '<button type="button" data-k="'+esc(i.key)+'" data-l="'+l+'" aria-pressed="'+(i.level===l)+'"'+(n>mx?" disabled":"")+">"+esc(lv(l))+"</button>"}).join("")+"</span>"}
+  $("#visTable").innerHTML="<thead><tr><th>"+esc(T("vis.c.item","Module and figure"))+"</th><th>"+esc(T("vis.c.who","Who can see it"))+"</th></tr></thead><tbody>"+
+    out.map(function(i){return '<tr class="'+(i.kind==="mod"?"mod":"ind")+'"><td class="nm">'+esc(i.label)+"</td><td>"+ctl(i)+"</td></tr>"}).join("")+"</tbody>";
+  $("#visTable").querySelectorAll("button[data-k]").forEach(function(b){b.onclick=function(){change(b.dataset.k,b.dataset.l)}});
+  var H=(vis.history||[]).slice().sort(function(a,b){return String(b.at).localeCompare(String(a.at))}).slice(0,100);
+  $("#histBox").innerHTML=H.length?'<table class="t hist"><thead><tr><th>'+esc(T("vis.h.when","When"))+"</th><th>"+esc(T("vis.h.who","Who"))+"</th><th>"+esc(T("vis.h.what","What"))+"</th><th>"+esc(T("vis.h.change","From → To"))+"</th></tr></thead><tbody>"+
+    H.map(function(h){return "<tr><td>"+esc(when(h.at))+"</td><td>"+esc(h.by)+"</td><td>"+esc(h.label||h.key)+(h.note?' <span class="wt">'+esc(h.note)+"</span>":"")+"</td><td>"+esc(lv(h.from)+" → "+lv(h.to))+"</td></tr>"}).join("")+"</tbody></table>"
+    :'<p class="lead" style="margin:0">'+esc(T("vis.h.none","No changes yet."))+"</p>";
+}
+async function change(key,level){
+  if(busy)return;busy=true;
+  var it=(vis.items||[]).filter(function(i){return i.key===key})[0]||{label:key};
+  try{
+    var r=await A.setVisibility(key,level);
+    msg("#visMsg",r.state==="unchanged"?T("vis.same","No change: it was already at this level."):T("vis.saved","Saved: {k} is now {l}.").replace("{k}",it.label).replace("{l}",lv(level)),true);
+    await loadVis();
+  }catch(e){msg("#visMsg",T("vis.saveFail","Not saved.")+" "+e.message,false)}finally{busy=false}
+}
+
+/* tabs: one panel at a time, arrow keys move between them */
+var tabs=[["#tabOrg","#panOrg"],["#tabVis","#panVis"]];
+function pick(n,focus){tabs.forEach(function(t,i){var b=$(t[0]);b.setAttribute("aria-selected",String(i===n));b.tabIndex=i===n?0:-1;$(t[1]).classList.toggle("hidden",i!==n);if(i===n&&focus)b.focus()});if(n===1&&!vis)loadVis()}
+tabs.forEach(function(t,i){var b=$(t[0]);b.onclick=function(){pick(i)};b.onkeydown=function(e){var k=e.key;if(k==="ArrowRight"||k==="ArrowLeft"){e.preventDefault();pick((i+(k==="ArrowRight"?1:tabs.length-1))%tabs.length,true)}else if(k==="Home"){e.preventDefault();pick(0,true)}else if(k==="End"){e.preventDefault();pick(tabs.length-1,true)}}});
+document.addEventListener("i18n:changed",function(){if(team)renderOrgs();if(vis)renderVis()});
+setTimeout(function(){if(window.BaselineAuth&&BaselineAuth.currentUser&&BaselineAuth.currentUser())start()},300);
+})();
+</script>
+<script src="assets/refine-hub.js"></script></body>
+</html>

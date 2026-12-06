@@ -33,6 +33,8 @@
     BASE: BASE, esc: esc, T: T, call: call,
     me: function () { return call("/access/me"); },
     team: function () { return call("/access/team"); },
+    visibility: function () { return call("/access/visibility"); },
+    setVisibility: function (key, level, note) { var b = { key: key, level: level }; if (note) b.note = note; return call("/access/visibility/set", { body: b }); },
     progress: function () { return call("/access/progress"); },
     invite: function (b) { return call("/access/invite", { body: b }); },
     disable: function (email) { return call("/access/disable", { body: { email: email } }); },

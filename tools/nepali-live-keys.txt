@@ -473,9 +473,7 @@ team.add.email
 team.add.h
 team.add.lead
 team.add.next
-team.add.noEmail
 team.add.resend
-team.add.s1
 team.add.s2
 team.add.s2lead
 team.add.s3
@@ -533,10 +531,6 @@ team.recordsH
 team.redflag
 team.reload
 team.return
-team.role.admin
-team.role.coordinator
-team.role.field
-team.role.focal
 team.s.active
 team.s.disabled
 team.s.invited

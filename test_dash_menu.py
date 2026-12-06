@@ -55,7 +55,7 @@ class DashMenu(unittest.TestCase):
         self.assertEqual(groups, [("Reports", ["overview", "5ws", "training", "grief"]),
                                   ("Service Directory", ["dir-links", "directory", "dir-shn", "dir-pages"]),
                                   ("Events", ["msp-tot"])])
-        self.assertEqual(self.d["admin_main"]["list"], ["team", "visits"])
+        self.assertEqual(self.d["admin_main"]["list"], ["team", "visits", "access-vis"])
         # 5 Dec 2026 (owner decision): Sample Data left the menu
         self.assertEqual(self.d["admin_main"]["arch"], ["baseline"])
         self.assertEqual(self.items["sample"]["status"], "parked")

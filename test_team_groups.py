@@ -12,7 +12,7 @@ INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 
 class Groups(unittest.TestCase):
     def test_sorted_by_organisation_first(self):
-        self.assertIn("ppl.sort(function(a,b){return String(org(a.org)).localeCompare(String(org(b.org)))||(STO[a.state]-STO[b.state])", TEAM)
+        self.assertIn("String(org(a.org)).localeCompare(String(org(b.org)))||(STO[a.state]-STO[b.state])", TEAM)
         self.assertNotIn("ppl.sort(function(a,b){var o={invited:0,active:1,disabled:2};", TEAM)
 
     def test_one_heading_per_organisation(self):

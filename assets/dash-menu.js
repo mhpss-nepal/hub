@@ -51,6 +51,8 @@
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
+    /* 6 Dec 2026 (owner decision): who takes part in each module and who can see each figure; the system owner only */
+    { key: "access-vis",    group: null,        order: 30, status: "manage",  name: "Access and visibility",     blurb: "Organisations · who sees what",       href: "visibility.html", ownerOnly: true },
     { key: "baseline",      group: null,        order: 10, status: "archive", name: "Historical Baseline",       blurb: "",                           href: "review-analytics-v48/?source=historical", adminOnly: true },
     /* 5 Dec 2026 (owner decision): Sample Data (synthetic demo, window ended 30 Sep 2026) left the menu; the page stays reachable by its address. */
     { key: "sample",        group: null,        order: 80, status: "parked",  name: "Sample Data",               blurb: "",                           href: "legacy-dashboard.html?source=demo", adminOnly: true },
