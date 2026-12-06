@@ -4,7 +4,7 @@ One page for the coordination team with every directory link: partner confirmati
 sign-in (coordinator role in the Firestore rules), School Health Nurse school links and their public status,
 and the directory pages. "View" must open partner links in the form's coordinator preview (&look=1)
 so that opening from here does not mark a link as opened."""
-import pathlib, re, unittest
+import os, pathlib, re, unittest
 
 HERE = pathlib.Path(__file__).resolve().parent
 PAGE = (HERE / "directory-links.html").read_text(encoding="utf-8")
@@ -78,3 +78,23 @@ class PartnerAnswers5Dec2026(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AnswersPanel6Dec2026(unittest.TestCase):
+    """Adib 6 Dec 2026: Answers opened a long card below the table, out of view. It is now a side panel with Close."""
+    h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "directory-links.html"), encoding="utf-8").read()
+
+    def test_panel_is_a_dialog_with_close(self):
+        self.assertIn('id="ansCard" role="dialog" aria-modal="true"', self.h)
+        self.assertIn('id="ansClose"', self.h)
+        self.assertIn('id="ansBack"', self.h)
+        self.assertIn("#ansCard.ans{position:fixed", self.h)
+
+    def test_close_by_button_backdrop_and_escape(self):
+        self.assertIn('$("ansClose").onclick=closeAns;$("ansBack").onclick=closeAns;', self.h)
+        self.assertIn('e.key==="Escape"&&shown', self.h)
+
+    def test_panel_names_the_organisation_and_row_is_marked(self):
+        self.assertIn('$("hA").textContent="Answers · "+l.orgName;', self.h)
+        self.assertIn("<tr data-id=", self.h)
+        self.assertIn("tr.on td{", self.h)

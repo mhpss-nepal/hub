@@ -59,6 +59,15 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pg{display:block;border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
 .pg b{display:block;color:var(--deep)}.pg span{font-size:13.5px;color:var(--muted)}
+/* Adib 6 Dec 2026: "Answers" opened a 4,000 px card below the table, out of view, so the click seemed to go nowhere.
+   It now opens as a side panel over the page (full screen on phones), with Close, Esc and a click outside to close. */
+.ans-back{position:fixed;inset:0;background:rgba(10,36,45,.28);z-index:900}
+#ansCard.ans{position:fixed;top:0;right:0;bottom:0;width:min(780px,94vw);margin:0;border-radius:16px 0 0 16px;z-index:901;overflow-y:auto;box-shadow:-8px 0 30px rgba(10,36,45,.18);padding-top:0}
+.ans-head{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:10px;padding:14px 0 10px;margin:0 0 8px;border-bottom:1px solid var(--line);z-index:1}
+.ans-head h2{margin:0;flex:1}
+body.ans-open{overflow:hidden}
+tr.on td{background:#EEF5FB}
+@media(max-width:700px){#ansCard.ans{width:100vw;border-radius:0}}
 .ans h3{margin:16px 0 6px;font-size:16.5px;color:var(--deep)}
 .ans .svc{border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 14px;margin:0 0 10px}
 .ans .svc b.t{display:block;font-size:15.5px;color:var(--deep)}
@@ -92,8 +101,9 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
       <div class="scroll"><table><thead><tr><th>Organisation</th><th>Link</th><th>Created</th><th>Opened by the organisation</th><th>Answers</th><th></th></tr></thead><tbody id="pRows"></tbody></table></div>
       <div class="tools"><label class="note" style="margin:0"><input type="checkbox" id="showTest"> Show test links</label><button class="btn ghost" id="dlP">Download partner links (CSV)</button><button class="btn ghost" id="dlA">Download all answers (CSV)</button></div>
     </section>
-    <section class="card ans hidden" id="ansCard" aria-labelledby="hA" tabindex="-1">
-      <h2 id="hA">Answers</h2>
+    <div class="ans-back hidden" id="ansBack"></div>
+    <section class="card ans hidden" id="ansCard" role="dialog" aria-modal="true" aria-labelledby="hA" tabindex="-1">
+      <div class="ans-head"><h2 id="hA">Answers</h2><button type="button" class="btn ghost" id="ansClose">Close ✕</button></div>
       <p class="note" style="margin:0">The latest answer of the organisation counts; earlier answers stay in the download. Nothing is published until the coordination team has checked it.</p>
       <div id="ansBody"></div>
     </section>
@@ -127,7 +137,10 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 "use strict";
 var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
 var SITE=location.origin, CONFIRM=SITE+"/form/preview/referral-directory.html?confirm=", SCHOOL=SITE+"/form/school.html?s=";
-var data=null, sView="all", sOpen={}, started=false, timer=null, shown=null;
+var data=null, sView="all", sOpen={}, started=false, timer=null, shown=null, opener=null;
+function markRow(){Array.prototype.forEach.call(document.querySelectorAll("#pRows tr[data-id]"),function(tr){tr.classList.toggle("on",!!shown&&tr.getAttribute("data-id")===shown);});}
+function closeAns(){shown=null;$("ansCard").classList.add("hidden");$("ansBack").classList.add("hidden");document.body.classList.remove("ans-open");markRow();
+  var tr=opener&&document.querySelector('#pRows tr[data-id="'+opener+'"]'),b=tr&&tr.querySelector("[data-an]");opener=null;if(b)b.focus();}
 // Labels of the confirmation page (form lib/directory-confirm.js), so answers read the way the partner saw them.
 var GROUPS={"TG-COM":"Everyone in the area","TG-CHI":"Children and adolescents","TG-BER":"Families of missing or deceased people","TG-DIS":"Displaced households","TG-OLD":"Older people","TG-PWD":"Persons with disabilities","TG-PEX":"People with a mental health condition","TG-PRG":"Pregnant, postpartum and lactating women","TG-RES":"Frontline responders","TG-OTH":"Other"},
   CADRES={PSYT:"Psychiatrist",CPSY:"Clinical psychologist",PSY:"Psychologist",PNUR:"Psychiatric or mental health nurse",MO:"Medical officer (mhGAP-trained)",HW:"Health worker",PSC:"Psychosocial counsellor",CPSW:"Community psychosocial worker",SW:"Social worker",FCHV:"Female community health volunteer",VOL:"Trained volunteer",OTH:"Other"},
@@ -149,7 +162,7 @@ function svcBlock(L,title,proposed,a){
   return h;}
 function answers(){
   var card=$("ansCard"),l=data&&shown?data.links.find(function(x){return x._id===shown;}):null;
-  if(!l||!l.resp||!l.resp.length){card.classList.add("hidden");return;}
+  if(!l||!l.resp||!l.resp.length){card.classList.add("hidden");$("ansBack").classList.add("hidden");document.body.classList.remove("ans-open");return;}
   var L=linkOf(l),last=l.resp[l.resp.length-1],A=dec({mapValue:{fields:last._f.answers?last._f.answers.mapValue.fields:{}}})||{};
   var h='<p class="lead"><b>'+esc(l.orgName)+'</b> · sent '+esc(npt(last.at))+' by '+esc(last.name)+' ('+esc(last.role)+')'+(l.resp.length>1?' · '+l.resp.length+' answers, the latest counts':'')+'</p>';
   if(A._org){h+='<h3>About the organisation</h3><div class="svc"><dl><dt>Type of organisation</dt><dd>'+esc(PROVIDERS[A._org.type]||A._org.type||"—")+'</dd><dt>Oriented in PFA</dt><dd>'+esc(PFA[A._org.pfa]||"—")+(A._org.pfaBy?' · by '+esc(A._org.pfaBy):'')+(A._org.pfaWhen?' · '+esc(A._org.pfaWhen):'')+'</dd></dl></div>';}
@@ -161,7 +174,8 @@ function answers(){
   var added=dec(last._f.added)||[];
   if(added.length){h+='<h3>Services the organisation added</h3>';added.forEach(function(a){h+=svcBlock(L,a.activity||"Added service",undefined,a);(a.places||[]).forEach(function(p){h+='<dt>'+esc(p.place||"")+'</dt>'+placeLine(p);});h+='</dl></div>';});}
   if(last.comment)h+='<h3>Comment</h3><p>'+esc(last.comment)+'</p>';
-  $("ansBody").innerHTML=h;card.classList.remove("hidden");
+  $("hA").textContent="Answers · "+l.orgName;
+  $("ansBody").innerHTML=h;card.classList.remove("hidden");$("ansBack").classList.remove("hidden");document.body.classList.add("ans-open");
 }
 function answerRows(){
   var out=[];(data.links||[]).forEach(function(l){var L=linkOf(l);(l.resp||[]).forEach(function(r,n){
@@ -210,10 +224,11 @@ function render(){
   $("kpis").innerHTML=k.map(function(x){return '<div class="kpi" style="--c:'+x[3]+'"><span class="n">'+x[1]+'</span><span class="l">'+esc(x[0])+'</span><span class="s">'+esc(x[2])+'</span></div>';}).join("");
   $("pRows").innerHTML=L.length?L.map(function(l,i){
     var kind=l.test?'<span class="tag t-test">Test</span>':l.open?'<span class="tag t-live">Live</span>':'<span class="tag t-closed">Closed</span>';
-    return '<tr><td class="nm">'+esc(l.orgName)+'</td><td>'+kind+'</td><td class="sub">'+esc(npt(l.createdAt))+'</td><td>'+(l.openedAt?'<span class="tag t-yes">'+esc(npt(l.openedAt))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td>'+(l.answers?'<b>'+l.answers+'</b> · '+esc(npt(l.last)):'<span class="tag t-no">None yet</span>')+'</td>'+
+    return '<tr data-id="'+esc(l._id)+'"><td class="nm">'+esc(l.orgName)+'</td><td>'+kind+'</td><td class="sub">'+esc(npt(l.createdAt))+'</td><td>'+(l.openedAt?'<span class="tag t-yes">'+esc(npt(l.openedAt))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td>'+(l.answers?'<b>'+l.answers+'</b> · '+esc(npt(l.last)):'<span class="tag t-no">None yet</span>')+'</td>'+
       '<td class="act">'+(l.answers?'<button class="btn" data-an="'+i+'">Answers</button>':'')+'<button class="btn" data-cp="'+i+'">Copy link</button><a class="btn ghost" target="_blank" rel="noopener" href="'+esc(CONFIRM+l._id+"&look=1")+'">View</a></td></tr>';}).join(""):'<tr><td colspan="6" class="note">No partner links yet.</td></tr>';
   Array.prototype.forEach.call(document.querySelectorAll("[data-cp]"),function(b){b.onclick=function(){copy(CONFIRM+L[+b.getAttribute("data-cp")]._id,b);};});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-an]"),function(b){b.onclick=function(){shown=L[+b.getAttribute("data-an")]._id;answers();$("ansCard").focus();};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-an]"),function(b){b.onclick=function(){shown=L[+b.getAttribute("data-an")]._id;opener=shown;answers();markRow();var c=$("ansCard");c.scrollTop=0;c.focus();};});
+  markRow();
   answers();
   var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="all"||(sView==="yes")===!!s.at)&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
   // Adib 3 Dec 2026: schools grouped by district, each group can be expanded or collapsed (closed by default;
@@ -238,6 +253,8 @@ function pages(){
   $("pages").innerHTML=P.map(function(p){return p[2]?'<a class="pg" style="--c:'+p[3]+'" target="_blank" rel="noopener" href="'+esc(p[2])+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></a>':'<div class="pg" style="--c:'+p[3]+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';}).join("");
 }
 function wire(){
+  $("ansClose").onclick=closeAns;$("ansBack").onclick=closeAns;
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&shown)closeAns();});
   $("showTest").onchange=render;$("sq").oninput=render;
   $("sOpen").onclick=function(){data.schools.forEach(function(s){sOpen[s.district]=true;});render();};
   $("sClose").onclick=function(){sOpen={};render();};
