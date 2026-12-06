@@ -531,10 +531,6 @@ team.recordsH
 team.redflag
 team.reload
 team.return
-team.role.admin
-team.role.coordinator
-team.role.field
-team.role.focal
 team.s.active
 team.s.disabled
 team.s.invited

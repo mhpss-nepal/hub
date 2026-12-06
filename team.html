@@ -225,7 +225,8 @@ var LINKS=[["form/",T("team.l.forms","Field forms — for everyone you add (phon
  ["hub/grief.html",T("team.l.grief","Grief Mapping dashboard — totals per palika")],
  ["form/preview/grief-early-assessment.html",T("team.l.griefForm","Grief conversation form — direct link")],
  ["form/preview/referral-directory.html",T("team.l.dirForm","Service Directory form — direct link")]];
-function shareMsg(){return T("team.l.msgText","You now have access to the MHPSS field forms.\n1. Open "+SITE+"form/ on your phone.\n2. Type your email (the one this message was sent to) and tap \u201cEmail me a sign-in link\u201d.\n3. Open the email on the same phone and tap the link (check Spam or Updates if it is not in the inbox).\nYou stay signed in. Records you save are kept on the phone and sent when it has signal; \u201cSent and confirmed by the server\u201d means they arrived.\nCoordinators: check your team\u2019s records at "+SITE+"hub/team.html")}
+var MSGROLE="";
+function shareMsg(){if(MSGROLE==="viewer")return T("team.l.msgViewer","You now have access to the MHPSS Nepal dashboard. It shows figures only.\n1. Open "+SITE+"hub/ on your phone or computer.\n2. Type your email (the one this message was sent to) and tap \u201cEmail me a sign-in link\u201d.\n3. Open the email on the same device and tap the link (check Spam or Updates if it is not in the inbox).\nYou stay signed in. The pages your access opens are listed at the top of the dashboard.");return T("team.l.msgText","You now have access to the MHPSS field forms.\n1. Open "+SITE+"form/ on your phone.\n2. Type your email (the one this message was sent to) and tap \u201cEmail me a sign-in link\u201d.\n3. Open the email on the same phone and tap the link (check Spam or Updates if it is not in the inbox).\nYou stay signed in. Records you save are kept on the phone and sent when it has signal; \u201cSent and confirmed by the server\u201d means they arrived.\nCoordinators: check your team\u2019s records at "+SITE+"hub/team.html")}
 function copy(t,b){var done=function(){var o=b.textContent;b.textContent=T("team.l.copied","Copied");setTimeout(function(){b.textContent=o},1500)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){prompt(T("team.l.copyHint","Copy this:"),t)});else prompt(T("team.l.copyHint","Copy this:"),t)}
 function renderShare(){
@@ -235,7 +236,7 @@ function renderShare(){
   box.querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){copy(SITE+LINKS[+b.dataset.cp][0],b)}});
 }
 function sendBox(email){
-  var box=$("#sendBox");if(!box)return;var m=shareMsg(),subj=T("team.add.subj","Your access to the MHPSS Nepal field forms");
+  var box=$("#sendBox");if(!box)return;var m=shareMsg(),subj=MSGROLE==="viewer"?T("team.add.subjV","Your access to the MHPSS Nepal dashboard"):T("team.add.subj","Your access to the MHPSS Nepal field forms");
   var mail="mailto:"+(email?encodeURIComponent(email):"")+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(m);
   var wa="https://wa.me/?text="+encodeURIComponent(m);
   box.innerHTML='<div class="sendb">'+(email?'<p class="to">'+esc(T("team.add.to","For"))+" <b>"+esc(email)+"</b></p>":"")+
@@ -243,7 +244,7 @@ function sendBox(email){
    "<pre>"+esc(m)+"</pre></div>";
   $("#cpMsg2").onclick=function(){copy(m,this)};
 }
-function step2(email){var li=$("#step2");if(li)li.classList.toggle("on",!!email);sendBox(email)}
+function step2(email,role){MSGROLE=role||"";var li=$("#step2");if(li)li.classList.toggle("on",!!email);sendBox(email)}
 function renderPeople(){
   if(!me.canReview||!team)return;
   renderShare();
@@ -274,7 +275,7 @@ function renderPeople(){
     if(!b.email){im(T("team.add.noEmail","Type their email first."),false);return}
     if(!isV&&!b.forms.length){im(T("team.i.noForm","Choose at least one form."),false);return}
     var btn=this;btn.disabled=true;
-    try{var r=await A.invite(b);im((r.state==="updated"?T("team.i.updated","Access updated for"):T("team.i.done","Access ready for"))+" "+r.email+". "+T("team.add.next","Now send them the message in step 2."),true);$("#iEmail").value="";step2(r.email);team=await A.team();renderTable()}
+    try{var r=await A.invite(b);im((r.state==="updated"?T("team.i.updated","Access updated for"):T("team.i.done","Access ready for"))+" "+r.email+". "+T("team.add.next","Now send them the message in step 2."),true);$("#iEmail").value="";step2(r.email,b.role);team=await A.team();renderTable()}
     catch(e){im(e.message,false)}finally{btn.disabled=false}
   };
   sendBox("");renderTable();
@@ -299,7 +300,7 @@ function renderTable(){
    ppl.map(function(p,i){var head=(i===0||ppl[i-1].org!==p.org)?groupHead(p.org):"";var lower=me.role==="admin"||(p.role!=="viewer"&&!p.view&&me.canInvite.indexOf(p.role)>=0&&p.org===me.org);
      var acts=(p.state==="invited"?'<button class="btn" data-msg="'+i+'">'+esc(T("team.add.resend","Send sign-in message"))+"</button>":"")+(lower&&p.state!=="disabled"&&p.email!==me.email&&p.source!=="5Ws account"?'<button class="btn ghost" data-off="'+i+'">'+esc(T("team.off","Turn off"))+"</button>":"");
      return head+"<tr><td>"+esc(p.email)+"</td><td>"+esc(org(p.org))+"</td><td>"+roleCell(p)+'</td><td><span class="st '+p.state+'">'+esc(T("team.s."+p.state,{active:"Active",disabled:"Turned off",invited:"Waiting for first sign-in"}[p.state])).replace(/-/g,"\u2011")+"</span>"+(p.source==="5Ws account"?" <small>(5Ws)</small>":"")+"</td><td>"+acts+"</td></tr>"}).join("")+"</tbody>";
-  $("#people").querySelectorAll("[data-msg]").forEach(function(b){b.onclick=function(){var p=ppl[+b.dataset.msg];step2(p.email);$("#step2").scrollIntoView({behavior:"smooth",block:"center"})}});
+  $("#people").querySelectorAll("[data-msg]").forEach(function(b){b.onclick=function(){var p=ppl[+b.dataset.msg];step2(p.email,p.role);$("#step2").scrollIntoView({behavior:"smooth",block:"center"})}});
   $("#people").querySelectorAll("[data-off]").forEach(function(b){b.onclick=async function(){var p=ppl[+b.dataset.off];try{await A.disable(p.email);msg(T("team.offDone","Access turned off for")+" "+p.email,true);team=await A.team();renderTable()}catch(e){msg(e.message,false)}}});
 }
 var GL={setting:{HOME:"Home visit",GROUP:"Group",IND:"Individual session",HF:"Health facility",HC:"Holding centre",OTH:"Other"},rites:{completed:"Completed",adapted:"Adapted",waiting:"Waiting",blocked:"Blocked",na:"Not applicable"},triage:{normal:"Normal grief",acute:"Acute stress",ptsd:"PTSD symptoms",redflag:"Red flag"},functioning:{usual:"As usual",difficulty:"Some difficulty",unable:"Unable"}};

@@ -77,7 +77,7 @@ h2.sect{font-family:Lora,Georgia,serif;font-size:20px;color:#1b3a5f;margin:22px 
   <div class="card" id="loading"><p class="lead" style="margin:0" data-i18n="vis.loading">Loading…</p></div>
   <div class="card hidden" id="signedOut">
     <h2 data-i18n="vis.signinH">Sign in</h2>
-    <p class="lead" data-i18n="vis.signinLead">This page is for the system owner. Sign in with your work email.</p>
+    <p class="lead" data-i18n="vis.signinLead">This page is for the system owner. Sign in with your email.</p>
     <div id="signin"></div>
   </div>
   <div class="card hidden" id="notOwner" role="status">
@@ -166,7 +166,7 @@ function renderOrgs(){
     var fps=g.filter(function(x){return x.role==="focal"}).map(function(x){return esc(x.email)+(x.wait?' <span class="wt">('+esc(T("vis.waiting","waiting for first sign-in"))+")</span>":"")});
     return '<tr><td class="nm">'+esc(org(k))+"</td>"+ROLES.map(function(r){var n=cnt(r);return '<td class="n'+(n?"":" zero")+'" data-l="'+esc(T("team.role."+r,ROLEN[r]))+'">'+n+"</td>"}).join("")+
       '<td data-l="'+esc(T("vis.c.forms","Forms"))+'">'+(forms.length?esc(forms.join(", ")):"—")+'</td><td data-l="'+esc(T("team.role.focal","Org Focal Point"))+'">'+(fps.length?fps.join("<br>"):"—")+"</td></tr>"}
-  $("#orgTable").innerHTML="<thead><tr><th>"+esc(T("vis.c.org","Organisation"))+"</th>"+ROLES.map(function(r){return '<th class="n">'+esc(T("team.role."+r,ROLEN[r]))+"</th>"}).join("")+"<th>"+esc(T("vis.c.forms","Forms"))+"</th><th>"+esc(T("team.role.focal","Org Focal Point"))+"</th></tr></thead><tbody>"+
+  $("#orgTable").innerHTML="<thead><tr><th>"+esc(T("vis.c.org","Organisation"))+"</th>"+ROLES.map(function(r){return '<th class="n">'+esc(T("team.role."+r,ROLEN[r]))+"</th>"}).join("")+"<th>"+esc(T("vis.c.forms","Forms"))+"</th><th>"+esc(T("vis.c.fpEmail","Focal point email"))+"</th></tr></thead><tbody>"+
     (keys.length?keys.map(row).join(""):'<tr><td colspan="7">'+esc(T("vis.org.none","No organisation has a card yet."))+"</td></tr>")+"</tbody>";
 }
 
@@ -209,6 +209,5 @@ document.addEventListener("i18n:changed",function(){if(team)renderOrgs();if(vis)
 setTimeout(function(){if(window.BaselineAuth&&BaselineAuth.currentUser&&BaselineAuth.currentUser())start()},300);
 })();
 </script>
-<script src="assets/visit-meter.js" defer></script>
 <script src="assets/refine-hub.js"></script></body>
 </html>
