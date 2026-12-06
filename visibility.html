@@ -132,7 +132,7 @@ var A=window.AccessAPI,T=A.T,esc=A.esc,C=window.CODES||{};
 var $=function(s){return document.querySelector(s)};
 var LEVELS=["hidden","internal","viewer","public"],LVN={hidden:"Hidden",internal:"Internal",viewer:"Viewer",public:"Public"};
 var ROLES=["field","coordinator","focal","viewer"],ROLEN={field:"Field Staff",coordinator:"Field Coordinator",focal:"Org Focal Point",viewer:"Viewer"};
-var FORMS={grief:"Grief",directory:"Service directory"};
+var FORMS={grief:"Grief",directory:"Service directory",training:"Training"};
 var me=null,team=null,vis=null,started=false,busy=false;
 function org(c){if(c==="ALL")return T("team.g.all","All organisations");var o=C.orgByCode&&C.orgByCode[c];return o?o.name:(c||"")}
 function lv(l){return T("vis.lv."+l,LVN[l]||l)}
@@ -162,7 +162,7 @@ function renderOrgs(){
   if(by.ALL)keys.push("ALL");
   function row(k){
     var g=by[k],cnt=function(r){return g.filter(function(x){return x.role===r}).length};
-    var forms=["grief","directory"].filter(function(f){return g.some(function(x){return x.forms.indexOf(f)>=0})}).map(function(f){return T("vis.f."+f,FORMS[f])});
+    var forms=["grief","directory","training"].filter(function(f){return g.some(function(x){return x.forms.indexOf(f)>=0})}).map(function(f){return T("vis.f."+f,FORMS[f])});
     var fps=g.filter(function(x){return x.role==="focal"}).map(function(x){return esc(x.email)+(x.wait?' <span class="wt">('+esc(T("vis.waiting","waiting for first sign-in"))+")</span>":"")});
     return '<tr><td class="nm">'+esc(org(k))+"</td>"+ROLES.map(function(r){var n=cnt(r);return '<td class="n'+(n?"":" zero")+'" data-l="'+esc(T("team.role."+r,ROLEN[r]))+'">'+n+"</td>"}).join("")+
       '<td data-l="'+esc(T("vis.c.forms","Forms"))+'">'+(forms.length?esc(forms.join(", ")):"—")+'</td><td data-l="'+esc(T("team.role.focal","Org Focal Point"))+'">'+(fps.length?fps.join("<br>"):"—")+"</td></tr>"}

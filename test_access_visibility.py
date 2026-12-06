@@ -94,5 +94,15 @@ class GriefForViewers(unittest.TestCase):
         self.assertIn('const vw=S.tier==="viewer";const P=', GRIEF)
 
 
+
+
+class TrainingOnCard(unittest.TestCase):
+    """6 Dec 2026: Training & orientation can be given on the access card from the Add someone box."""
+    def test_training_is_offered_when_the_inviter_holds_it(self):
+        t = (ROOT / "team.html").read_text(encoding="utf-8")
+        self.assertIn('me.giveForms=["grief","directory","training"]', t)
+        self.assertIn('(me.giveForms||me.forms).map', t)
+
+
 if __name__ == "__main__":
     unittest.main()
