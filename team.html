@@ -106,7 +106,7 @@ table.t.ppl td{border:0;padding:0}.ppl td:empty{display:none}.ppl td:first-child
  <h2 data-i18n="team.add.h">Add someone to your team</h2>
  <p class="lead" data-i18n="team.add.lead">Three steps. You can add people to your own organisation; nobody can change their own access.</p>
  <ol class="st3">
-  <li><span class="no" aria-hidden="true">1</span><div><h3 data-i18n="team.add.s1">Give access to their work email</h3><div id="inviteBox"></div><p class="msg" id="iMsg" role="status"></p></div></li>
+  <li><span class="no" aria-hidden="true">1</span><div><h3 data-i18n="team.add.s1">Give access to their email</h3><div id="inviteBox"></div><p class="msg" id="iMsg" role="status"></p></div></li>
   <li id="step2"><span class="no" aria-hidden="true">2</span><div><h3 data-i18n="team.add.s2">Send them the sign-in message</h3><p class="lead" data-i18n="team.add.s2lead">Giving access does not send anything by itself. Send this message by email or WhatsApp.</p><div id="sendBox"></div></div></li>
   <li><span class="no" aria-hidden="true">3</span><div><h3 data-i18n="team.add.s3">They sign in on their phone</h3><p class="lead" data-i18n="team.add.s3lead">They open the field forms, type the same email and tap the link that arrives by email. In Your team below, their status changes from “Waiting for first sign-in” to “Active”.</p></div></li>
  </ol>
@@ -210,7 +210,7 @@ var LINKS=[["form/",T("team.l.forms","Field forms — for everyone you add (phon
  ["hub/grief.html",T("team.l.grief","Grief Mapping dashboard — totals per palika")],
  ["form/preview/grief-early-assessment.html",T("team.l.griefForm","Grief conversation form — direct link")],
  ["form/preview/referral-directory.html",T("team.l.dirForm","Service Directory form — direct link")]];
-function shareMsg(){return T("team.l.msgText","You now have access to the MHPSS field forms.\n1. Open "+SITE+"form/ on your phone.\n2. Type your work email (the one this message was sent to) and tap \u201cEmail me a sign-in link\u201d.\n3. Open the email on the same phone and tap the link (check Spam or Updates if it is not in the inbox).\nYou stay signed in. Records you save are kept on the phone and sent when it has signal; \u201cSent and confirmed by the server\u201d means they arrived.\nCoordinators: check your team\u2019s records at "+SITE+"hub/team.html")}
+function shareMsg(){return T("team.l.msgText","You now have access to the MHPSS field forms.\n1. Open "+SITE+"form/ on your phone.\n2. Type your email (the one this message was sent to) and tap \u201cEmail me a sign-in link\u201d.\n3. Open the email on the same phone and tap the link (check Spam or Updates if it is not in the inbox).\nYou stay signed in. Records you save are kept on the phone and sent when it has signal; \u201cSent and confirmed by the server\u201d means they arrived.\nCoordinators: check your team\u2019s records at "+SITE+"hub/team.html")}
 function copy(t,b){var done=function(){var o=b.textContent;b.textContent=T("team.l.copied","Copied");setTimeout(function(){b.textContent=o},1500)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,function(){prompt(T("team.l.copyHint","Copy this:"),t)});else prompt(T("team.l.copyHint","Copy this:"),t)}
 function renderShare(){
@@ -244,7 +244,7 @@ function renderPeople(){
   var im=function(t,ok){var m=$("#iMsg");m.textContent=t||"";m.style.color=ok===true?"#1a7f37":ok===false?"#a3221c":"#52647a"};
   $("#iGo").onclick=async function(){
     var b={email:$("#iEmail").value.trim(),org:$("#iOrg").value,role:$("#iRole").value,forms:[].slice.call(document.querySelectorAll(".iForm:checked")).map(function(x){return x.value})};
-    if(!b.email){im(T("team.add.noEmail","Type their work email first."),false);return}
+    if(!b.email){im(T("team.add.noEmail","Type their email first."),false);return}
     if(!b.forms.length){im(T("team.i.noForm","Choose at least one form."),false);return}
     var btn=this;btn.disabled=true;
     try{var r=await A.invite(b);im((r.state==="updated"?T("team.i.updated","Access updated for"):T("team.i.done","Access ready for"))+" "+r.email+". "+T("team.add.next","Now send them the message in step 2."),true);$("#iEmail").value="";step2(r.email);team=await A.team();renderTable()}
