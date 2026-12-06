@@ -52,6 +52,7 @@ body.dashboard-selected .skip:focus{top:8px}
 .l2x .gm-chips button[aria-pressed=true]{background:#5b4a8b;border-color:#5b4a8b;color:#fff}
 </style>
 <style>
+.l2x .gm-bar[hidden]{display:none}
 .l2x .gm-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px}
 .l2x .rd-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .l2x .rd-tag{display:inline-flex;align-items:center;gap:4px;background:#5b4a8b;color:#fff;border-radius:999px;padding:5px 7px 5px 13px;font:600 13px Manrope,system-ui,sans-serif}
@@ -102,7 +103,7 @@ body.dashboard-selected .skip:focus{top:8px}
 </aside>
 <!--/NAV-->
 <main class="wrap wide l2x" id="dashboard-main">
-<p class="src" id="gLoading" data-i18n="gmd.loading">Loading the grief data…</p><section class="panel2" id="gSignin" hidden><h2 data-i18n="gmd.signin.h">Sign in to see this page</h2><div class="body"><p data-i18n="gmd.signin.p" data-i18n-html>Grief Mapping is for signed-in coordinators and the coordination team. Sign in on <a href="team.html">Team and access</a>, then come back to this page.</p></div></section><p class="src" id="gFail" role="alert" hidden data-i18n="gmd.fail">The grief data could not be loaded. Check the connection and reload the page.</p><div id="gBody" hidden><p class="gm-live" id="gLive" hidden></p>
+<p class="src" id="gLoading" data-i18n="gmd.loading">Loading the grief data…</p><section class="panel2" id="gSignin" hidden><h2 data-i18n="gmd.signin.h">Sign in to see this page</h2><div class="body"><p data-i18n="gmd.signin.p" data-i18n-html>Grief Mapping is for signed-in coordinators and the coordination team. Sign in on <a href="team.html">Team and access</a>, then come back to this page.</p></div></section><div class="gm-bar" id="gPickBox" hidden><label for="gOrg" class="src" style="margin:0" data-i18n="gmd.org">Organisation</label><select id="gOrg" style="flex:1 1 auto;min-width:0;max-width:360px;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #b9c8d6;border-radius:10px;background:#fff"></select></div><section class="panel2" id="gClosed" role="status" hidden><div class="body"><p style="margin:0" data-i18n="gmd.closed">Grief figures are not open to viewers yet.</p></div></section><p class="src" id="gFail" role="alert" hidden data-i18n="gmd.fail">The grief data could not be loaded. Check the connection and reload the page.</p><div id="gBody" hidden><p class="gm-live" id="gLive" hidden></p>
 <div class="gm-bar"><div class="gm-chips" id="gTags" role="group" aria-label="Palika"></div><button type="button" class="rd-clear" id="gClear" hidden>Show all palikas</button></div>
 <div class="kpis" id="kpis"></div>
 <section class="panel2"><h2 data-i18n="gmd.by.h">By palika</h2><div class="body">
@@ -132,6 +133,8 @@ const RX=[["sad","Feeling sad"],["yearn","Missing or longing for the person who 
 const OBS={nobody:"The body has not been found",cost:"Cannot afford the costs",priest:"No priest, lama or elder to lead them",place:"The place for the ceremony is destroyed or unsafe",displaced:"The family has had to move away",timing:"The usual time for the ceremony has passed",other:"Other"};
 const NEEDS={rites:"Help with rites or a memorial",news:"News about a missing relative",talk:"Someone to talk to",group:"Meeting others who lost family",livelihood:"Help with income or housing",health:"Health care for body complaints",documents:"Help with documents",safety:"Protection or safety"};
 const MIN=5;let SELP="";
+/* 6 Dec 2026: in the viewer tier a count of 1-4 arrives as null; it is shown as "fewer than 5", never blank, and zero stays 0 */
+const LT5=()=>L("gmd.lt5","fewer than 5");
 /* 29 Nov 2026: page text from the shared dictionary (gmd.* keys); reaction, obstacle and need labels use the
    Grief Conversation form's own keys so the dashboard and the form say the same thing. */
 const NE=()=>{try{return !!(window.I18N&&I18N.lang()!=="en")}catch(e){return false}};
@@ -147,28 +150,29 @@ const pctN=(a,b)=>b?Math.round(100*a/b):0;const gl=v=>v>=50?"g3":v>=25?"g2":"g1"
    palika under MIN is counted but not named. Until the summary has arrived the page draws no figure at all. */
 let S=null;
 const topOf=(o,M)=>{const k=Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0];return k?M(k[0]):"—"};
-function bars(el,o,M,n,c,pre){const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);$(el).innerHTML=(pre?"<p class='src' style='margin:0 0 6px'>"+pre+"</p>":"")+(e.length?e.map(([k,v],i)=>{const p=pctN(v,n);return`<div class="gm-row${i<3?" lead":""}"><span class="nm">${M(k)}</span><span class="tr"><i style="width:${Math.max(2,p)}%;background:${c}"></i></span><span class="nb"><b>${p}%</b> · ${v}</span></div>`}).join(""):"<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>")}
+function bars(el,o,M,n,c,pre){const e=Object.entries(o||{}).sort((a,b)=>b[1]-a[1]);const mx=Math.max(1,...e.map(x=>x[1]||0));$(el).innerHTML=(pre?"<p class='src' style='margin:0 0 6px'>"+pre+"</p>":"")+(e.length?e.map(([k,v],i)=>{const p=n&&v!=null?pctN(v,n):null;return`<div class="gm-row${i<3?" lead":""}"><span class="nm">${M(k)}</span><span class="tr"><i style="width:${p==null?Math.max(2,Math.round(100*(v||0)/mx)):Math.max(2,p)}%;background:${c}"></i></span><span class="nb">${v===null?`<b>${LT5()}</b>`:p==null?`<b>${v}</b>`:`<b>${p}%</b> · ${v}`}</span></div>`}).join(""):"<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>")}
 function render(){if(!S)return;const none="<p class='src' style='margin:0'>"+L("gmd.none","None reported.")+"</p>";
  const hidRow=n=>n?`<tr class="hid"><td colspan="8">${L("gmd.hid","{n} palika(s) with fewer than {m} conversations — not shown by name.",{n:n,m:MIN})}</td></tr>`:"";
  if(!S||S.suppressed){$("#gTags").innerHTML="";$("#gClear").hidden=true;$("#kpis").innerHTML="";$("#heat").innerHTML="<tbody>"+hidRow(S?S.palikasHidden:0)+"</tbody>";["#rx","#obs","#needs"].forEach(e=>$(e).innerHTML=none);$("#find").innerHTML="";return}
- const P=Object.fromEntries(S.palikas.map(g=>[g.palika,g]));if(SELP&&!P[SELP])SELP="";const G=SELP?P[SELP]:null,T=S.totals;
- {const named=Object.entries(P).filter(([k,g])=>g.n>=MIN).sort((a,b)=>b[1].n-a[1].n);$("#gTags").innerHTML=[["",L("gmd.all","All palikas")]].concat(named.map(([k])=>[k,pal(k)])).map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${SELP===k}">${t}</button>`).join("")}$("#gClear").hidden=true;
+ const vw=S.tier==="viewer";const P=Object.fromEntries((S.palikas||[]).map(g=>[g.palika,g]));if(SELP&&!P[SELP])SELP="";const G=SELP?P[SELP]:null,T=S.totals||{};
+ {const named=vw?[]:Object.entries(P).filter(([k,g])=>g.n>=MIN).sort((a,b)=>b[1].n-a[1].n);$("#gTags").innerHTML=[["",L("gmd.all","All palikas")]].concat(named.map(([k])=>[k,pal(k)])).map(([k,t])=>`<button type="button" data-p="${k}" aria-pressed="${SELP===k}">${t}</button>`).join("")}$("#gClear").hidden=true;
  const K=G?[[G.n,G.declined,G.missing,G.ritesPending,null]]:[[T.conversations,T.declined,T.missing,T.ritesPending,T.redFlags]];const [kn,kd,km,kr,kf]=K[0];
- $("#kpis").innerHTML=[[kn,L("gmd.k.conv","Conversations"),L("gmd.k.convS","adults who agreed"),"#5b4a8b"],[kd,L("gmd.k.dec","Declined"),L("gmd.k.decS","or asked to talk later"),"#52647a"],[km,L("gmd.k.miss","Relative still missing"),"ambiguous loss","#a3346b"],[kr,L("gmd.k.rites","Ceremonies not yet held"),L("gmd.k.ritesS","waiting or something stopping them"),"#a35a00"]].concat(kf==null?[]:[[kf,L("gmd.k.red","Red flags"),L("gmd.k.redNeed","need care the same day"),"#a3221c"]]).map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n}</b><span>${t}</span><small>${s}</small></div>`).join("");
- const shown=S.palikas.slice().sort((a,b)=>b.n-a.n);
- const cell=(a,n,lb)=>{const v=pctN(a,n);return`<td class="${gl(v)}" data-l="${lb}"><b>${v}%</b><small>${L("gmd.aofn","{a} of {n}",{a:a,n:n})}</small></td>`};
+ $("#kpis").innerHTML=[[kn,L("gmd.k.conv","Conversations"),L("gmd.k.convS","adults who agreed"),"#5b4a8b"],[kd,L("gmd.k.dec","Declined"),L("gmd.k.decS","or asked to talk later"),"#52647a"],[km,L("gmd.k.miss","Relative still missing"),"ambiguous loss","#a3346b"],[kr,L("gmd.k.rites","Ceremonies not yet held"),L("gmd.k.ritesS","waiting or something stopping them"),"#a35a00"]].concat(kf==null?[]:[[kf,L("gmd.k.red","Red flags"),L("gmd.k.redNeed","need care the same day"),"#a3221c"]]).filter(k=>k[0]!==undefined).map(([n,t,s,c])=>`<div class="kpi" style="--c:${c}"><b>${n===null?LT5():n}</b><span>${t}</span><small>${s}</small></div>`).join("");
+ const shown=(S.palikas||[]).slice().sort((a,b)=>b.n-a.n);
+ const cell=(a,n,lb)=>{if(a==null||n==null)return`<td class="n" data-l="${lb}"><small>${LT5()}</small></td>`;const v=pctN(a,n);return`<td class="${gl(v)}" data-l="${lb}"><b>${v}%</b><small>${L("gmd.aofn","{a} of {n}",{a:a,n:n})}</small></td>`};
  const C={pal:L("gmd.c.pal","Palika"),conv:L("gmd.k.conv","Conversations"),miss:L("gmd.k.miss","Relative still missing"),rites:L("gmd.k.rites","Ceremonies not yet held"),func:L("gmd.c.func","Daily life affected"),ref:L("gmd.c.ref","Referred"),obs:L("gmd.c.obs","Main obstacle to ceremonies"),help:L("gmd.c.help","Most asked-for help")};
- $("#heat").innerHTML="<thead><tr>"+[C.pal,C.conv,C.miss,C.rites,C.func,C.ref,C.obs,C.help].map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+shown.map(g=>`<tr class="hit${SELP===g.palika?" sel":""}" data-p="${g.palika}" tabindex="0"><td class="pn">${pal(g.palika)}</td><td class="n"><b>${g.n}</b><small>${L("gmd.convDec","conversations · {d} declined",{d:g.declined})}</small></td>${cell(g.missing,g.n,C.miss)}${cell(g.ritesPending,g.n,C.rites)}${cell(g.dailyLifeAffected,g.n,C.func)}${cell(g.referred,g.n,C.ref)}<td class="tx" data-l="${C.obs}">${topOf(g.obstacles,LB.obs)}</td><td class="tx" data-l="${C.help}">${topOf(g.needs,LB.needs)}</td></tr>`).join("")+hidRow(S.palikasHidden)+"</tbody>";
+ const noPal=vw&&!shown.length;
+ $("#heat").innerHTML=noPal?"<tbody><tr class='hid'><td colspan='8'>"+L("gmd.noPal","Figures by palika are not open to viewers.")+"</td></tr></tbody>":vw?"<thead><tr><th>"+C.pal+"</th><th>"+C.conv+"</th></tr></thead><tbody>"+shown.map(g=>`<tr><td class="pn">${pal(g.palika)}</td><td class="n"><b>${g.n===null?LT5():g.n}</b></td></tr>`).join("")+hidRow(S.palikasHidden).replace('colspan="8"','colspan="2"')+"</tbody>":"<thead><tr>"+[C.pal,C.conv,C.miss,C.rites,C.func,C.ref,C.obs,C.help].map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+shown.map(g=>`<tr class="hit${SELP===g.palika?" sel":""}" data-p="${g.palika}" tabindex="0"><td class="pn">${pal(g.palika)}</td><td class="n"><b>${g.n===null?LT5():g.n}</b>${g.n===null||g.declined==null?"":`<small>${L("gmd.convDec","conversations · {d} declined",{d:g.declined})}</small>`}</td>${cell(g.missing,g.n,C.miss)}${cell(g.ritesPending,g.n,C.rites)}${cell(g.dailyLifeAffected,g.n,C.func)}${cell(g.referred,g.n,C.ref)}<td class="tx" data-l="${C.obs}">${topOf(g.obstacles,LB.obs)}</td><td class="tx" data-l="${C.help}">${topOf(g.needs,LB.needs)}</td></tr>`).join("")+hidRow(S.palikasHidden)+"</tbody>";
  /* reactions are summarised for the whole scope, not per palika: say so when a palika is picked */
  const across=L("gmd.f.across","Across the palikas shown");const rx=S.reactionsMostDays||{};bars("#rx",rx,LB.rx,T.conversations,"#5b4a8b",G?across:"");
  const obs=G?G.obstacles:S.obstacles,wr=G?G.ritesPending:S.conversationsWithObstacle;bars("#obs",obs,LB.obs,wr,"#a35a00");
  const nd=G?G.needs:S.needs;bars("#needs",nd,LB.needs,G?G.n:T.conversations,"#0f7a6b");
  const F=[];const rxs=Object.entries(rx).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k])=>lc(LB.rx(k)));
- F.push(L("gmd.f1","{where}, the reactions reported most often on most days are {list} and {last}.",{where:across,list:rxs.slice(0,-1).join(", "),last:rxs.slice(-1)}));
+ if(rxs.length>1)F.push(L("gmd.f1","{where}, the reactions reported most often on most days are {list} and {last}.",{where:across,list:rxs.slice(0,-1).join(", "),last:rxs.slice(-1)}));
  const base=G?G.n:T.conversations,m=G?G.missing:T.missing,rw=G?G.ritesPending:T.ritesPending;const where=G?L("gmd.f.in","In {p}",{p:pal(SELP)})+": ":"";
- F.push(where+L("gmd.f2","<b>{m}%</b> of conversations involve a relative who is still missing; in <b>{r}%</b> the funeral or mourning ceremonies have not yet been held{why}.",{m:pctN(m,base),r:pctN(rw,base),why:Object.keys(obs||{}).length?L("gmd.f2why",", most often because of: <b>{o}</b>",{o:lc(topOf(obs,LB.obs))}):""}));
- F.push(where+L("gmd.f3","The help asked for most is <b>{h}</b>.",{h:lc(topOf(nd,LB.needs))}));
- if(!G&&shown.length>1){const hi=shown.slice().sort((a,b)=>pctN(b.missing,b.n)-pctN(a.missing,a.n))[0];F.push(L("gmd.f4","The share with a relative still missing is highest in <b>{p}</b> ({v}%).",{p:pal(hi.palika),v:pctN(hi.missing,hi.n)}))}
+ if(base!=null&&m!=null&&rw!=null)F.push(where+L("gmd.f2","<b>{m}%</b> of conversations involve a relative who is still missing; in <b>{r}%</b> the funeral or mourning ceremonies have not yet been held{why}.",{m:pctN(m,base),r:pctN(rw,base),why:Object.keys(obs||{}).length?L("gmd.f2why",", most often because of: <b>{o}</b>",{o:lc(topOf(obs,LB.obs))}):""}));
+ if(Object.keys(nd||{}).length)F.push(where+L("gmd.f3","The help asked for most is <b>{h}</b>.",{h:lc(topOf(nd,LB.needs))}));
+ if(!G&&!vw&&shown.length>1){const hi=shown.slice().sort((a,b)=>pctN(b.missing,b.n)-pctN(a.missing,a.n))[0];F.push(L("gmd.f4","The share with a relative still missing is highest in <b>{p}</b> ({v}%).",{p:pal(hi.palika),v:pctN(hi.missing,hi.n)}))}
  $("#find").innerHTML=F.map(f=>`<li>${f}</li>`).join("")}
 function choose(k){SELP=SELP===k?"":k;render();window.scrollTo({top:0,behavior:"smooth"})}
 $("#heat").addEventListener("click",e=>{const r=e.target.closest("tr.hit");if(r)choose(r.dataset.p)});
@@ -186,12 +190,22 @@ document.addEventListener("i18n:changed",()=>{try{render()}catch(e){}});
 /* Live data (19 Nov 2026; totals only since 30 Nov 2026, decisions Q3A and Q4): a signed-in card holder
    sees the totals within their access scope. The page calls the summary route,
    never the record list: records, names and phone numbers stay on the server. */
-(function(){var mode="load",busy=false;var done=function(k){mode=k;[["gLoading","load"],["gSignin","signin"],["gFail","fail"],["gBody","data"]].forEach(function(p){var e=document.getElementById(p[0]);if(e)e.hidden=p[1]!==k})};setTimeout(function(){if(mode==="load"&&!busy)done("signin")},8000);if(!window.BaselineAuth||!window.AccessAPI){done("fail");return}BaselineAuth.onChange(async function(u,st){if(!u){if(!st||st.restoration!=="restoring")done("signin");return}if(busy)return;busy=true; try{var me=await AccessAPI.me();if(!me.role||me.forms.indexOf("grief")<0){busy=false;done("signin");return}
-  var s=await AccessAPI.griefSummary(me.role==="admin"?"":me.org);if(!s||s.protocol!=="grief-summary/1")throw new Error("unexpected summary");S=s;
-  var scope=s.scope||"";var b=document.getElementById("gLive");if(b){b.hidden=false;
+(function(){var mode="load",busy=false,me=null,home="";
+var done=function(k){mode=k;[["gLoading","load"],["gSignin","signin"],["gFail","fail"],["gBody","data"],["gClosed","closed"]].forEach(function(p){var e=document.getElementById(p[0]);if(e)e.hidden=p[1]!==k});var pk=document.getElementById("gPickBox");if(pk)pk.hidden=!(me&&me.view==="all"&&me.role!=="admin"&&me.role!=="viewer"&&(k==="data"||k==="closed"))};
+setTimeout(function(){if(mode==="load"&&!busy)done("signin")},8000);if(!window.BaselineAuth||!window.AccessAPI){done("fail");return}
+/* 6 Dec 2026: a Viewer card gets the totals the owner has opened to viewers: for one organisation, or for all (ALL). The summary may lack palikas and some totals; the page draws what is there. */
+async function pull(org){
+ try{var s=await AccessAPI.griefSummary(org);if(!s||s.protocol!=="grief-summary/1")throw new Error("unexpected summary");S=s;
+  var scope=s.scope||"";var b=document.getElementById("gLive");if(b){b.hidden=false;var t=s.totals;
    if(s.suppressed){b.innerHTML="<b>Live data</b> &mdash; Grief Conversation form ("+AccessAPI.esc(scope)+"): fewer than "+MIN+" conversations so far, so no totals are shown yet."}
-   else{var t=s.totals;b.innerHTML="<b>Live data</b> &mdash; "+t.conversations+" conversation"+(t.conversations===1?"":"s")+" and "+t.declined+" declined, from the Grief Conversation form ("+AccessAPI.esc(scope)+"); "+t.redFlags+" marked Red flag. Totals only: no name, phone number or single record is sent to this page, and a palika with fewer than five conversations is not shown by name."}}
-  SELP="";render();done("data"); }catch(e){busy=false;done("fail")}});})();</script>
+   else if(t&&t.conversations!=null){b.innerHTML="<b>Live data</b> &mdash; "+t.conversations+" conversation"+(t.conversations===1?"":"s")+(t.declined!=null?" and "+t.declined+" declined":"")+", from the Grief Conversation form ("+AccessAPI.esc(scope)+")"+(t.redFlags!=null?"; "+t.redFlags+" marked Red flag":"")+". Totals only: no name, phone number or single record is sent to this page, and a palika with fewer than five conversations is not shown by name."}
+   else{b.hidden=true}}
+  SELP="";render();done("data")}
+ catch(e){if(e&&e.status===403&&(me.role==="viewer"||org!==home))done("closed");else done("fail")}}
+BaselineAuth.onChange(async function(u,st){if(!u){if(!st||st.restoration!=="restoring")done("signin");return}if(busy)return;busy=true; try{me=await AccessAPI.me();var viewer=me.role==="viewer";if(!me.role||(!viewer&&me.forms.indexOf("grief")<0)){busy=false;done("signin");return}
+  home=me.role==="admin"?"":(me.org||"ALL");
+  var pk=document.getElementById("gOrg");if(pk&&me.view==="all"&&me.role!=="admin"&&me.role!=="viewer"){pk.innerHTML='<option value="'+AccessAPI.esc(home)+'">'+AccessAPI.esc(L("gmd.pick.mine","My organisation"))+'</option><option value="ALL">'+AccessAPI.esc(L("gmd.pick.other","Other organisations, figures only"))+"</option>";pk.value=home;pk.onchange=function(){pull(pk.value)}}
+  await pull(home)}catch(e){busy=false;done("fail")}});})();</script>
 <script src="assets/visit-meter.js" defer></script>
 <script src="assets/i18n-strings.js"></script>
 <script src="assets/i18n.js"></script>
