@@ -176,6 +176,8 @@ async function start(){
   $("#who").innerHTML="<b>"+esc(me.email)+"</b> · "+esc(me.org?org(me.org):T("team.allOrgs","all organisations"))+" · "+esc(T("team.role."+me.role,ROLE[me.role]));
   if(me.role==="viewer"){viewerHome();return}
   if(!me.canReview){msg(T("team.fieldOnly","Your records and their status are on the form page, under My records on the server."));$("#peopleCard").classList.add("hidden");$("#addCard").classList.add("hidden")}
+  /* 6 Dec 2026: training joins the card; it can be given to people but has no review list here */
+  me.giveForms=["grief","directory","training"].filter(function(f){return me.forms.indexOf(f)>=0});
   me.forms=["grief","directory"].filter(function(f){return me.forms.indexOf(f)>=0});form=me.forms[0];status=form==="grief"?"redflag":"all";
   $("#formChips").innerHTML=me.forms.map(function(f){return '<button class="chip" data-form="'+f+'" aria-pressed="'+(f===form)+'">'+esc(T("team.form."+f,f==="grief"?"Grief conversations":"Service directory"))+"</button>"}).join("");
   $("#formChips").querySelectorAll("[data-form]").forEach(function(b){b.onclick=function(){form=b.dataset.form;status=form==="grief"?"redflag":"all";renderChips();$("#formChips").querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed",String(x===b))});render()}});
@@ -255,7 +257,7 @@ function renderPeople(){
   var fixed=[];if(me.role!=="admin")fixed.push(esc(T("team.i.org","Organisation"))+": <b>"+esc(org(me.org))+"</b>");
   $("#inviteBox").innerHTML='<div class="inv"><div><label class="f" for="iEmail">'+esc(T("team.i.email","Email"))+'</label><input type="email" id="iEmail" autocomplete="off" placeholder="name@organisation.org"></div>'+
    roleField+'<p class="rh" id="iRoleHelp"></p>'+orgField+(fixed.length?'<div class="fx">'+fixed.map(function(x){return '<span class="tag">'+x+"</span>"}).join("")+"</div>":"")+
-   '<div class="forms" id="iForms"><label class="f">'+esc(T("team.i.forms","Forms"))+"</label>"+me.forms.map(function(f){return '<label><input type="checkbox" class="iForm" value="'+f+'" checked> '+esc(T("team.form."+f,f==="grief"?"Grief conversations":"Service directory"))+"</label>"}).join("")+"</div>"+
+   '<div class="forms" id="iForms"><label class="f">'+esc(T("team.i.forms","Forms"))+"</label>"+(me.giveForms||me.forms).map(function(f){return '<label><input type="checkbox" class="iForm" value="'+f+'" checked> '+esc(T("team.form."+f,f==="grief"?"Grief conversations":f==="training"?"Training & orientation":"Service directory"))+"</label>"}).join("")+"</div>"+
    (OWN?'<div class="forms hidden" id="iViewBox"><label><input type="checkbox" id="iView"> '+esc(T("team.i.viewAll","Also sees figures for all organisations (viewer level)"))+"</label></div>":"")+
    '<button class="btn" id="iGo">'+esc(T("team.i.go","Give access"))+"</button></div>";
   /* the form depends on the role: a Viewer has no forms; the owner may pick All organisations for a Viewer, and give a coordinator or focal point figures for all organisations */
