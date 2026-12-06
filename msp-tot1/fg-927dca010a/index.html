@@ -458,8 +458,6 @@ function openSlide(code,s){var L=SLIDES[code];if(!L)return;s=Math.max(1,Math.min
   lbi.src=DET[code].dir+'slide-'+s+'.jpg?full=1';lbt.textContent='Slide '+s+' of '+L.length+(o.t?' · '+o.t:'');lbn2.textContent=o.notes?('Facilitator notes\n'+o.notes):'No facilitator notes on this slide.';navp.style.display='flex';lb.hidden=false;lb.scrollTop=0}
 function openDoc(b,n,i,cap){i=Math.max(1,Math.min(n,i));cur=['doc',b,n,i,cap];lbi.src=b+i+'.jpg?full=1';lbt.textContent=cap+' · page '+i+' of '+n;lbn2.textContent='';navp.style.display=n>1?'flex':'none';lb.hidden=false;lb.scrollTop=0}
 function step(d){if(!cur)return;if(cur[0]==='doc')openDoc(cur[1],cur[2],cur[3]+d,cur[4]);else openSlide(cur[0],cur[1]+d)}
-function openDoc(b,n,i,cap){i=Math.max(1,Math.min(n,i));cur=['doc',b,n,i,cap];lbi.src=b+i+'.jpg';lbt.textContent=cap+' · page '+i+' of '+n;lbn2.textContent='';navp.style.display=n>1?'flex':'none';lb.hidden=false;lb.scrollTop=0}
-function step(d){if(!cur)return;if(cur[0]==='doc')openDoc(cur[1],cur[2],cur[3]+d,cur[4]);else openSlide(cur[0],cur[1]+d)}
 document.getElementById('lbx').addEventListener('click',function(){lb.hidden=true});
 document.getElementById('lbp').addEventListener('click',function(){step(-1)});
 document.getElementById('lbn').addEventListener('click',function(){step(1)});
