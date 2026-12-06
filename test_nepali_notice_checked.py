@@ -32,7 +32,9 @@ class NepaliNoticeChecked(unittest.TestCase):
                 if l.strip() and not l.startswith("#")}
         self.assertEqual(set(d["checked"]), live)
         self.assertTrue(set(d["checked"]) <= set(d["machine"]))
-        self.assertGreaterEqual(len(live), 590)
+        # 589 since 6 Dec 2026: team.add.s1 and team.add.noEmail left the checked list when
+        # "work email" became "email"; their new Nepali is a machine edit awaiting a native reviewer.
+        self.assertGreaterEqual(len(live), 589)
         for k in live:
             self.assertFalse(k.startswith(("phq9.item", "consent.", "safeguard.", "clinical.")), k)
         # the two strings the reviewer asked to re-check in English stay out

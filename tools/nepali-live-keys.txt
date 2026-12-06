@@ -473,9 +473,7 @@ team.add.email
 team.add.h
 team.add.lead
 team.add.next
-team.add.noEmail
 team.add.resend
-team.add.s1
 team.add.s2
 team.add.s2lead
 team.add.s3
