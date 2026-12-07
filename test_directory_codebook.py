@@ -48,7 +48,7 @@ class Codebook(unittest.TestCase):
             if o['fivews']:
                 self.assertIn(o['fivews'], self.d['orgs'], o['id'])
             self.assertNotIn('@', json.dumps(o))   # contacts are never in the codebook
-        self.assertIn('117 schools', json.dumps(self.d['o']))
+        self.assertIn('118 schools', json.dumps(self.d['o']))
 
     def test_every_msp_code_has_its_title(self):
         for x in self.d['s']:

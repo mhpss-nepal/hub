@@ -1403,7 +1403,7 @@ const DIRECTORY_ORGS = [
   { id: "ORG-03", name: "CWIN Nepal", role: "Service provider", fivews: "CWIN", route: "link" },
   { id: "ORG-04", name: "KOSHISH", role: "Service provider", fivews: "KOS", route: "link" },
   { id: "ORG-05", name: "Nepal Red Cross Society", role: "Service provider", fivews: "NRCS", route: "link" },
-  { id: "ORG-06", name: "Unity in Health (School Health Nurse programme)", role: "Programme: 117 schools", fivews: "", route: "school" },
+  { id: "ORG-06", name: "Unity in Health (School Health Nurse programme)", role: "Programme: 118 schools", fivews: "", route: "school" },
   { id: "ORG-07", name: "Palika psychosocial counsellors", role: "Government (palika)", fivews: "", route: "to decide" },
   { id: "ORG-08", name: "Safer Migration (SaMi)", role: "Service provider (with palikas)", fivews: "SAMI", route: "link" },
   { id: "ORG-09", name: "Kathmandu Medical College", role: "Service provider", fivews: "", route: "link" },

@@ -27,7 +27,7 @@ class Retired(unittest.TestCase):
         for gone in ("The 106 schools", "Mangsir 2083", "The map appears once organisations"):
             self.assertNotIn(gone, d)
         self.assertIn('data-i18n="rdd.tab.rows">Organisation by palika<', d)
-        self.assertIn("Unity in Health (UIH) runs the School Health Nurse programme in 117 schools.", d)
+        self.assertIn("Unity in Health (UIH) runs the School Health Nurse programme in 118 schools.", d)
         self.assertNotIn("Stage 2 · service-point pins", l)
         self.assertNotIn("Partner confirmation links · Stage 1</h2>", l)
         for f in ("assets/activity-surface.js", "assets/training-surface.js"):
