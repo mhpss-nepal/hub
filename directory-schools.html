@@ -12,7 +12,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
+<!-- 8 Dec 2026 (owner decisions 1A and 2A): Unity in Health's Org Focal Point reads the schools' confirmations here and
+     corrects a wrong pin without reopening the school's link; the nurse's answer stays as sent. The public map changes
+     only after the system owner has checked and published the location. Access is decided by the server (/shn/list). -->
 <link rel="stylesheet" href="assets/l2-frame.css">
+<link rel="stylesheet" href="assets/vendor/leaflet-1.9.4/leaflet.css">
 <style>
 :root{--deep:#0A242D;--teal:#41B7B2;--paper:#F3F7F8;--ink:#22303C;--muted:#5B6B75;--line:#D9E3E6;--ok:#2E7D32;--warn:#B7791F;--no:#9AA8AD}
 *{box-sizing:border-box}
@@ -24,7 +28,7 @@ h2{margin:0 0 4px;font-size:19px;color:var(--deep)}
 .lead{margin:0 0 6px;color:#33464a}.meta{margin:0 0 16px;color:var(--muted);font-size:14px}
 .hidden{display:none!important}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
-@media(min-width:760px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c,var(--teal));border-radius:12px;padding:10px 14px}
 .kpi .n{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;font-weight:700}.kpi .s{display:block;font-size:12.5px;color:var(--muted)}
@@ -57,6 +61,20 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pg{display:block;border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
 .pg b{display:block;color:var(--deep)}.pg span{font-size:13.5px;color:var(--muted)}
+.t-wait{background:#FDECEA;color:#B3261E}.t-pub{background:#E3F2F1;color:#0E6E69}
+td.act .btn{white-space:nowrap}
+.ll{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--muted)}
+.why{font-size:13.5px;color:#33464a;max-width:340px}
+dialog.fix{border:0;border-radius:16px;padding:0;width:min(760px,96vw);max-height:94vh;box-shadow:0 20px 60px rgba(10,36,45,.25)}
+dialog.fix::backdrop{background:rgba(10,36,45,.35)}
+.fix .in{padding:16px 18px 18px;display:grid;gap:10px}
+.fix h2{margin:0}.fix .map{height:min(46vh,380px);border-radius:12px;border:1px solid var(--line)}
+.fix label{font-weight:700;font-size:14px;color:var(--deep)}
+.fix input,.fix textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid #b9c7cb;border-radius:10px}
+.fix textarea{min-height:76px;resize:vertical}
+.fix .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fix .msg{min-height:20px;font-size:14px;margin:0}
+.fix .foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 @media(max-width:700px){
   table thead{display:none}table,tbody{display:block}
   tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -69,14 +87,25 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 <main class="dw" id="dashboard-main">
   <span class="eyebrow">MHPSS Service Directory · coordination team</span>
   <h1>School Health Nurses</h1>
-  <p class="lead">One confirmation link per school, shared by Unity in Health with the school health nurses. A school counts as confirmed once it has checked its location and official phone number.</p>
+  <p class="lead">One confirmation link per school, shared by Unity in Health with the school health nurses. A school counts as confirmed once it has checked its location and official phone number. A confirmed school's link stays locked; a wrong pin is corrected on this page.</p>
   <p class="meta" id="meta" aria-live="polite"></p>
   <div class="card" id="loading"><p>Loading…</p></div>
-  <div class="card hidden" id="signedOut"><h2>Sign in</h2><p class="lead">For the coordination team. Sign in with your work email; a sign-in link is sent to it.</p><div id="signin"></div></div>
-  <div class="card hidden" id="noAccess" role="status"><h2>No access with this account</h2><p>This page is open to the coordination team only.</p></div>
+  <div class="card hidden" id="signedOut"><h2>Sign in</h2><p class="lead">For the coordination team and Unity in Health. Sign in with your work email; a sign-in link is sent to it.</p><div id="signin"></div></div>
+  <div class="card hidden" id="noAccess" role="status"><h2>No access with this account</h2><p>This page is open to the coordination team and to Unity in Health's focal point.</p></div>
   <div class="card hidden" id="failed" role="alert"><h2>The school links could not be loaded</h2><p id="failMsg">Check the connection and reload the page.</p></div>
   <div id="app" class="hidden">
     <div class="kpis" id="kpis"></div>
+    <section class="card" aria-labelledby="hC" id="secC">
+      <h2 id="hC">Confirmed answers and corrections</h2>
+      <p class="note" style="margin:0" id="cNote">The location each school sent. If a pin is in the wrong place, choose Correct this entry: the school's own answer is kept, and the public map changes only after the coordination team has checked the correction.</p>
+      <div class="tools" role="group" aria-label="Show answers">
+        <button class="chip" data-c="all" aria-pressed="true">All confirmed</button>
+        <button class="chip" data-c="wait" aria-pressed="false">Corrections to check</button>
+        <button class="chip" data-c="map" aria-pressed="false">Not yet on the public map</button>
+        <input class="search" id="cq" type="search" placeholder="Search school, palika or district">
+      </div>
+      <div class="scroll"><table><thead><tr><th>School</th><th>Location sent</th><th>Correction</th><th>Public map</th><th></th></tr></thead><tbody id="cRows"></tbody></table></div>
+    </section>
     <section class="card" aria-labelledby="hS">
       <h2 id="hS">School links by district</h2>
       <p class="note" style="margin:0">One link per school, shared by Unity in Health with the school health nurses. Confirmed schools turn green on the status page.</p>
@@ -92,6 +121,18 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
     </section>
   </div>
 </main>
+<dialog class="fix" id="fixD" aria-labelledby="fixH"><form method="dialog" class="in" id="fixF">
+  <h2 id="fixH">Correct this entry</h2>
+  <p class="note" style="margin:0" id="fixS"></p>
+  <div class="map" id="fixMap" role="application" aria-label="Map: drag the pin to the school"></div>
+  <p class="ll" id="fixLL" style="margin:0"></p>
+  <div class="row2"><div><label for="fixP">Official school phone</label><input id="fixP" inputmode="tel" autocomplete="off"></div>
+  <div><label>Sent by the school</label><p class="ll" id="fixOld" style="margin:6px 0 0"></p></div></div>
+  <div><label for="fixW">Reason for the correction</label><textarea id="fixW" maxlength="300" placeholder="For example: the nurse placed the pin at the health post; the school is about 2 km north, beside the ward office."></textarea></div>
+  <p class="msg" id="fixM" role="status"></p>
+  <div class="foot"><button type="button" class="btn ghost" id="fixX">Cancel</button><button type="button" class="btn" id="fixOk">Save correction</button></div>
+</form></dialog>
+<script src="assets/vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
 <script src="assets/fb-config.js"></script>
 <script src="review-current-v51/fb-config.js"></script>
@@ -103,7 +144,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 "use strict";
 var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
 var SITE=location.origin, SCHOOL=SITE+"/form/school.html?s=";
-var data=null, sView="all", sOpen={}, started=false, timer=null;
+var data=null, shn=null, sView="all", cView="all", sOpen={}, started=false, timer=null, fixing=null, fmap=null, fpin=null, armed=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function show(id){["loading","signedOut","noAccess","failed","app"].forEach(function(k){$(k).classList.toggle("hidden",k!==id);});}
@@ -122,8 +163,10 @@ async function schools(){
 }
 function npt(ts){if(!ts)return "";return new Date(ts).toLocaleString("en-GB",{timeZone:"Asia/Kathmandu",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" NPT";}
 async function load(){
-  /* the read of directory_validation is the access check: only the coordination team may read it (Firestore rules) */
-  var r=await Promise.all([all("directory_validation",true),all("shn_status",false),schools()]);
+  /* 8 Dec 2026: the server decides who may open this page (/shn/list): the system owner and Unity in Health's
+     focal point or coordinator with a School Health Nurse card. */
+  var r=await Promise.all([AccessAPI.call("/shn/list"),all("shn_status",false),schools()]);
+  shn=r[0];
   var st={},S=r[2];
   r[1].forEach(function(x){st[x._id]=x.at;});
   data={schools:Object.keys(S).map(function(k){return {id:k,name:S[k].n,palika:S[k].p,district:S[k].d,at:st[k]||""};}).sort(function(a,b){return (a.district+a.palika+a.name).localeCompare(b.district+b.palika+b.name);}),at:new Date()};
@@ -138,6 +181,9 @@ function render(){
   var sc=data.schools, conf=sc.filter(function(s){return s.at;}).length, dists={};sc.forEach(function(s){dists[s.district]=1;});
   var k=[["Schools confirmed",conf,"of "+sc.length+" school links","#7C3781"],["Not yet confirmed",sc.length-conf,"links still open","#B7791F"],
     ["Districts",Object.keys(dists).length,"with School Health Nurse schools","#41B7B2"]];
+  var rows=(shn&&shn.rows)||[], wait=rows.filter(function(x){return x.correction&&x.correction.state==="pending";}).length;
+  k.push(shn&&shn.can.publish?["Corrections to check",wait,"waiting before the public map changes","#CF5C4E"]:["Corrections sent",rows.filter(function(x){return x.correction;}).length,wait+" waiting for the coordination team's check","#CF5C4E"]);
+  renderC();
   $("kpis").innerHTML=k.map(function(x){return '<div class="kpi" style="--c:'+x[3]+'"><span class="n">'+x[1]+'</span><span class="l">'+esc(x[0])+'</span><span class="s">'+esc(x[2])+'</span></div>';}).join("");
   var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="all"||(sView==="yes")===!!s.at)&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
   // Adib 3 Dec 2026: schools grouped by district, each group can be expanded or collapsed (closed by default;
@@ -152,10 +198,66 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-cs]"),function(b){b.onclick=function(){copy(SCHOOL+b.getAttribute("data-cs"),b);};});
   $("meta").textContent="Updated "+data.at.toLocaleTimeString("en-GB",{timeZone:"Asia/Kathmandu",hour:"2-digit",minute:"2-digit"})+" NPT · refreshes every minute";
 }
+function where(id){var S=(data.schools||[]).filter(function(s){return s.id===id;})[0];return S||{name:id,palika:"",district:""};}
+function ll(o){return o?Number(o.lat).toFixed(5)+", "+Number(o.lon).toFixed(5):"";}
+function renderC(){
+  var rows=(shn&&shn.rows)||[], q=($("cq").value||"").toLowerCase(), owner=shn&&shn.can.publish;
+  var R=rows.filter(function(x){var s=where(x.school),c=x.correction;
+    if(cView==="wait"&&!(c&&c.state==="pending"))return false;
+    if(cView==="map"&&x.published)return false;
+    return !q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0;});
+  $("cRows").innerHTML=!R.length?'<tr><td colspan="5" class="note">'+(rows.length?"Nothing matches.":"No school has confirmed yet.")+'</td></tr>':R.map(function(x){
+    var s=where(x.school),n=x.nurse,c=x.correction,p=x.published,acts=[];
+    acts.push('<button class="btn ghost" data-fix="'+esc(x.school)+'">Correct this entry</button>');
+    if(owner&&c&&c.state==="pending")acts.push('<button class="btn" data-pub="correction" data-sch="'+esc(x.school)+'" data-r="'+c.revision+'">Publish correction</button>');
+    else if(owner&&!p)acts.push('<button class="btn" data-pub="nurse" data-sch="'+esc(x.school)+'">Publish school\'s pin</button>');
+    return '<tr><td class="nm">'+esc(s.name)+'<div class="ll">'+esc(s.palika)+(s.palika?", ":"")+esc(s.district)+' · confirmed '+esc(npt(x.confirmedAt))+'</div></td>'+
+      '<td class="sub"><span class="ll">'+esc(ll(n))+'</span><div class="ll">'+(n.gps?"phone GPS":n.moved?"pin moved by hand":"pin not moved")+' · '+esc(n.phone)+(n.publish?"":" (number not for publishing)")+'</div></td>'+
+      '<td class="sub">'+(c?'<span class="tag '+(c.state==="pending"?"t-wait":"t-pub")+'">'+(c.state==="pending"?"Waiting for check":"Published")+'</span> <span class="ll">'+esc(ll(c))+(c.phone?" · "+esc(c.phone):"")+'</span><div class="why">'+esc(c.note)+'</div><div class="ll">'+esc(npt(c.at))+(c.by&&c.by.email?" · "+esc(c.by.email):"")+'</div>':'<span class="ll">No correction</span>')+'</td>'+
+      '<td class="sub">'+(p?'<span class="tag t-pub">On the map</span><div class="ll">'+(p.source==="correction"?"corrected location":"school's own pin")+' · '+esc(npt(p.at))+'</div>':'<span class="tag t-no">Approximate pin</span>')+'</td>'+
+      '<td class="act">'+acts.join("")+'</td></tr>';}).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-fix]"),function(b){b.onclick=function(){openFix(b.getAttribute("data-fix"));};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pub]"),function(b){b.onclick=function(){pub(b);};});
+}
+async function pub(b){
+  var key=b.getAttribute("data-pub")+b.getAttribute("data-sch");
+  if(armed!==key){armed=key;var row=((shn&&shn.rows)||[]).filter(function(r){return r.school===b.getAttribute("data-sch");})[0],src=row&&(b.getAttribute("data-pub")==="correction"?row.correction:row.nurse);
+    b.textContent="Confirm: publish"+(src?" "+ll(src)+(row.nurse.publish&&(src.phone||row.nurse.phone)?" · "+(src.phone||row.nurse.phone):""):"");setTimeout(function(){if(armed===key){armed=null;renderC();}},6000);return;}
+  armed=null;b.disabled=true;b.textContent="Publishing…";
+  var src=b.getAttribute("data-pub");
+  try{await AccessAPI.call("/shn/publish",{body:{protocol:"shn-publish/1",school:b.getAttribute("data-sch"),source:src,revision:src==="correction"?+b.getAttribute("data-r"):null}});await load();}
+  catch(e){b.disabled=false;b.textContent=e.status===409?"Changed: reload":"Not published, try again";}
+}
+function openFix(id){
+  var x=((shn&&shn.rows)||[]).filter(function(r){return r.school===id;})[0];if(!x)return;
+  var s=where(id),cur=x.correction||x.nurse;fixing=x;
+  $("fixH").textContent="Correct this entry: "+s.name;
+  $("fixS").textContent=(s.palika?s.palika+", ":"")+s.district+". Drag the pin to the school, check the phone number and write why the location is changed.";
+  $("fixOld").textContent=ll(x.nurse)+" · "+x.nurse.phone;
+  $("fixP").value=(x.correction&&x.correction.phone)||x.nurse.phone||"";$("fixW").value="";$("fixM").textContent="";$("fixOk").disabled=false;
+  var D=$("fixD");if(D.showModal)D.showModal();else D.setAttribute("open","");
+  if(!fmap){fmap=L.map("fixMap");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(fmap);
+    fpin=L.marker([cur.lat,cur.lon],{draggable:true,autoPan:true}).addTo(fmap);fpin.on("drag dragend",function(){$("fixLL").textContent="New location: "+ll({lat:fpin.getLatLng().lat,lon:fpin.getLatLng().lng});});
+    fmap.on("click",function(e){fpin.setLatLng(e.latlng);fpin.fire("dragend");});}
+  fpin.setLatLng([cur.lat,cur.lon]);fmap.setView([cur.lat,cur.lon],16);setTimeout(function(){fmap.invalidateSize();},60);
+  $("fixLL").textContent="Pin now: "+ll(cur);
+}
+async function saveFix(){
+  var x=fixing,w=($("fixW").value||"").trim(),ph=($("fixP").value||"").trim(),g=fpin.getLatLng();
+  if(w.length<5){$("fixM").textContent="Write the reason in a few words.";$("fixM").style.color="#B3261E";return;}
+  $("fixOk").disabled=true;$("fixM").style.color="";$("fixM").textContent="Saving…";
+  try{
+    await AccessAPI.call("/shn/correct",{body:{protocol:"shn-correct/1",school:x.school,revision:(x.correction?x.correction.revision:0)+1,lat:+g.lat.toFixed(6),lon:+g.lng.toFixed(6),phone:ph&&ph!==x.nurse.phone?ph:null,note:w}});
+    $("fixD").close();await load();
+  }catch(e){$("fixOk").disabled=false;$("fixM").style.color="#B3261E";
+    $("fixM").textContent=e.status===409?"Someone corrected this school a moment ago. Close, reload and check again.":e.status===400?"Check the phone number (digits only) and the reason, then try again.":"Not saved. Check the connection and try again.";}
+}
 function csv(name,head,rows){var t=[head].concat(rows).map(function(r){return r.map(function(c){c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",");}).join("\r\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));a.download=name;a.click();}
 function wire(){
-  $("sq").oninput=render;
+  $("sq").oninput=render;$("cq").oninput=renderC;
+  $("fixX").onclick=function(){$("fixD").close();};$("fixOk").onclick=saveFix;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(b){b.onclick=function(){cView=b.getAttribute("data-c");Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(x){x.setAttribute("aria-pressed",String(x===b));});renderC();};});
   $("sOpen").onclick=function(){data.schools.forEach(function(s){sOpen[s.district]=true;});render();};
   $("sClose").onclick=function(){sOpen={};render();};
   Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){sView=b.getAttribute("data-s");Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});

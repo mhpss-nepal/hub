@@ -124,7 +124,7 @@ class DashMenu(unittest.TestCase):
         frame = read("assets/l2-frame.js")
         self.assertIn("adminNode:parent.ownerDocument.getElementById('adminNav')", read("assets/instrument-homes.js"))
         self.assertIn("adm.hidden = !isAdmin;", frame)
-        self.assertIn("isAdmin = false; paint(); adm.hidden = true;", frame)
+        self.assertIn("isAdmin = false; cardForms = []; paint(); adm.hidden = true;", frame)   # 8 Dec 2026: card forms reset on sign-out
 
     def test_e_direct_links_of_parked_and_archive_items_still_resolve(self):
         homes = read("assets/instrument-homes.js")
