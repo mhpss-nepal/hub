@@ -3,8 +3,9 @@
 
 Source of the rules: `Nepali Translation Reference/Nepali Translation Lessons - Proofreading
 Rounds to 21Nov2026.md` (sections 3-5: CMC-Nepal clinical reviewer, forms round 1, 20-21 Nov
-2026, and IEC Chapter 1 SAFETY rows, 15 Nov 2026). The rules are candidates from one reviewer,
-so this script lists deviations; it does not rewrite anything.
+2026, and IEC Chapter 1 SAFETY rows, 15 Nov 2026) and `Nepali Translation Lessons - IEC Review
+Rounds to 7Dec2026.docx` (section 3: series terms and punctuation decided by the Nepali clinical
+reviewer on 6 Dec 2026, reference status). This script lists deviations; it does not rewrite anything.
 
   python3 tools/nepali-lessons-check.py            # report; exit 1 if a blocking rule fails
   python3 tools/nepali-lessons-check.py --all      # also list the advisory notes
@@ -18,10 +19,13 @@ Blocking (exit 1):
   B4 a short answer option says होइन where the reviewer answered with the verb (lesson 1)
   B5 an English full sentence whose Nepali does not end with the danda, ? or !
   B6 English words left in the Nepali (other than acronyms, names and codes kept on purpose)
+  B8 a Latin full stop ends a Nepali sentence (use the danda ।; clinical reviewer, IEC round 2)
   B7 one English term, one Nepali term across the system (service point, Referral Directory, field
      forms, red flag), so the menu, the forms and the dashboards say the same thing
 Advisory (listed with --all):
   A1 open term conflicts the approvers still have to decide (responder; device उपकरण / फारम)
+  A3 no space before । or ? (reference rule of 6 Dec 2026: always a space; a non-breaking space
+     in layouts). Listed, not blocking, until the existing strings are converted
   A2 a long English sentence (11+ words) drafted much shorter than the English (lesson: 52% of
      long sentences were rewritten, usually longer)
 """
@@ -54,6 +58,16 @@ TERMS = [
     (r"\bfunding partner", "कोष साझेदार", "आर्थिक साझेदार"),
     (r"\bfunding partner", "दाता साझेदार", "आर्थिक साझेदार"),
     (r"\bpin\b", "पिन", "स्थान चिन्ह"),
+    # series terms decided by the Nepali clinical reviewer, 6 Dec 2026 (reference; lessons of 7 Dec, section 3)
+    (r"\bdistressing experience", "नराम्रो घटना", "पीडादायी अनुभव"),
+    (r"\bdistressing experience", "दुःखद अनुभव", "पीडादायी अनुभव"),
+    (r"\bdistressing experience", "अप्ठ्यारो परिस्थिति", "पीडादायी अनुभव"),
+    (r"\bmissing (persons?|people|relatives?|family|loved)", "हराएको", "बेपत्ता"),
+    (r"\bgrie(f|ving)", "दुःख", "शोक"),
+    (r"\bcommon reactions?", "स्वाभाविक प्रतिक्रिया", "सामान्य प्रतिक्रिया"),
+    (r"\bhealth talk", "स्वास्थ्य कुराकानी", "स्वास्थ्यसम्बन्धी छलफल"),
+    (r"^what (can )?helps?\b", "केले सहयोग गर्छ", "कस्तो कुराले सहयोग गर्न सक्छ"),
+    (r"^what (can )?helps?\b", "के गर्दा सहयोग पुग्छ", "कस्तो कुराले सहयोग गर्न सक्छ"),
 ]
 # one term across the system (29 Nov 2026 review)
 CONSISTENT = [
@@ -137,6 +151,11 @@ for k in SCOPE:
     if re.search(r"[.?!]$", plain_en) and not plain_en.endswith(("e.g.", "etc.", "…")) and len(plain_en.split()) >= 4:
         if not re.search(r"[।?!॥.]\s*[\"”’)]*$", plain_ne):
             blocking.append(("B5", k, "sentence without end punctuation: …%s" % plain_ne[-30:]))
+    no_abbr = re.sub(r"(?<![\u0900-\u097F])(वि\.\s?सं|ई\.\s?सं|कि\.\s?मी|पृ|डा|नं|प्रा|मि|ई)\.", " ", plain_ne)  # Nepali abbreviations keep their dot
+    if re.search(r"[\u0900-\u097F]\s*\.(?:\s|$|[\"”’)])", no_abbr):
+        blocking.append(("B8", k, "Latin full stop in Nepali; use ।: …%s" % plain_ne[-30:]))
+    if re.search(r"[\u0900-\u097F\)][।?]", plain_ne):
+        advisory.append(("A3", k, "no space before । or ?: …%s" % plain_ne[-30:]))
     for w in latin_words(ne):
         if w not in ALLOWED and w.lower() not in TECH and not re.fullmatch(r"[A-Z]{1,3}|[A-Z]+-?\d*|v\d*|r\d+", w):
             blocking.append(("B6", k, "English word left in Nepali: %s" % w))
