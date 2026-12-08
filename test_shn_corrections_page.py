@@ -39,5 +39,16 @@ class Menu(unittest.TestCase):
         self.assertIn("isAdmin = false; cardForms = []; paint();",FRAME)   # review 8 Dec: reset on sign-out
 
 
+class Withdraw(unittest.TestCase):
+    """8 Dec 2026 (owner decision 13:49): Unity in Health may withdraw a school and restore it."""
+    def test_withdraw_and_restore(self):
+        for x in ('"/shn/withdraw"','protocol:"shn-withdraw/1"','data-ws=','data-rs=','"Confirm: restore"','id="outD"','data-s="out"'):
+            self.assertIn(x,P)
+        self.assertIn("if(w.length<5)",P)
+    def test_counts_leave_withdrawn_out(self):
+        self.assertIn("act=sc.filter(function(s){return !s.out;})",P)
+        self.assertIn('"Withdrawn",sc.length-act.length',P)
+
+
 if __name__=="__main__":
     unittest.main()
