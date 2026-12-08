@@ -56,6 +56,7 @@ th{font-size:13px !important}
 /* Specificity is raised on purpose: page rules such as .l2x .rd-card .meta
    carry !important and would otherwise win. */
 html body .fx-short.fx-short.fx-short.fx-short{text-align:left !important}
+html body .fx-long.fx-long.fx-long.fx-long{text-align:justify !important;hyphens:none;-webkit-hyphens:none}
 
 /* Group heads (district names) and the line under the page title. */
 .l2x table.rd-heat tr.dist td,
