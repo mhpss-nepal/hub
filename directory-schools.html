@@ -61,6 +61,7 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu
 .pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pg{display:block;border:1px solid var(--line);border-left:5px solid var(--c,var(--teal));border-radius:12px;padding:10px 12px;text-decoration:none;color:var(--ink)}
 .pg b{display:block;color:var(--deep)}.pg span{font-size:13.5px;color:var(--muted)}
+.t-out{background:#EEF1F4;color:#4A5A66;border:1px dashed #9AA8AD}tr.out td.nm{color:#6A7A84;text-decoration:line-through}
 .t-wait{background:#FDECEA;color:#B3261E}.t-pub{background:#E3F2F1;color:#0E6E69}
 td.act .btn{white-space:nowrap}
 .ll{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--muted)}
@@ -108,11 +109,12 @@ dialog.fix::backdrop{background:rgba(10,36,45,.35)}
     </section>
     <section class="card" aria-labelledby="hS">
       <h2 id="hS">School links by district</h2>
-      <p class="note" style="margin:0">One link per school, shared by Unity in Health with the school health nurses. Confirmed schools turn green on the status page.</p>
+      <p class="note" style="margin:0">One link per school, shared by Unity in Health with the school health nurses. A school whose nurse is not taking part can be withdrawn: its link then shows a short notice and the school leaves the progress page and the public map. Restore brings it back.</p>
       <div class="tools" role="group" aria-label="Show">
         <button class="chip" data-s="all" aria-pressed="true">All schools</button>
         <button class="chip" data-s="no" aria-pressed="false">Not yet confirmed</button>
         <button class="chip" data-s="yes" aria-pressed="false">Confirmed</button>
+        <button class="chip" data-s="out" aria-pressed="false">Withdrawn</button>
         <input class="search" id="sq" type="search" placeholder="Search school, palika or district">
       </div>
       <div class="tools" style="margin-top:0"><button class="btn ghost" id="sOpen">Expand all</button><button class="btn ghost" id="sClose">Collapse all</button></div>
@@ -132,6 +134,13 @@ dialog.fix::backdrop{background:rgba(10,36,45,.35)}
   <p class="msg" id="fixM" role="status"></p>
   <div class="foot"><button type="button" class="btn ghost" id="fixX">Cancel</button><button type="button" class="btn" id="fixOk">Save correction</button></div>
 </form></dialog>
+<dialog class="fix" id="outD" aria-labelledby="outH"><form method="dialog" class="in">
+  <h2 id="outH">Withdraw this school</h2>
+  <p class="note" style="margin:0" id="outS"></p>
+  <div><label for="outW">Reason</label><textarea id="outW" maxlength="300" placeholder="For example: the school health nurse did not attend the October training."></textarea></div>
+  <p class="msg" id="outM" role="status"></p>
+  <div class="foot"><button type="button" class="btn ghost" id="outX">Cancel</button><button type="button" class="btn" id="outOk">Withdraw school</button></div>
+</form></dialog>
 <script src="assets/vendor/leaflet-1.9.4/leaflet.js"></script>
 <script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
 <script src="assets/fb-config.js"></script>
@@ -144,7 +153,7 @@ dialog.fix::backdrop{background:rgba(10,36,45,.35)}
 "use strict";
 var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
 var SITE=location.origin, SCHOOL=SITE+"/form/school.html?s=";
-var data=null, shn=null, sView="all", cView="all", sOpen={}, started=false, timer=null, fixing=null, fmap=null, fpin=null, armed=null;
+var outing=null, data=null, shn=null, sView="all", cView="all", sOpen={}, started=false, timer=null, fixing=null, fmap=null, fpin=null, armed=null;
 function $(i){return document.getElementById(i);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function show(id){["loading","signedOut","noAccess","failed","app"].forEach(function(k){$(k).classList.toggle("hidden",k!==id);});}
@@ -169,7 +178,8 @@ async function load(){
   shn=r[0];
   var st={},S=r[2];
   r[1].forEach(function(x){st[x._id]=x.at;});
-  data={schools:Object.keys(S).map(function(k){return {id:k,name:S[k].n,palika:S[k].p,district:S[k].d,at:st[k]||""};}).sort(function(a,b){return (a.district+a.palika+a.name).localeCompare(b.district+b.palika+b.name);}),at:new Date()};
+  var OUT=(shn&&shn.withdrawn)||{};
+  data={schools:Object.keys(S).map(function(k){return {id:k,name:S[k].n,palika:S[k].p,district:S[k].d,at:st[k]||"",out:OUT[k]||null};}).sort(function(a,b){return (a.district+a.palika+a.name).localeCompare(b.district+b.palika+b.name);}),at:new Date()};
   render();
 }
 function copy(text,btn){
@@ -178,24 +188,29 @@ function copy(text,btn){
 }
 function render(){
   if(!data)return;
-  var sc=data.schools, conf=sc.filter(function(s){return s.at;}).length, dists={};sc.forEach(function(s){dists[s.district]=1;});
-  var k=[["Schools confirmed",conf,"of "+sc.length+" school links","#7C3781"],["Not yet confirmed",sc.length-conf,"links still open","#B7791F"],
-    ["Districts",Object.keys(dists).length,"with School Health Nurse schools","#41B7B2"]];
+  /* 8 Dec 2026: withdrawn schools are left out of the counts (they are listed under the Withdrawn filter) */
+  var sc=data.schools, act=sc.filter(function(s){return !s.out;}), conf=act.filter(function(s){return s.at;}).length;
+  var k=[["Schools confirmed",conf,"of "+act.length+" schools on the list","#7C3781"],["Not yet confirmed",act.length-conf,"links still open","#B7791F"],
+    ["Withdrawn",sc.length-act.length,"taken off the list, can be restored","#5B6B75"]];
   var rows=(shn&&shn.rows)||[], wait=rows.filter(function(x){return x.correction&&x.correction.state==="pending";}).length;
   k.push(shn&&shn.can.publish?["Corrections to check",wait,"waiting before the public map changes","#CF5C4E"]:["Corrections sent",rows.filter(function(x){return x.correction;}).length,wait+" waiting for the coordination team's check","#CF5C4E"]);
   renderC();
   $("kpis").innerHTML=k.map(function(x){return '<div class="kpi" style="--c:'+x[3]+'"><span class="n">'+x[1]+'</span><span class="l">'+esc(x[0])+'</span><span class="s">'+esc(x[2])+'</span></div>';}).join("");
-  var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="all"||(sView==="yes")===!!s.at)&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
+  var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="out"?!!s.out:(!s.out&&(sView==="all"||(sView==="yes")===!!s.at)))&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
   // Adib 3 Dec 2026: schools grouped by district, each group can be expanded or collapsed (closed by default;
   // a search opens the groups that match). The open/closed state is kept across the minute refresh.
   var D={};sc.forEach(function(s){(D[s.district]=D[s.district]||{all:[],show:[]}).all.push(s);});S.forEach(function(s){D[s.district].show.push(s);});
   var names=Object.keys(D).sort();
   $("sGroups").innerHTML=!sc.length?'<p class="note">The school list could not be read; open the status page below.</p>':
-    names.filter(function(d){return D[d].show.length;}).map(function(d){var g=D[d],cf=g.all.filter(function(s){return s.at;}).length,isOpen=q?true:!!sOpen[d];
-      return '<details class="dg" data-d="'+esc(d)+'"'+(isOpen?' open':'')+'><summary>'+esc(d)+'<span class="cnt">'+cf+' of '+g.all.length+' confirmed'+(q||sView!=="all"?' · '+g.show.length+' shown':'')+'</span><span class="bar"><i style="width:'+Math.round(100*cf/g.all.length)+'%"></i></span></summary>'+
-      '<div class="scroll"><table><thead><tr><th>School</th><th>Palika</th><th>Status</th><th></th></tr></thead><tbody>'+g.show.map(function(s){return '<tr><td class="nm">'+esc(s.name)+'</td><td class="sub">'+esc(s.palika)+'</td><td>'+(s.at?'<span class="tag t-yes">Confirmed '+esc(npt(s.at))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td class="act"><button class="btn" data-cs="'+esc(s.id)+'">Copy link</button></td></tr>';}).join("")+'</tbody></table></div></details>';}).join("")||'<p class="note">No school matches.</p>';
+    names.filter(function(d){return D[d].show.length;}).map(function(d){var g=D[d],ga=g.all.filter(function(s){return !s.out;}),cf=ga.filter(function(s){return s.at;}).length,isOpen=q?true:!!sOpen[d];
+      return '<details class="dg" data-d="'+esc(d)+'"'+(isOpen?' open':'')+'><summary>'+esc(d)+'<span class="cnt">'+cf+' of '+ga.length+' confirmed'+(q||sView!=="all"?' · '+g.show.length+' shown':'')+'</span><span class="bar"><i style="width:'+(ga.length?Math.round(100*cf/ga.length):0)+'%"></i></span></summary>'+
+      '<div class="scroll"><table><thead><tr><th>School</th><th>Palika</th><th>Status</th><th></th></tr></thead><tbody>'+g.show.map(function(s){var can=shn&&shn.can&&shn.can.withdraw;
+        if(s.out)return '<tr class="out"><td class="nm">'+esc(s.name)+'</td><td class="sub">'+esc(s.palika)+'</td><td><span class="tag t-out">Withdrawn '+esc(npt(s.out.at))+'</span><div class="why">'+esc(s.out.note||"")+'</div>'+(s.out.by&&s.out.by.email?'<div class="ll">'+esc(s.out.by.email)+'</div>':'')+'</td><td class="act">'+(can?'<button class="btn ghost" data-rs="'+esc(s.id)+'">Restore</button>':'')+'</td></tr>';
+        return '<tr><td class="nm">'+esc(s.name)+'</td><td class="sub">'+esc(s.palika)+'</td><td>'+(s.at?'<span class="tag t-yes">Confirmed '+esc(npt(s.at))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td class="act"><button class="btn" data-cs="'+esc(s.id)+'">Copy link</button>'+(can?'<button class="btn ghost" data-ws="'+esc(s.id)+'">Withdraw</button>':'')+'</td></tr>';}).join("")+'</tbody></table></div></details>';}).join("")||'<p class="note">No school matches.</p>';
   Array.prototype.forEach.call(document.querySelectorAll(".dg"),function(x){x.addEventListener("toggle",function(){if(!q)sOpen[x.getAttribute("data-d")]=x.open;});});
   Array.prototype.forEach.call(document.querySelectorAll("[data-cs]"),function(b){b.onclick=function(){copy(SCHOOL+b.getAttribute("data-cs"),b);};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-ws]"),function(b){b.onclick=function(){openOut(b.getAttribute("data-ws"));};});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-rs]"),function(b){b.onclick=function(){restore(b);};});
   $("meta").textContent="Updated "+data.at.toLocaleTimeString("en-GB",{timeZone:"Asia/Kathmandu",hour:"2-digit",minute:"2-digit"})+" NPT · refreshes every minute";
 }
 function where(id){var S=(data.schools||[]).filter(function(s){return s.id===id;})[0];return S||{name:id,palika:"",district:""};}
@@ -252,16 +267,32 @@ async function saveFix(){
   }catch(e){$("fixOk").disabled=false;$("fixM").style.color="#B3261E";
     $("fixM").textContent=e.status===409?"Someone corrected this school a moment ago. Close, reload and check again.":e.status===400?"Check the phone number (digits only) and the reason, then try again.":"Not saved. Check the connection and try again.";}
 }
+function openOut(id){var s=where(id);outing=id;$("outH").textContent="Withdraw "+s.name;
+  $("outS").textContent=(s.palika?s.palika+", ":"")+s.district+". The school's link will show a short notice, and the school leaves the progress page and the public map. You can restore it at any time.";
+  $("outW").value="";$("outM").textContent="";$("outOk").disabled=false;var D=$("outD");if(D.showModal)D.showModal();else D.setAttribute("open","");}
+async function saveOut(){var w=($("outW").value||"").trim();
+  if(w.length<5){$("outM").textContent="Write the reason in a few words.";$("outM").style.color="#B3261E";return;}
+  $("outOk").disabled=true;$("outM").style.color="";$("outM").textContent="Saving…";
+  try{await AccessAPI.call("/shn/withdraw",{body:{protocol:"shn-withdraw/1",school:outing,withdrawn:true,note:w}});}
+  catch(e){$("outOk").disabled=false;$("outM").style.color="#B3261E";$("outM").textContent=e.status===409?"This school is already withdrawn. Close and reload.":"Not saved. Check the connection and try again.";return;}
+  $("outD").close();try{await load();}catch(e){$("meta").textContent="Withdrawn. Reload the page to see the list.";}}
+async function restore(b){var id=b.getAttribute("data-rs");
+  if(armed!=="rs"+id){armed="rs"+id;b.textContent="Confirm: restore";setTimeout(function(){if(armed==="rs"+id){armed=null;render();}},6000);return;}
+  armed=null;b.disabled=true;b.textContent="Restoring…";
+  try{await AccessAPI.call("/shn/withdraw",{body:{protocol:"shn-withdraw/1",school:id,withdrawn:false,note:"Restored to the list"}});}
+  catch(e){b.disabled=false;b.textContent=e.status===409?"Already on the list: reload":"Not restored, try again";return;}
+  try{await load();}catch(e){b.textContent="Restored: reload the page";}}
 function csv(name,head,rows){var t=[head].concat(rows).map(function(r){return r.map(function(c){c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",");}).join("\r\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));a.download=name;a.click();}
 function wire(){
   $("sq").oninput=render;$("cq").oninput=renderC;
   $("fixX").onclick=function(){$("fixD").close();};$("fixOk").onclick=saveFix;
+  $("outX").onclick=function(){$("outD").close();};$("outOk").onclick=saveOut;
   Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(b){b.onclick=function(){cView=b.getAttribute("data-c");Array.prototype.forEach.call(document.querySelectorAll("[data-c]"),function(x){x.setAttribute("aria-pressed",String(x===b));});renderC();};});
   $("sOpen").onclick=function(){data.schools.forEach(function(s){sOpen[s.district]=true;});render();};
   $("sClose").onclick=function(){sOpen={};render();};
   Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){sView=b.getAttribute("data-s");Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});
-  $("dlS").onclick=function(){csv("Service Directory school links.csv",["School","Palika","District","Confirmed","Link"],data.schools.map(function(s){return [s.name,s.palika,s.district,npt(s.at),SCHOOL+s.id];}));};
+  $("dlS").onclick=function(){csv("Service Directory school links.csv",["School","Palika","District","Confirmed","Withdrawn","Link"],data.schools.map(function(s){return [s.name,s.palika,s.district,npt(s.at),s.out?npt(s.out.at):"",SCHOOL+s.id];}));};
 }
 async function start(){
   started=true;show("loading");$("statusPage").href=SITE+"/form/school-status.html?view=progress";
