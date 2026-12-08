@@ -52,9 +52,12 @@ class DashMenu(unittest.TestCase):
     def test_a_menu_order_is_the_agreed_one(self):
         groups = [(g["title"], g["items"]) for g in self.d["admin_main"]["groups"]]
         # 5 Dec 2026 (owner decision): Overview for coordination leads first in Reports
+        # 8 Dec 2026 (owner decision): Service Directory = Directory, Partner confirmations, School Health Nurses,
+        # one page each; every form sits in a "Forms" group of its own beside Reports, Service Directory and Events
         self.assertEqual(groups, [("Reports", ["overview", "5ws", "training", "grief"]),
-                                  ("Service Directory", ["dir-links", "directory", "dir-shn", "dir-pages"]),
-                                  ("Events", ["msp-tot"])])
+                                  ("Service Directory", ["directory", "dir-links", "dir-shn"]),
+                                  ("Events", ["msp-tot"]),
+                                  ("Forms", ["all-forms"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits", "access-vis"])
         # 5 Dec 2026 (owner decision): Sample Data left the menu
         self.assertEqual(self.d["admin_main"]["arch"], ["baseline"])
@@ -145,42 +148,46 @@ class DashMenu(unittest.TestCase):
                 self.assertEqual(self.items[k]["name"], name, k)
 
     def test_service_directory_group_and_its_anchors(self):
+        # 8 Dec 2026 (owner decision): one menu item, one page. Before, three items opened directory-links.html
+        # at #hP / #hS / #hG, so every item showed partner links, schools and shortcuts together.
         items = [i for i in self.d["registry"] if i["group"] == "directory"]
         self.assertEqual([(i["key"], i["order"]) for i in sorted(items, key=lambda i: i["order"])],
-                         [("dir-links", 10), ("directory", 20), ("dir-shn", 30), ("dir-pages", 40)])
+                         [("directory", 10), ("dir-links", 20), ("dir-shn", 30)])
+        hrefs = {"directory": "directory.html", "dir-links": "directory-links.html", "dir-shn": "directory-schools.html"}
+        for k, h in hrefs.items():
+            self.assertEqual(self.items[k]["href"], h, k)
+            self.assertFalse(self.items[k].get("hash"), k)
+            self.assertFalse(self.items[k].get("page"), k)
+            self.assertIn('data-l2-page="%s"' % k, read(h), h)
+        self.assertEqual(self.items["dir-links"]["name"], "Partner confirmations")
+        self.assertNotIn("dir-pages", self.items)
         self.assertTrue(self.items["dir-links"]["adminOnly"])
         self.assertTrue(self.items["dir-shn"]["adminOnly"])
-        self.assertTrue(self.items["dir-pages"]["adminOnly"])
         self.assertFalse(self.items["directory"].get("adminOnly"))
-        for admin, want in (("other", ["directory"]), ("admin", ["dir-links", "directory", "dir-shn", "dir-pages"])):
+        for admin, want in (("other", ["directory"]), ("admin", ["directory", "dir-links", "dir-shn"])):
             for mode in ("main", "frame"):
                 got = [g["items"] for g in self.d["%s_%s" % (admin, mode)]["groups"] if g["title"] == "Service Directory"]
                 self.assertEqual(got, [want], (admin, mode))
-        # the two anchors are ids that exist on the page they point to
+        # the Forms group: one page, administrators only
+        self.assertEqual((self.items["all-forms"]["group"], self.items["all-forms"]["href"]), ("forms", "all-forms.html"))
+        self.assertTrue(self.items["all-forms"]["adminOnly"])
+        self.assertIn('data-l2-page="all-forms"', read("all-forms.html"))
+        # old addresses of the shared page still land on the right page
         page = read("directory-links.html")
-        for key, hid in (("dir-links", "hP"), ("dir-shn", "hS"), ("dir-pages", "hG")):
-            self.assertEqual(self.items[key]["hash"], hid)
-            self.assertTrue(self.items[key]["href"].endswith("directory-links.html#" + hid), key)
-            self.assertIn('id="%s"' % hid, page, hid)
-        self.assertIn('data-l2-page="dir-links"', page)
-        # the current item follows the page and the #id (the frame asks the registry again on hashchange)
+        self.assertIn('if(location.hash==="#hS"){location.replace("directory-schools.html");return;}', page)
+        self.assertIn('if(location.hash==="#hG"){location.replace("all-forms.html");return;}', page)
         r = self.d["resolve"]
         self.assertEqual(r["dir-links|"], "dir-links")
-        self.assertEqual(r["dir-links|#hP"], "dir-links")
-        self.assertEqual(r["dir-links|#hS"], "dir-shn")
-        self.assertEqual(r["dir-links|#hG"], "dir-pages")
-        self.assertEqual(r["dir-links|#unknown"], "dir-links")
         self.assertEqual(r["directory|"], "directory")
         self.assertEqual(r["grief|#hS"], "grief")
         frame = read("assets/l2-frame.js")
         self.assertIn('addEventListener("hashchange"', frame)
-        self.assertIn("scrollIntoView", frame)
-        self.assertIn("scroll-margin-top", read("assets/dash-menu.css"))
-        # the renamed item keeps its Nepali label; the new names carry a Nepali machine draft since
-        # 4 Dec 2026 (nepali-menu-4des2026), so each has one English and one Nepali entry
+        # names: the renamed item drops its old Nepali line (English shows until a reviewed line is added);
+        # School Health Nurses and Directory keep one English and one Nepali entry
         t = read("assets/i18n-strings.js")
-        for k in ("dm.directory.t", "dm.dir-links.t", "dm.dir-links.s", "dm.dir-shn.t", "dm.dir-shn.s", "dm.dir-pages.t", "dm.dir-pages.s"):
-            self.assertGreaterEqual(len(re.findall(r'"%s":' % re.escape(k), t)), 1, k)
+        self.assertIn('"dm.dir-links.t": "Partner confirmations"', t)
+        self.assertEqual(len(re.findall(r'"dm\.dir-links\.t":', t)), 1)
+        self.assertEqual(len(re.findall(r'"dm\.dir-pages\.', t)), 0)
         self.assertEqual(len(re.findall(r'"dm\.dir-shn\.t":', t)), 2)
         self.assertEqual(len(re.findall(r'"dm\.directory\.t":', t)), 2)
 

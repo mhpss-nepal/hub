@@ -29,7 +29,9 @@
   var GROUPS = [
     { key: "reports",   name: "Reports",           i18n: "dm.grp.reports",   icon: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>' },
     { key: "directory", name: "Service Directory", i18n: "dm.grp.directory", icon: '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>' },
-    { key: "events",    name: "Events",            i18n: "dm.grp.events",    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>' }
+    { key: "events",    name: "Events",            i18n: "dm.grp.events",    icon: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>' },
+    /* 8 Dec 2026 (owner decision): every form in one place, a group of its own beside Reports, Service Directory and Events */
+    { key: "forms",     name: "Forms",             i18n: "dm.grp.forms",     icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>' }
   ];
   /* 5 Dec 2026 (owner request): each group opens and closes, like the Wakaf dashboard. What a person
      closed is remembered on this device; the group of the page that is open is always open. */
@@ -44,10 +46,12 @@
     { key: "5ws",           group: "reports",   order: 10, status: "menu",    name: "5Ws Reports",               blurb: "Activities by place and type",        tab: true, ownerOnly: true },
     { key: "training",      group: "reports",   order: 20, status: "menu",    name: "Training & orientation",    blurb: "Sessions and participants",           tab: true },
     { key: "grief",         group: "reports",   order: 30, status: "menu",    name: "Grief Mapping",             blurb: "By palika · totals only",         href: "grief.html" },
-    { key: "dir-links",     group: "directory", order: 10, status: "menu",    name: "Links per organisation",    blurb: "Confirmation link for each organisation", href: "directory-links.html#hP", hash: "hP", adminOnly: true, tkey: "dm.dir-links.t", skey: "dm.dir-links.s" },
-    { key: "directory",     group: "directory", order: 20, status: "menu",    name: "Directory",                 blurb: "Who offers what, by palika",          href: "directory.html", tkey: "dm.directory.t" },
-    { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-links.html#hS", hash: "hS", page: "dir-links", adminOnly: true, tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
-    { key: "dir-pages",     group: "directory", order: 40, status: "menu",    name: "All pages and forms",       blurb: "Public page, forms and school status", href: "directory-links.html#hG", hash: "hG", page: "dir-links", adminOnly: true, tkey: "dm.dir-pages.t", skey: "dm.dir-pages.s" },
+    /* 8 Dec 2026 (owner decision): one menu item, one page, one subject. Before, three items opened the same
+       page (directory-links.html#hP/#hS/#hG), so every item showed partner links, schools and shortcuts together. */
+    { key: "directory",     group: "directory", order: 10, status: "menu",    name: "Directory",                 blurb: "Who offers what, by palika",          href: "directory.html", tkey: "dm.directory.t" },
+    { key: "dir-links",     group: "directory", order: 20, status: "menu",    name: "Partner confirmations",     blurb: "Link and answers per organisation",   href: "directory-links.html", adminOnly: true, tkey: "dm.dir-links.t", skey: "dm.dir-links.s" },
+    { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-schools.html", adminOnly: true, tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
+    { key: "all-forms",     group: "forms",     order: 10, status: "menu",    name: "All forms",                 blurb: "Every form and public page",          href: "all-forms.html", adminOnly: true, tkey: "dm.all-forms.t", skey: "dm.all-forms.s" },
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
@@ -70,15 +74,16 @@
     "dm.grp.reports": "Reports",
     "dm.grp.directory": "Service Directory",
     "dm.grp.events": "Events",
+    "dm.grp.forms": "Forms",
     "dm.manage": "Manage",
     "dm.archive": "Archive",
     "dm.directory.t": "Directory",
-    "dm.dir-links.t": "Links per organisation",
-    "dm.dir-links.s": "Confirmation link for each organisation",
+    "dm.dir-links.t": "Partner confirmations",
+    "dm.dir-links.s": "Link and answers per organisation",
     "dm.dir-shn.t": "School Health Nurses",
     "dm.dir-shn.s": "School links and confirmation",
-    "dm.dir-pages.t": "All pages and forms",
-    "dm.dir-pages.s": "Public page, forms and school status",
+    "dm.all-forms.t": "All forms",
+    "dm.all-forms.s": "Every form and public page",
     "dm.hidden.only": "Hidden · only you"
   };
   /* English text for the new keys. Nepali is left out on purpose: the page
