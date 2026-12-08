@@ -169,7 +169,7 @@ header.top .sub{text-align:justify;hyphens:none}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css"></head>
 <body class="hub dashboard-selected l2-shell" data-l2-page="directory"><script src="assets/system-bar.js"></script><nav aria-label="Home navigation"><a data-home-link href="./" data-i18n="nav.dashHome">← Dashboard home</a></nav>
 <a class="skip" href="#dashboard-main" data-i18n="hubDash.skip">Skip to dashboard</a>
-<header class="top"><div><h1 data-i18n="rdd.h1">Service Directory</h1><div class="sub" data-i18n="rdd.sub">Which MHPSS services each palika has, and who provides them</div></div><span style="align-self:center;display:flex;gap:16px;flex-wrap:wrap"><a href="directory-links.html" style="font-weight:700;color:#1f6fb2;text-decoration:none;white-space:nowrap" data-i18n="hubDash.linksStatus">Links and status</a><a href="team.html" style="font-weight:700;color:#1f6fb2;text-decoration:none;white-space:nowrap" data-i18n="team.h1">Team and access</a></span></header>
+<header class="top"><div><h1 data-i18n="rdd.h1">Service Directory</h1><div class="sub" data-i18n="rdd.sub">Which MHPSS services each palika has, and who provides them</div></div></header>
 <!--NAV:rail hubindex-->
 <button class="l2-menu" type="button" aria-controls="layer2-sidebar" aria-expanded="false">☰ <span>Menu</span></button>
 <div class="l2-backdrop" hidden></div>
@@ -180,8 +180,7 @@ header.top .sub{text-align:justify;hyphens:none}
 </aside>
 <!--/NAV-->
 <main class="wrap wide l2x" id="dashboard-main">
-<p class="rd-status"><span class="chip warn" data-i18n="rdd.notConf">Not yet confirmed</span> <span data-i18n="rdd.status">First compilation, 19 November 2026, from two lists: the CMC-Nepal flood-response staff list and the EDCD mental health activity workbook. Each organisation confirms or corrects its own rows through its confirmation link. No staff names or phone numbers are shown on this page.</span></p>
-<p class="rd-status" id="confState" hidden></p>
+<p class="rd-status"><span class="chip warn" data-i18n="rdd.notConf">Not yet confirmed</span> <span data-i18n="rdd.status" hidden>First compilation, 19 November 2026, from two lists: the CMC-Nepal flood-response staff list and the EDCD mental health activity workbook. Each organisation confirms or corrects its own rows through its confirmation link. No staff names or phone numbers are shown on this page.</span> <span id="confState" hidden></span></p>
 <div class="rd-districts" id="dChips" role="group" aria-label="District"></div>
 <div class="kpis" id="kpis"></div>
 <section class="panel2 rd-look" id="look"><h2 data-i18n="rdd.look.h">Find services in a palika</h2><div class="body">
@@ -378,7 +377,7 @@ BaselineAuth.onChange(async function(u){if(!u||busy)return;busy=true;
    var svc=codesOf(p);svc.forEach(function(k){if(k.indexOf("X:")===0&&XIDS.indexOf(k)<0){XIDS.push(k);SVC.push(k);GROUPS[GROUPS.length-1][2]=XIDS}});if(r.review!=="accepted")waiting++;
    P.push({id:r.reportId,org:p.org==="OTHER"?(p.orgOther||"Other"):(o?o.name:p.org),funders:p.funder||"",district:d,palika:C.palikaName?C.palikaName(p.palika):p.palika,code:p.palika,services:svc.map(svcName).join(", "),words:[],svc:svc,cad:(p.cadres||[]).map(function(c){var x=(window.CADRES||(typeof CADRES!=="undefined"?CADRES:[])).find(function(y){return y.code===c});return x?x.name.replace(/ \(non-clinical\)$/,""):c}),key:p.palika,
     cadres:(p.cadres||[]).join(", "),places:p.placeName,last:p.savedOn,sources:"Service Directory form · "+(r.review==="accepted"?"checked":r.review==="returned"?"returned for correction":"waiting for review")})});
-  var sub=document.querySelector("header .sub");if(sub)sub.textContent+=" · plus "+rows.length+" service point"+(rows.length===1?"":"s")+" from the form ("+waiting+" not yet checked)";
+  var sub=document.querySelector("header .sub");if(sub&&rows.length)sub.textContent+=" · plus "+rows.length+" service point"+(rows.length===1?"":"s")+" from the form ("+waiting+" not yet checked)";
   var D0=[...new Set(P.map(function(p){return p.district}))].sort();
   document.querySelector("#dChips").innerHTML=[["",L("rdd.allD","All districts")]].concat(D0.map(function(d){return[d,d]})).map(function(x){return '<button type="button" data-d="'+esc(x[0])+'" aria-pressed="'+(x[0]===D)+'">'+esc(x[1])+"</button>"}).join("");
   dbOpts();summary();database();buildLook();
