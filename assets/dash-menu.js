@@ -12,6 +12,7 @@
      archive  in the Manage panel, under "Archive" (admin only)
      parked   in no menu; the direct link (?house=<key>) keeps working
    adminOnly  shown to administrators only, in the menu and in the panel
+   cardForm   with adminOnly: also shown to a person whose access card carries this form
    ownerOnly  shown to the system owner only (5 Dec 2026: the parked 5Ws). Not the same as adminOnly:
               administrators from WHO and EDCD will be added later and must not see these items.
               Navigation is not authority: the server refuses parked modules to everyone else.
@@ -50,7 +51,7 @@
        page (directory-links.html#hP/#hS/#hG), so every item showed partner links, schools and shortcuts together. */
     { key: "directory",     group: "directory", order: 10, status: "menu",    name: "Directory",                 blurb: "Who offers what, by palika",          href: "directory.html", tkey: "dm.directory.t" },
     { key: "dir-links",     group: "directory", order: 20, status: "menu",    name: "Partner confirmations",     blurb: "Link and answers per organisation",   href: "directory-links.html", adminOnly: true, tkey: "dm.dir-links.t", skey: "dm.dir-links.s" },
-    { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-schools.html", adminOnly: true, tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
+    { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-schools.html", adminOnly: true, cardForm: "shn", tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
     { key: "all-forms",     group: "forms",     order: 10, status: "menu",    name: "All forms",                 blurb: "Every form and public page",          href: "all-forms.html", adminOnly: true, tkey: "dm.all-forms.t", skey: "dm.all-forms.s" },
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
@@ -174,7 +175,17 @@
   }
 
   /* ---- the model: what a person sees, as plain data ------------------ */
-  function seen(it, admin, owner) { if (it.ownerOnly) return !!owner; return !it.adminOnly || !!admin; }
+  /* cardForm (8 Dec 2026): an admin item that is also shown to a person whose access card carries that form
+     (School Health Nurses: Unity in Health's focal point). The page itself asks the server again. */
+  var cardForms = [];
+  function seen(it, admin, owner) {
+    if (it.ownerOnly) return !!owner;
+    /* a card that carries module forms only (Unity in Health: 'shn') sees its module, the directory and its team */
+    if (!admin && cardForms.length && cardForms.every(function (f) { return f === "shn"; }))
+      return it.cardForm === "shn" || it.key === "directory" || it.key === "team";
+    if (it.adminOnly && it.cardForm && cardForms.indexOf(it.cardForm) >= 0) return true;
+    return !it.adminOnly || !!admin;
+  }
   function sorted(list) { return list.slice().sort(function (a, b) { return a.order - b.order; }); }
   function groupIndex(k) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].key === k) return i; return -1; }
 
@@ -227,6 +238,7 @@
   }
   function render(o) {
     lastRender = o;
+    if (Array.isArray(o.forms)) cardForms = o.forms.slice();
     var d = o.doc || root.document, base = o.base || "";
     var owner = o.owner != null ? !!o.owner : signedInOwner();
     /* admin: true or false once the page knows the account; null or undefined while it is still

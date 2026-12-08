@@ -54,9 +54,11 @@ class SchoolsPage8Dec2026(unittest.TestCase):
         self.assertIn('data-l2-page="dir-shn"', self.P)
         for s in ("assets/l2-frame.js", "review-current-v51/current-auth.js", "assets/access-api.js"):
             self.assertIn(s, self.P)
-        # the coordination read is the access check, as on the partner page; the school status is public
-        self.assertEqual(set(re.findall(r'all\("([a-z_]+)"', self.P)), {"directory_validation", "shn_status"})
-        self.assertIn('all("directory_validation",true)', self.P)
+        # 8 Dec 2026 (owner decisions 1A/2A): the server decides access (/shn/list: the system owner and Unity in
+        # Health's focal point); the coordination read of directory_validation is no longer the check. The school
+        # status stays a public read.
+        self.assertEqual(set(re.findall(r'all\("([a-z_]+)"', self.P)), {"shn_status"})
+        self.assertIn('AccessAPI.call("/shn/list")', self.P)
     def test_schools_grouped_by_district(self):
         # Adib 3 Dec 2026: expand / collapse per district (Nuwakot, Rasuwa, ...), closed by default.
         self.assertIn('<details class="dg" data-d="', self.P)

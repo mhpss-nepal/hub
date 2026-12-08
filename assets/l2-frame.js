@@ -44,7 +44,8 @@
   admA.append(el("span", null, "Administration", "l2f.admin.t"), el("small", null, "Server-authorized records only", "l2f.admin.s"));
   var admNav = el("div"); admNav.append(admA); adm.append(admNav);
   var host = el("div", "dm-manage");
-  function paint() { window.DASH_MENU.render({ nav: nav, host: host, admin: isAdmin, current: window.DASH_MENU.resolve(page, location.hash), base: BASE, adminNode: adm }); }
+  var cardForms = [];
+  function paint() { window.DASH_MENU.render({ nav: nav, host: host, admin: isAdmin, forms: cardForms, current: window.DASH_MENU.resolve(page, location.hash), base: BASE, adminNode: adm }); }
   paint();
   /* Two menu items can open the same page at different places (#id). The page draws its content after
      sign-in, so the scroll waits until the page has been quiet for a moment, scrolls, and corrects once
@@ -144,6 +145,7 @@
     var t = me.role + " · " + (me.org || "all organisations");
     scope.textContent = t; ctxScope.textContent = t;
     isAdmin = me.role === "admin";
+    cardForms = Array.isArray(me.forms) ? me.forms : [];
     paint();
     adm.hidden = !isAdmin;
   }
@@ -162,7 +164,7 @@
     if (!u && st && (st.restoration === "signed-out" || st.restoration === "failed")) {
       try { sessionStorage.removeItem(KEY); } catch (e) { /* storage blocked */ }
       scope.textContent = ""; ctxScope.textContent = "";
-      isAdmin = false; paint(); adm.hidden = true;
+      isAdmin = false; cardForms = []; paint(); adm.hidden = true;
       return true;
     }
     if (!u || done) return false;
@@ -170,7 +172,7 @@
     fetchMe().then(function (me) {
       if (!me || !me.role) return;
       apply(me);
-      try { sessionStorage.setItem(KEY, JSON.stringify({ role: me.role, org: me.org || "" })); } catch (e) { /* storage blocked */ }
+      try { sessionStorage.setItem(KEY, JSON.stringify({ role: me.role, org: me.org || "", forms: Array.isArray(me.forms) ? me.forms : [] })); } catch (e) { /* storage blocked */ }
     }).catch(function () { done = false; /* offline: the menu still works */ });
     return true;
   }
