@@ -62,3 +62,10 @@ td.l2-sk,span.l2-sk,li.l2-sk{min-height:0;display:revert}
 .l2-sk[hidden],.hidden > .l2-sk{display:none!important}
 @keyframes l2sk{from{opacity:1}to{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.l2-sk{animation:none}}
+/* 8 Dec 2026: the page-level loading line (Registration desk, Grief Mapping) holds the height of the
+   page that replaces it, so the content does not jump down when the data arrives: a header block and one
+   large card shape instead of one short grey bar. Small loading lines inside panels keep the bar above. */
+#loading > p.l2-sk, #gLoading.l2-sk{min-height:min(62vh,560px);background-color:transparent;
+  background-image:linear-gradient(#e9eff5,#e9eff5),linear-gradient(#eef3f8,#eef3f8);
+  background-size:100% 104px,100% calc(100% - 124px);background-position:0 0,0 124px;background-repeat:no-repeat}
+#loading:has(> p.l2-sk){background:transparent;border:0;box-shadow:none;padding:0}

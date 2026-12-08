@@ -33,7 +33,11 @@ class DirectoryLinks(unittest.TestCase):
         menu = (HERE / "assets" / "dash-menu.js").read_text(encoding="utf-8")   # 4 Dec 2026: the frame's menu rows live in the registry
         self.assertIn('{ key: "dir-links"', menu)
         self.assertIn('name: "Partner confirmations"', menu)
-        self.assertIn('href="directory-links.html"', (HERE / "directory.html").read_text(encoding="utf-8"))
+        # owner decision 8 Dec 2026: the "Links and status · Team and access" pair under the Service Directory
+        # title repeated the menu and is gone; the page is reached from the menu (Partner confirmations) only.
+        d = (HERE / "directory.html").read_text(encoding="utf-8")
+        self.assertNotIn('data-i18n="hubDash.linksStatus"', d)
+        self.assertIn('href: "directory-links.html"', menu)
 
 
     def test_only_partner_confirmations_8dec2026(self):
