@@ -19,7 +19,8 @@ class DirectoryLinks(unittest.TestCase):
             self.assertIn(s, PAGE)
 
     def test_reads_only_directory_collections(self):
-        self.assertEqual(set(re.findall(r'all\("([a-z_]+)"', PAGE)), {"directory_validation", "directory_validation_responses", "shn_status"})
+        # 8 Dec 2026: partner confirmations only; the schools (shn_status) moved to directory-schools.html
+        self.assertEqual(set(re.findall(r'all\("([a-z_]+)"', PAGE)), {"directory_validation", "directory_validation_responses"})
         self.assertIn('all("directory_validation",true)', PAGE)
         self.assertIn('all("directory_validation_responses",true)', PAGE)
         self.assertIn('h.Authorization="Bearer "+', PAGE)
@@ -31,28 +32,51 @@ class DirectoryLinks(unittest.TestCase):
     def test_listed_in_frame_and_directory_page(self):
         menu = (HERE / "assets" / "dash-menu.js").read_text(encoding="utf-8")   # 4 Dec 2026: the frame's menu rows live in the registry
         self.assertIn('{ key: "dir-links"', menu)
-        self.assertIn('name: "Links per organisation"', menu)
+        self.assertIn('name: "Partner confirmations"', menu)
         self.assertIn('href="directory-links.html"', (HERE / "directory.html").read_text(encoding="utf-8"))
 
 
+    def test_only_partner_confirmations_8dec2026(self):
+        # owner decision 8 Dec 2026: this page is the partner confirmations only
+        self.assertIn("<h1>Partner confirmations</h1>", PAGE)
+        for gone in ('id="hS"', 'id="hG"', 'id="sGroups"', "function pages(){", "Schools confirmed", "SCHOOL="):
+            self.assertNotIn(gone, PAGE)
+
+
+class SchoolsPage8Dec2026(unittest.TestCase):
+    """School Health Nurse school links on a page of their own (owner decision, 8 Dec 2026)."""
+    P = (HERE / "directory-schools.html").read_text(encoding="utf-8")
+    def test_frame_sign_in_and_reads(self):
+        self.assertIn('data-l2-page="dir-shn"', self.P)
+        for s in ("assets/l2-frame.js", "review-current-v51/current-auth.js", "assets/access-api.js"):
+            self.assertIn(s, self.P)
+        # the coordination read is the access check, as on the partner page; the school status is public
+        self.assertEqual(set(re.findall(r'all\("([a-z_]+)"', self.P)), {"directory_validation", "shn_status"})
+        self.assertIn('all("directory_validation",true)', self.P)
     def test_schools_grouped_by_district(self):
         # Adib 3 Dec 2026: expand / collapse per district (Nuwakot, Rasuwa, ...), closed by default.
-        self.assertIn('<details class="dg" data-d="', PAGE)
-        self.assertIn('id="sOpen">Expand all', PAGE)
-        self.assertIn('id="sClose">Collapse all', PAGE)
-        self.assertIn("isOpen=q?true:!!sOpen[d]", PAGE)
+        self.assertIn('<details class="dg" data-d="', self.P)
+        self.assertIn('id="sOpen">Expand all', self.P)
+        self.assertIn('id="sClose">Collapse all', self.P)
+        self.assertIn("isOpen=q?true:!!sOpen[d]", self.P)
+    def test_no_partner_parts(self):
+        for gone in ('id="pRows"', 'id="ansCard"', "directory_validation_responses", "function pages(){"):
+            self.assertNotIn(gone, self.P)
 
 
-    def test_directory_pages_card_list_has_four_cards_in_order(self):
-        # the two earlier forms (provider register, service point register) were archived on 4 Dec 2026,
-        # so their cards were removed from the list; 5 Dec 2026: the "Stage 2" placeholder card went too
-        body = PAGE[PAGE.index("function pages(){"):PAGE.index("function wire(){")]
-        names = re.findall(r'\["([^"]+)","[^"]*",', body)
-        self.assertEqual(names, ["Service Directory \u00b7 public page", "Service Directory \u00b7 dashboard", "Full directory form",
-                                 "School status page"])
-        self.assertNotIn("earlier form", body)
-        self.assertNotIn("/form/provider-register.html", body)
-        self.assertNotIn("/form/service-point.html", body)
+class AllForms8Dec2026(unittest.TestCase):
+    """Every form in one place, the "Forms" group of the menu (owner decision, 8 Dec 2026)."""
+    P = (HERE / "all-forms.html").read_text(encoding="utf-8")
+    def test_cards(self):
+        for n in ("Field forms page", "Training & orientation report", "Grief Conversation", "Register a new service point",
+                  "Partner confirmation links", "School confirmation links", "School status page", "Service Directory \u00b7 public page",
+                  "Registration and attendance", "Workshop evaluation"):
+            self.assertIn(n, self.P)
+        for gone in ("/form/provider-register.html", "/form/service-point.html", "5ws-report.html"):  # archived 4 Dec; 5Ws parked 5 Dec
+            self.assertNotIn(gone, self.P)
+    def test_not_the_retired_address(self):
+        self.assertFalse((HERE / "forms.html").exists())
+        self.assertIn('target="_blank" rel="noopener"', self.P)
 
 
 class PartnerAnswers5Dec2026(unittest.TestCase):

@@ -5,12 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<title>Service Directory · links and status — MHPSS Nepal</title>
+<title>Partner confirmations · Service Directory — MHPSS Nepal</title>
 <!-- 3 Dec 2026 (owner request). One place for every MHPSS Service Directory link, for the coordination team:
      the partner confirmation links (Stage 1, one per organisation; read after sign-in from directory_validation
      and directory_validation_responses, coordinator role in the Firestore rules), the School Health Nurse school
      links (list from the form's school status page, status from shn_status) and the directory pages.
-     "View" opens a partner link with &look=1: the form then does not mark it as opened and cannot send. -->
+     "View" opens a partner link with &look=1: the form then does not mark it as opened and cannot send.
+     8 Dec 2026 (owner decision): this page holds the partner confirmations only. The school links moved to
+     directory-schools.html and the shortcuts to all-forms.html; old addresses with #hS / #hG are sent there. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap">
@@ -26,7 +28,7 @@ h2{margin:0 0 4px;font-size:19px;color:var(--deep)}
 .lead{margin:0 0 6px;color:#33464a}.meta{margin:0 0 16px;color:var(--muted);font-size:14px}
 .hidden{display:none!important}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px}
-@media(min-width:760px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:760px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .kpi{background:#fff;border:1px solid var(--line);border-top:4px solid var(--c,var(--teal));border-radius:12px;padding:10px 14px}
 .kpi .n{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi .l{font-size:14px;font-weight:700}.kpi .s{display:block;font-size:12.5px;color:var(--muted)}
@@ -86,8 +88,8 @@ tr.on td{background:#EEF5FB}
 <script src="assets/system-bar.js"></script>
 <main class="dw" id="dashboard-main">
   <span class="eyebrow">MHPSS Service Directory · coordination team</span>
-  <h1>Service Directory links</h1>
-  <p class="lead">Every link of the Service Directory in one place: the confirmation link of each organisation, the School Health Nurse school links and the directory pages.</p>
+  <h1>Partner confirmations</h1>
+  <p class="lead">The confirmation link of each organisation and the answers it sent. Each organisation checks its own services; nothing is published until the coordination team has reviewed it.</p>
   <p class="meta" id="meta" aria-live="polite"></p>
   <div class="card" id="loading"><p>Loading…</p></div>
   <div class="card hidden" id="signedOut"><h2>Sign in</h2><p class="lead">For the coordination team. Sign in with your work email; a sign-in link is sent to it.</p><div id="signin"></div></div>
@@ -107,23 +109,6 @@ tr.on td{background:#EEF5FB}
       <p class="note" style="margin:0">The latest answer of the organisation counts; earlier answers stay in the download. Nothing is published until the coordination team has checked it.</p>
       <div id="ansBody"></div>
     </section>
-    <section class="card" aria-labelledby="hS">
-      <h2 id="hS">School Health Nurse school links</h2>
-      <p class="note" style="margin:0">One link per school, shared by Unity in Health with the school health nurses. Confirmed schools turn green on the status page.</p>
-      <div class="tools" role="group" aria-label="Show">
-        <button class="chip" data-s="all" aria-pressed="true">All schools</button>
-        <button class="chip" data-s="no" aria-pressed="false">Not yet confirmed</button>
-        <button class="chip" data-s="yes" aria-pressed="false">Confirmed</button>
-        <input class="search" id="sq" type="search" placeholder="Search school, palika or district">
-      </div>
-      <div class="tools" style="margin-top:0"><button class="btn ghost" id="sOpen">Expand all</button><button class="btn ghost" id="sClose">Collapse all</button></div>
-      <div id="sGroups"></div>
-      <div class="tools"><button class="btn ghost" id="dlS">Download school links (CSV)</button></div>
-    </section>
-    <section class="card" aria-labelledby="hG">
-      <h2 id="hG">Directory pages</h2>
-      <div class="pages" id="pages" style="margin-top:10px"></div>
-    </section>
   </div>
 </main>
 <script src="assets/dash-menu.js"></script><script src="assets/l2-frame.js"></script>
@@ -135,9 +120,12 @@ tr.on td{background:#EEF5FB}
 <script>
 (function(){
 "use strict";
+/* 8 Dec 2026: old menu addresses of this page */
+if(location.hash==="#hS"){location.replace("directory-schools.html");return;}
+if(location.hash==="#hG"){location.replace("all-forms.html");return;}
 var FS="https://firestore.googleapis.com/v1/projects/mhpss-nepal-hub/databases/(default)/documents";
-var SITE=location.origin, CONFIRM=SITE+"/form/preview/referral-directory.html?confirm=", SCHOOL=SITE+"/form/school.html?s=";
-var data=null, sView="all", sOpen={}, started=false, timer=null, shown=null, opener=null;
+var SITE=location.origin, CONFIRM=SITE+"/form/preview/referral-directory.html?confirm=";
+var data=null, started=false, timer=null, shown=null, opener=null;
 function markRow(){Array.prototype.forEach.call(document.querySelectorAll("#pRows tr[data-id]"),function(tr){tr.classList.toggle("on",!!shown&&tr.getAttribute("data-id")===shown);});}
 function closeAns(){shown=null;$("ansCard").classList.add("hidden");$("ansBack").classList.add("hidden");document.body.classList.remove("ans-open");markRow();
   var tr=opener&&document.querySelector('#pRows tr[data-id="'+opener+'"]'),b=tr&&tr.querySelector("[data-an]");opener=null;if(b)b.focus();}
@@ -198,17 +186,12 @@ async function all(col,auth){
   var j=await r.json();
   return j.filter(function(x){return x.document;}).map(function(x){var o={},f=x.document.fields||{};Object.keys(f).forEach(function(k){o[k]=val(f[k]);});o._f=f;o._id=x.document.name.split("/").pop();return o;});
 }
-async function schools(){
-  try{var t=await (await fetch(SITE+"/form/school-status.html",{cache:"no-store"})).text();var m=t.match(/const SCHOOLS=(\{[\s\S]*?\});/);return m?JSON.parse(m[1]):{};}catch(e){return {};}
-}
 function npt(ts){if(!ts)return "";return new Date(ts).toLocaleString("en-GB",{timeZone:"Asia/Kathmandu",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" NPT";}
 async function load(){
-  var r=await Promise.all([all("directory_validation",true),all("directory_validation_responses",true),all("shn_status",false),schools()]);
-  var links=r[0],resp=r[1],st={},S=r[3];
-  r[2].forEach(function(x){st[x._id]=x.at;});
+  var r=await Promise.all([all("directory_validation",true),all("directory_validation_responses",true)]);
+  var links=r[0],resp=r[1];
   links.forEach(function(l){var a=resp.filter(function(x){return x.token===l._id;});l.answers=a.length;l.resp=a.sort(function(x,y){return String(x.at).localeCompare(String(y.at));});l.last=a.map(function(x){return x.at;}).sort().pop()||"";});
-  data={links:links.sort(function(a,b){return String(a.orgName).localeCompare(String(b.orgName))||String(b.createdAt).localeCompare(String(a.createdAt));}),
-    schools:Object.keys(S).map(function(k){return {id:k,name:S[k].n,palika:S[k].p,district:S[k].d,at:st[k]||""};}).sort(function(a,b){return (a.district+a.palika+a.name).localeCompare(b.district+b.palika+b.name);}),at:new Date()};
+  data={links:links.sort(function(a,b){return String(a.orgName).localeCompare(String(b.orgName))||String(b.createdAt).localeCompare(String(a.createdAt));}),at:new Date()};
   render();
 }
 function copy(text,btn){
@@ -218,9 +201,8 @@ function copy(text,btn){
 function render(){
   if(!data)return;
   var L=data.links.filter(function(l){return $("showTest").checked||!l.test;}), live=data.links.filter(function(l){return !l.test&&l.open;});
-  var sc=data.schools, conf=sc.filter(function(s){return s.at;}).length;
   var k=[["Partner links live",live.length,"open for answers","#0A242D"],["Opened by the organisation",live.filter(function(l){return l.openedAt;}).length,"of "+live.length+" live links","#41B7B2"],
-    ["Answers received",live.filter(function(l){return l.answers;}).length,"organisations that sent","#66AA6E"],["Schools confirmed",conf,"of "+sc.length+" school links","#7C3781"]];
+    ["Answers received",live.filter(function(l){return l.answers;}).length,"organisations that sent","#66AA6E"]];
   $("kpis").innerHTML=k.map(function(x){return '<div class="kpi" style="--c:'+x[3]+'"><span class="n">'+x[1]+'</span><span class="l">'+esc(x[0])+'</span><span class="s">'+esc(x[2])+'</span></div>';}).join("");
   $("pRows").innerHTML=L.length?L.map(function(l,i){
     var kind=l.test?'<span class="tag t-test">Test</span>':l.open?'<span class="tag t-live">Live</span>':'<span class="tag t-closed">Closed</span>';
@@ -230,41 +212,19 @@ function render(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-an]"),function(b){b.onclick=function(){shown=L[+b.getAttribute("data-an")]._id;opener=shown;answers();markRow();var c=$("ansCard");c.scrollTop=0;c.focus();};});
   markRow();
   answers();
-  var q=($("sq").value||"").toLowerCase(), S=sc.filter(function(s){return (sView==="all"||(sView==="yes")===!!s.at)&&(!q||(s.name+" "+s.palika+" "+s.district).toLowerCase().indexOf(q)>=0);});
-  // Adib 3 Dec 2026: schools grouped by district, each group can be expanded or collapsed (closed by default;
-  // a search opens the groups that match). The open/closed state is kept across the minute refresh.
-  var D={};sc.forEach(function(s){(D[s.district]=D[s.district]||{all:[],show:[]}).all.push(s);});S.forEach(function(s){D[s.district].show.push(s);});
-  var names=Object.keys(D).sort();
-  $("sGroups").innerHTML=!sc.length?'<p class="note">The school list could not be read; open the status page below.</p>':
-    names.filter(function(d){return D[d].show.length;}).map(function(d){var g=D[d],cf=g.all.filter(function(s){return s.at;}).length,isOpen=q?true:!!sOpen[d];
-      return '<details class="dg" data-d="'+esc(d)+'"'+(isOpen?' open':'')+'><summary>'+esc(d)+'<span class="cnt">'+cf+' of '+g.all.length+' confirmed'+(q||sView!=="all"?' · '+g.show.length+' shown':'')+'</span><span class="bar"><i style="width:'+Math.round(100*cf/g.all.length)+'%"></i></span></summary>'+
-      '<div class="scroll"><table><thead><tr><th>School</th><th>Palika</th><th>Status</th><th></th></tr></thead><tbody>'+g.show.map(function(s){return '<tr><td class="nm">'+esc(s.name)+'</td><td class="sub">'+esc(s.palika)+'</td><td>'+(s.at?'<span class="tag t-yes">Confirmed '+esc(npt(s.at))+'</span>':'<span class="tag t-no">Not yet</span>')+'</td><td class="act"><button class="btn" data-cs="'+esc(s.id)+'">Copy link</button></td></tr>';}).join("")+'</tbody></table></div></details>';}).join("")||'<p class="note">No school matches.</p>';
-  Array.prototype.forEach.call(document.querySelectorAll(".dg"),function(x){x.addEventListener("toggle",function(){if(!q)sOpen[x.getAttribute("data-d")]=x.open;});});
-  Array.prototype.forEach.call(document.querySelectorAll("[data-cs]"),function(b){b.onclick=function(){copy(SCHOOL+b.getAttribute("data-cs"),b);};});
   $("meta").textContent="Updated "+data.at.toLocaleTimeString("en-GB",{timeZone:"Asia/Kathmandu",hour:"2-digit",minute:"2-digit"})+" NPT · refreshes every minute";
 }
 function csv(name,head,rows){var t=[head].concat(rows).map(function(r){return r.map(function(c){c=String(c==null?"":c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(",");}).join("\r\n");
   var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+t],{type:"text/csv"}));a.download=name;a.click();}
-function pages(){
-  var P=[["Service Directory · public page","Find services by palika (website)",SITE+"/referral-directory.html","#1f6fb2"],
-    ["Service Directory · dashboard","Who offers what, by palika (coordination)","directory.html","#0f8a7e"],
-    ["Full directory form","Register a new service point (sign-in)",SITE+"/form/preview/referral-directory.html","#7b3fa0"],
-    ["School status page","Which schools have confirmed (open to all)",SITE+"/form/school-status.html","#c2571a"]];
-  $("pages").innerHTML=P.map(function(p){return p[2]?'<a class="pg" style="--c:'+p[3]+'" target="_blank" rel="noopener" href="'+esc(p[2])+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></a>':'<div class="pg" style="--c:'+p[3]+'"><b>'+esc(p[0])+'</b><span>'+esc(p[1])+'</span></div>';}).join("");
-}
 function wire(){
   $("ansClose").onclick=closeAns;$("ansBack").onclick=closeAns;
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&shown)closeAns();});
-  $("showTest").onchange=render;$("sq").oninput=render;
-  $("sOpen").onclick=function(){data.schools.forEach(function(s){sOpen[s.district]=true;});render();};
-  $("sClose").onclick=function(){sOpen={};render();};
-  Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(b){b.onclick=function(){sView=b.getAttribute("data-s");Array.prototype.forEach.call(document.querySelectorAll("[data-s]"),function(x){x.setAttribute("aria-pressed",String(x===b));});render();};});
+  $("showTest").onchange=render;
   $("dlP").onclick=function(){csv("Service Directory partner links.csv",["Organisation","Kind","Created","Opened","Answers","Link"],data.links.map(function(l){return [l.orgName,l.test?"test":l.open?"live":"closed",npt(l.createdAt),npt(l.openedAt),l.answers,CONFIRM+l._id];}));};
   $("dlA").onclick=function(){csv("Service Directory partner answers.csv",["Organisation","Answer no.","Sent","Name","Role","Type of organisation","Oriented in PFA","Orientation by","Orientation month","Source","Row ID","Place ID","Service","Proposed type","Type","Method or description","Referrals","Who it is for","Who provides it","Place","Status","Days and hours","Phone","Phone may be public"],answerRows());};
-  $("dlS").onclick=function(){csv("Service Directory school links.csv",["School","Palika","District","Confirmed","Link"],data.schools.map(function(s){return [s.name,s.palika,s.district,npt(s.at),SCHOOL+s.id];}));};
 }
 async function start(){
-  started=true;show("loading");pages();
+  started=true;show("loading");
   try{await load();show("app");wire();timer=setInterval(function(){load().catch(function(){});},60000);}
   catch(e){started=false;if(e.status===403)show("noAccess");else{$("failMsg").textContent="Check the connection and reload the page. ("+esc(e.message)+")";show("failed");}}
 }
