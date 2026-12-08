@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<!-- 8 Dec 2026: OpenStreetMap refuses map tiles sent without a Referer (tile usage policy; partners saw "Access blocked" 403).
+     The page keeps no-referrer for everything else; the map tiles alone send the site origin only (no path). -->
 <meta name="referrer" content="no-referrer">
 <title>School Health Nurses · Service Directory — MHPSS Nepal</title>
 <!-- 8 Dec 2026 (owner decision): the School Health Nurse school links have a page of their own (before, they sat on
@@ -251,7 +253,7 @@ function openFix(id){
   $("fixOld").textContent=ll(x.nurse)+" · "+x.nurse.phone;
   $("fixP").value=(x.correction&&x.correction.phone)||x.nurse.phone||"";$("fixW").value="";$("fixM").textContent="";$("fixOk").disabled=false;
   var D=$("fixD");if(D.showModal)D.showModal();else D.setAttribute("open","");
-  if(!fmap){fmap=L.map("fixMap");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(fmap);
+  if(!fmap){fmap=L.map("fixMap");L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19,referrerPolicy:"strict-origin-when-cross-origin"}).addTo(fmap);
     fpin=L.marker([cur.lat,cur.lon],{draggable:true,autoPan:true}).addTo(fmap);fpin.on("drag dragend",function(){$("fixLL").textContent="New location: "+ll({lat:fpin.getLatLng().lat,lon:fpin.getLatLng().lng});});
     fmap.on("click",function(e){fpin.setLatLng(e.latlng);fpin.fire("dragend");});}
   fpin.setLatLng([cur.lat,cur.lon]);fmap.setView([cur.lat,cur.lon],16);setTimeout(function(){fmap.invalidateSize();},60);
