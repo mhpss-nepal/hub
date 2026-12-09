@@ -79,7 +79,44 @@ td.c,th.c{text-align:center}
 .sv{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:700px){.sc thead{display:table-header-group}table.sc{display:table;min-width:520px}.sc tbody{display:table-row-group}.sc tr{display:table-row;padding:0;border:0}.sc td{display:table-cell;padding:7px 8px;border-bottom:1px solid var(--line)}}
 </style>
-<link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css"></head>
+<link rel="stylesheet" href="assets/refine-hub.css"><link rel="stylesheet" href="assets/palet-bingkai.css">
+<style id="desk-refresh">
+/* 9 Dec 2026: visual refresh of the registration desk (CSS only; data, scoring and exports unchanged) */
+body .dw{--act:#1E857F;--soft:#EEF5F8}
+body .dw .card{border:0;border-radius:16px;box-shadow:0 1px 2px rgba(10,36,45,.05),0 6px 18px rgba(10,36,45,.06);padding:20px 22px}
+body .dw .kpis{gap:12px}
+body .dw .kpi{border:0;border-top:0;border-radius:14px;padding:14px 16px 12px;box-shadow:0 1px 2px rgba(10,36,45,.05),0 6px 18px rgba(10,36,45,.06);position:relative;overflow:hidden;background:#fff}
+body .dw .kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+body .dw .kpi .n{font-size:34px!important;font-weight:800!important;color:var(--deep);line-height:1.1}
+body .dw .kpi .l{display:block;font-size:14.5px!important;color:var(--deep);margin-top:2px}
+body .dw .kpi .s{font-weight:500!important;color:var(--muted)}
+body .dw .chip{border-color:#C9D6DA;transition:background .12s,border-color .12s}
+body .dw .chip:hover{border-color:var(--act)}
+body .dw .chip[aria-pressed=true]{background:var(--act);border-color:var(--act)}
+body .dw .search{border-radius:999px;padding:8px 16px;border-color:#C9D6DA;background:#FAFCFD}
+body .dw .search:focus{outline:none;border-color:var(--act);box-shadow:0 0 0 3px #D3EFED;background:#fff}
+body .dw .btn{background:#fff;color:var(--act);border:1.5px solid var(--act);border-radius:999px;padding:7px 16px}
+body .dw .btn:hover{background:var(--act);color:#fff}
+body .dw table th{background:var(--soft);color:#4A5D66;border-bottom:0;padding:9px 10px}
+body .dw table th:first-child{border-radius:10px 0 0 10px}body .dw table th:last-child{border-radius:0 10px 10px 0}
+body .dw tbody tr:nth-child(even) td{background:#FAFCFD}
+body .dw tbody tr:hover td{background:#EEF7F6}
+body .dw td{border-bottom-color:#EDF2F4;padding:10px}
+body .dw .id{display:inline-block;background:var(--soft);color:var(--deep);border-radius:6px;padding:1px 7px;font-size:13.5px}
+body .dw .y{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:12px;background:#DFF1E1;color:#2E7D32;font-size:13px}
+body .dw .no{color:#C3CED2}
+body .dw .sv{display:inline-block;margin-left:3px;background:var(--soft);border-radius:99px;padding:0 7px;color:#3E5560;font-weight:700}
+body .dw .cl .b{height:10px}body .dw .cl .b i{background:var(--act)}
+body .dw .cl .r{color:var(--act)}
+body .dw .scs{gap:12px}
+body .dw .scs div{background:var(--soft);border:0;border-radius:14px;padding:14px 16px}
+body .dw .scs b{font-size:30px}
+body .dw .sci .bars span{height:8px}
+body .dw .sc td.r{font-weight:600}
+body .dw .up{background:#DFF1E1;border-radius:99px;padding:1px 8px}body .dw .dn{background:#F9E1DF;border-radius:99px;padding:1px 8px}
+@media(max-width:700px){body .dw .kpi .n{font-size:28px!important}body .dw .card{padding:14px 14px}body .dw tbody tr:nth-child(even) td,body .dw tbody tr:hover td{background:none}body .dw .kpi .n{font-size:28px}}
+</style>
+</head>
 <body data-l2-page="msp-tot">
 <script src="assets/system-bar.js"></script>
 <main class="dw" id="dashboard-main">
