@@ -56,7 +56,7 @@ class DashMenu(unittest.TestCase):
         # one page each; every form sits in a "Forms" group of its own beside Reports, Service Directory and Events
         self.assertEqual(groups, [("Reports", ["overview", "5ws", "training", "grief"]),
                                   ("Service Directory", ["directory", "dir-links", "dir-shn"]),
-                                  ("Events", ["msp-tot"]),
+                                  ("Events", ["msp-tot", "msp-followup"]),  # 10 Dec 2026 (owner decision): contact follow-up after ToT 1
                                   ("Forms", ["all-forms"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits", "access-vis"])
         # 5 Dec 2026 (owner decision): Sample Data left the menu
