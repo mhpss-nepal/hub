@@ -47,6 +47,7 @@ h2{margin:0 0 4px;font-size:19px;color:var(--deep)}
 "use strict";
 var SITE=location.origin, F=SITE+"/form/", T="https://adib-psych.github.io/msp-treasure-hunt/tot1/survey.html?f=";
 /* [title, who uses it / what it is, address, sign-in note, colour] */
+/* 10 Dec 2026 (owner request): Day 2 suggestion form and the contact follow-up page added */
 var G=[
  ["Field forms","The forms field staff open from the field forms page.",[
   ["Field forms page","The page partners open: it lists the field forms below",F,"Open to all","#0f8a7e"],
@@ -58,12 +59,14 @@ var G=[
   ["Partner confirmation links","One link per organisation, and the answers","directory-links.html","Coordination team","#1f6fb2"],
   ["School confirmation links","One link per school","directory-schools.html","Coordination team","#1f6fb2"],
   ["School status page","Which schools have confirmed",F+"school-status.html?view=progress","Open to all","#1f6fb2"],
-  ["Service Directory · public page","Find services by palika (website)",SITE+"/referral-directory.html","Open to all","#1f6fb2"]]],
+  ["Service Directory · public page","Find services by palika (website)",SITE+"/referral-directory.html","Open to all","#1f6fb2"],
+  ["Contact follow-up (ToT 1)","Contacts suggested at the training and their follow-up","msp-tot-followup.html","Coordination team","#1f6fb2"]]],
  ["MSP ToT 1 · 9–11 December 2026","Forms for the participants of the training in Nagarkot.",[
   ["Registration and attendance","Each participant, every day",T+"reg","Open to participants","#7b3fa0"],
   ["Pre-workshop survey","Before the first session",T+"pre","Open to participants","#7b3fa0"],
   ["Post-workshop survey","After the last session",T+"post","Open to participants","#7b3fa0"],
   ["Workshop evaluation","Anonymous",T+"eval","Open to participants","#7b3fa0"],
+  ["Who should we contact in your district?","Day 2 · offices participants know, one send per district (paper sheet on each table)","https://adib-psych.github.io/msp-treasure-hunt/tot1/suggest.html","Open to participants","#7b3fa0"],
   ["Registration desk","Attendance and survey replies (coordination)","msp-tot.html","Coordination team","#7b3fa0"]]]
 ];
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
