@@ -55,8 +55,8 @@ class DashMenu(unittest.TestCase):
         # 8 Dec 2026 (owner decision): Service Directory = Directory, Partner confirmations, School Health Nurses,
         # one page each; every form sits in a "Forms" group of its own beside Reports, Service Directory and Events
         self.assertEqual(groups, [("Reports", ["overview", "5ws", "training", "grief"]),
-                                  ("Service Directory", ["directory", "dir-links", "dir-shn"]),
-                                  ("Events", ["msp-tot", "msp-followup"]),  # 10 Dec 2026 (owner decision): contact follow-up after ToT 1
+                                  ("Service Directory", ["directory", "dir-links", "dir-shn", "msp-followup"]),  # 10 Dec 2026 (owner decision)
+                                  ("Events", ["msp-tot"]),
                                   ("Forms", ["all-forms"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits", "access-vis"])
         # 5 Dec 2026 (owner decision): Sample Data left the menu
@@ -152,8 +152,9 @@ class DashMenu(unittest.TestCase):
         # at #hP / #hS / #hG, so every item showed partner links, schools and shortcuts together.
         items = [i for i in self.d["registry"] if i["group"] == "directory"]
         self.assertEqual([(i["key"], i["order"]) for i in sorted(items, key=lambda i: i["order"])],
-                         [("directory", 10), ("dir-links", 20), ("dir-shn", 30)])
-        hrefs = {"directory": "directory.html", "dir-links": "directory-links.html", "dir-shn": "directory-schools.html"}
+                         [("directory", 10), ("dir-links", 20), ("dir-shn", 30), ("msp-followup", 40)])  # 10 Dec 2026 (owner decision)
+        hrefs = {"directory": "directory.html", "dir-links": "directory-links.html", "dir-shn": "directory-schools.html",
+                 "msp-followup": "msp-tot-followup.html"}
         for k, h in hrefs.items():
             self.assertEqual(self.items[k]["href"], h, k)
             self.assertFalse(self.items[k].get("hash"), k)
@@ -163,8 +164,9 @@ class DashMenu(unittest.TestCase):
         self.assertNotIn("dir-pages", self.items)
         self.assertTrue(self.items["dir-links"]["adminOnly"])
         self.assertTrue(self.items["dir-shn"]["adminOnly"])
+        self.assertTrue(self.items["msp-followup"]["adminOnly"])
         self.assertFalse(self.items["directory"].get("adminOnly"))
-        for admin, want in (("other", ["directory"]), ("admin", ["directory", "dir-links", "dir-shn"])):
+        for admin, want in (("other", ["directory"]), ("admin", ["directory", "dir-links", "dir-shn", "msp-followup"])):
             for mode in ("main", "frame"):
                 got = [g["items"] for g in self.d["%s_%s" % (admin, mode)]["groups"] if g["title"] == "Service Directory"]
                 self.assertEqual(got, [want], (admin, mode))

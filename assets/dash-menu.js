@@ -54,8 +54,8 @@
     { key: "dir-shn",       group: "directory", order: 30, status: "menu",    name: "School Health Nurses",      blurb: "School links and confirmation",       href: "directory-schools.html", adminOnly: true, cardForm: "shn", tkey: "dm.dir-shn.t", skey: "dm.dir-shn.s" },
     { key: "all-forms",     group: "forms",     order: 10, status: "menu",    name: "All forms",                 blurb: "Every form and public page",          href: "all-forms.html", adminOnly: true, tkey: "dm.all-forms.t", skey: "dm.all-forms.s" },
     { key: "msp-tot",       group: "events",    order: 10, status: "menu",    name: "MSP ToT registration",      blurb: "9-11 Dec · attendance and surveys", href: "msp-tot.html", adminOnly: true },
-    /* 10 Dec 2026 (owner decision): follow-up of the contacts suggested at ToT 1, kept apart from the Service Directory */
-    { key: "msp-followup",  group: "events",    order: 20, status: "menu",    name: "Contact follow-up (ToT 1)", blurb: "Suggested contacts · follow-up status", href: "msp-tot-followup.html", adminOnly: true },
+    /* 10 Dec 2026 (owner decision): follow-up of the contacts suggested at ToT 1; a page of its own (not counted in the Directory), listed in Service Directory */
+    { key: "msp-followup",  group: "directory", order: 40, status: "menu",    name: "Contact follow-up (ToT 1)", blurb: "Suggested contacts · follow-up status", href: "msp-tot-followup.html", adminOnly: true },
     { key: "team",          group: null,        order: 10, status: "manage",  name: "Team and access",           blurb: "Add field staff · check records", href: "team.html" },
     { key: "visits",        group: null,        order: 20, status: "manage",  name: "Visit statistics",          blurb: "Website, forms and dashboard",        href: "visits.html", adminOnly: true },
     /* 6 Dec 2026 (owner decision): who takes part in each module and who can see each figure; the system owner only */
