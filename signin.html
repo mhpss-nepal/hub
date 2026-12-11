@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sign in — MHPSS Nepal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+:root{--ink:#1d2b3a;--navy:#1b3a5f;--blue:#1f6fb2;--sky:#e8f1fa;--line:#d6e0ea;--muted:#52647a;--ok:#1a7f37;--bad:#a3221c}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f9;font-family:Manrope,system-ui,sans-serif;color:var(--ink)}
+.top{background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:Lora,Georgia,serif;font-weight:700;color:var(--navy);font-size:18px;text-decoration:none}
+.top a.home{color:var(--blue);font-weight:700;text-decoration:none;font-size:14px}
+main{max-width:1080px;margin:0 auto;padding:22px 20px 60px}
+h1{font-family:Lora,Georgia,serif;color:var(--navy);font-size:28px;margin:0 0 6px}
+.lead{color:var(--muted);font-size:15px;margin:0 0 18px;max-width:640px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:900px){.grid.two{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card h2{font-size:18px;margin:0 0 6px;color:var(--navy)}
+.card p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:#33465c}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:13px 18px;background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;width:100%}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn[disabled]{opacity:.5;cursor:default}
+.stack{display:grid;gap:10px}
+label.f{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#45546b;margin:10px 0 4px}
+input[type=email],input[type=password],input[type=text]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid #b9c8d6;border-radius:10px;background:#fff}
+details{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--blue);font-size:14px}
+.msg{font-size:14px;margin:10px 0 0;min-height:1em}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.note{background:var(--sky);border:1px solid #c9dcef;border-radius:12px;padding:12px 14px;font-size:14px;color:#24476b;margin:0 0 16px}
+.warn{background:#fdf2ea;border-color:#e8c9b0;color:#7a3b10}
+.who{font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.modes label{flex:1 1 150px;border:1.5px solid #b9c8d6;border-radius:12px;padding:10px 12px;font-size:14px;cursor:pointer}
+.modes input{margin-right:6px}
+.qrbox{display:grid;gap:12px;justify-items:center;text-align:center;margin-top:14px}
+.qr{width:min(260px,70vw);background:#fff;padding:10px;border:1px solid var(--line);border-radius:12px}.qr svg{width:100%;height:auto;display:block}
+.link{font-size:12.5px;color:var(--blue);overflow-wrap:anywhere;text-align:left;width:100%}
+.count{font-weight:800;color:var(--navy)}
+.hidden{display:none!important}
+.steps{margin:0;padding-left:20px;font-size:14.5px;line-height:1.6;color:#33465c}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="brand" href="index.html">MHPSS Nepal</a><a class="home" href="index.html">Dashboard home</a></div></header>
+<main>
+  <div id="inapp" class="note warn hidden">This page is open inside another app (for example WhatsApp or Messenger). Fingerprint sign-in works only in the phone's own browser: tap the menu (⋮ or …) and choose <b>Open in Chrome</b> or <b>Open in Safari</b>.</div>
+
+  <!-- 1. arriving with a one-time code -->
+  <section id="vEnter" class="hidden">
+    <h1>Signing you in</h1>
+    <p class="lead" id="enterMsg">Checking your sign-in code…</p>
+  </section>
+
+  <!-- 2. right after the first sign-in: choose a way back in -->
+  <section id="vSetup" class="hidden">
+    <h1>Set up a quick way back in</h1>
+    <p class="lead">Signed in as <span class="who" id="setupWho"></span>. Choose how you will sign in next time on this phone. You do this once.</p>
+    <div class="grid two">
+      <div class="card">
+        <h2>Fingerprint or face</h2>
+        <p>Recommended. Next time you only touch the sensor or look at the camera. Nothing is sent by email, and nobody else can use it.</p>
+        <button class="btn" id="setupPasskey" type="button">Use fingerprint or face</button>
+        <p class="msg" id="setupPasskeyMsg"></p>
+      </div>
+      <div class="card">
+        <h2>PIN</h2>
+        <p>For phones without fingerprint or face unlock. Use at least 6 digits or letters; let the phone save it for you.</p>
+        <form id="pinForm" autocomplete="on">
+          <input type="email" id="pinUser" autocomplete="username" class="hidden" readonly>
+          <label class="f" for="pinNew">New PIN</label><input type="password" id="pinNew" autocomplete="new-password" inputmode="numeric" minlength="6" required>
+          <div style="height:10px"></div><button class="btn ghost" type="submit">Save PIN</button>
+        </form>
+        <p class="msg" id="pinMsg"></p>
+      </div>
+    </div>
+    <div class="card" id="setupDone" style="margin-top:16px">
+      <a class="btn" href="index.html">Continue to the dashboard</a>
+    </div>
+  </section>
+
+  <!-- 3. signed out -->
+  <section id="vOut" class="hidden">
+    <h1>Sign in</h1>
+    <p class="lead">For staff of organisations with access to the MHPSS Nepal dashboard and field forms.</p>
+    <div class="grid two">
+      <div class="card">
+        <h2>Fingerprint or face</h2>
+        <p>If you have set this up on this phone or computer.</p>
+        <button class="btn" id="outPasskey" type="button">Sign in with fingerprint or face</button>
+        <p class="msg" id="outPasskeyMsg"></p>
+      </div>
+      <div class="card">
+        <h2>Email and PIN</h2>
+        <form id="outPin" autocomplete="on">
+          <label class="f" for="outEmail">Email</label><input type="email" id="outEmail" autocomplete="username" required>
+          <label class="f" for="outPinVal">PIN</label><input type="password" id="outPinVal" autocomplete="current-password" required>
+          <div style="height:10px"></div><button class="btn ghost" type="submit">Sign in</button>
+        </form>
+        <p class="msg" id="outPinMsg"></p>
+        <details><summary>No fingerprint or PIN yet?</summary>
+          <ol class="steps"><li>Ask your organisation's focal point for a sign-in QR code.</li><li>Scan it with this phone's camera.</li><li>Set up fingerprint or a PIN when asked.</li></ol>
+          <p style="margin-top:10px">Or receive a sign-in link by email (it may take time to arrive; check Junk or Spam):</p>
+          <form id="outLink"><input type="email" id="linkEmail" autocomplete="email" required><div style="height:8px"></div><button class="btn ghost" type="submit">Email me a sign-in link</button></form>
+          <p class="msg" id="outLinkMsg"></p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. signed in -->
+  <section id="vIn" class="hidden">
+    <h1>Sign-in and devices</h1>
+    <p class="lead">Signed in as <span class="who" id="inWho"></span>.</p>
+    <div class="grid two">
+      <div class="card">
+        <h2>This device</h2>
+        <p id="pkState">Checking…</p>
+        <div class="stack">
+          <button class="btn" id="inPasskey" type="button">Add fingerprint or face on this device</button>
+          <a class="btn ghost" href="index.html">Open the dashboard</a>
+          <button class="btn ghost" id="inOut" type="button">Sign out</button>
+        </div>
+        <p class="msg" id="inMsg"></p>
+      </div>
+      <div class="card hidden" id="give">
+        <h2>Give a person access on their phone</h2>
+        <p>For staff of your organisation who already have access. The code works once and only for that person.</p>
+        <label class="f" for="giveEmail">Their email</label><input type="email" id="giveEmail" list="giveList" autocomplete="off" required>
+        <datalist id="giveList"></datalist>
+        <div class="modes">
+          <label><input type="radio" name="mode" value="qr" checked>Show a QR code now <span style="color:#52647a">(15 minutes)</span></label>
+          <label><input type="radio" name="mode" value="link">Make a link to send <span style="color:#52647a">(24 hours)</span></label>
+        </div>
+        <button class="btn" id="giveBtn" type="button">Make sign-in code</button>
+        <p class="msg" id="giveMsg"></p>
+        <div class="qrbox hidden" id="giveOut">
+          <div class="qr" id="giveQr"></div>
+          <div class="count" id="giveCount"></div>
+          <code class="link" id="giveLink"></code>
+          <button class="btn ghost" id="giveCopy" type="button">Copy link</button>
+          <p style="font-size:13.5px;color:#52647a">Send the link only to that person. Making a new code cancels this one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/fb-config.js"></script>
+<script src="review-current-v51/fb-config.js"></script>
+<script>window.STAFF_AUTH_RETURN=location.origin+location.pathname;</script>
+<script src="review-current-v51/current-auth.js"></script>
+<script src="assets/vendor/qrcode-generator-1.4.4.js"></script>
+<script src="assets/signin.js"></script>
+</body>
+</html>
