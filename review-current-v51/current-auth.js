@@ -11,7 +11,7 @@
     authTail = job.catch(function () {});
     return job;
   }
-  var safeCodes = ['auth/invalid-action-code', 'auth/expired-action-code', 'auth/invalid-email', 'auth/network-request-failed', 'auth/web-storage-unsupported', 'auth/operation-not-allowed', 'auth/unauthorized-domain', 'auth/user-disabled', 'auth/invalid-credential', 'auth/too-many-requests'];
+  var safeCodes = ['auth/invalid-action-code', 'auth/expired-action-code', 'auth/invalid-email', 'auth/network-request-failed', 'auth/web-storage-unsupported', 'auth/operation-not-allowed', 'auth/unauthorized-domain', 'auth/user-disabled', 'auth/invalid-credential', 'auth/too-many-requests', 'auth/invalid-custom-token', 'auth/weak-password', 'auth/requires-recent-login', 'auth/wrong-password', 'auth/user-not-found'];
   function state() { return { ready: ready, error: error, linkPending: pendingLink, restoration: restoration, errorCode: errorCode, failureStage: failureStage }; }
   function clearFailure() { error = ''; errorCode = ''; failureStage = ''; }
   function fail(e, stage) {
@@ -100,6 +100,11 @@
       if (mine !== lifecycle || currentUser() !== value) throw Error('Sign in required');
       return token;
     },
+    // 11 Dec 2026 (device sign-in): a custom token from the server's one-time ticket or passkey check, for the
+    // person's own account. Same single store and lane as every other sign-in.
+    signInWithTicket: function (customToken) { return completeSignIn(function () { return api.signInWithCustomToken(auth, customToken); }); },
+    // A PIN is the account password (6+ characters), set right after a ticket sign-in, as the fallback for phones without passkeys.
+    setPin: async function (pin) { await initialized; var value = currentUser(); if (!value || !ready) throw Error('Sign in required'); await api.updatePassword(value, pin); },
     signIn: function (email, password) { return completeSignIn(function () { return api.signInWithEmailAndPassword(auth, email, password); }); },
     signOut: async function () {
       signedOutIntent = true; lifecycle += 1; restoration = 'signed-out'; notify();
