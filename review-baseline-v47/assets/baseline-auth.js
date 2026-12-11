@@ -65,8 +65,8 @@
       var app = await import(SDK + 'firebase-app.js');
       api = await import(SDK + 'firebase-auth.js');
       auth = api.getAuth(app.getApps().length ? app.getApp() : app.initializeApp(window.FB_CONFIG));
-      // Explicitly preserve the website's persistent cross-page local session, not TEST in-memory Auth.
-      await api.setPersistence(auth, api.browserLocalPersistence);
+      // One persistent store only: Firebase's default (IndexedDB, then localStorage as fallback).
+      // Switching stores at every page load let two open pages erase each other's session (11 Dec 2026).
       pendingLink = api.isSignInWithEmailLink(auth, location.href);
       ready = true;
       // Do not call an un-restored null user a completed signed-out session.
