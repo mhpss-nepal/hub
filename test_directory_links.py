@@ -76,8 +76,11 @@ class AllForms8Dec2026(unittest.TestCase):
     def test_cards(self):
         for n in ("Field forms page", "Training & orientation report", "Grief Conversation", "Register a new service point",
                   "Partner confirmation links", "School confirmation links", "School status page", "Service Directory \u00b7 public page",
-                  "Registration and attendance", "Workshop evaluation"):
+                  "Who should we contact in your district?", "Contact follow-up (ToT 1)"):
             self.assertIn(n, self.P)
+        # 12 Dec 2026 (owner decision): the MSP ToT 1 forms and desk moved to msp-nepal.github.io
+        for gone in ("MSP ToT 1 · 9", "adib-psych.github.io", "msp-tot.html"):
+            self.assertNotIn(gone, self.P)
         for gone in ("/form/provider-register.html", "/form/service-point.html", "5ws-report.html"):  # archived 4 Dec; 5Ws parked 5 Dec
             self.assertNotIn(gone, self.P)
     def test_not_the_retired_address(self):

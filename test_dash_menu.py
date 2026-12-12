@@ -56,7 +56,6 @@ class DashMenu(unittest.TestCase):
         # one page each; every form sits in a "Forms" group of its own beside Reports, Service Directory and Events
         self.assertEqual(groups, [("Reports", ["overview", "5ws", "training", "grief"]),
                                   ("Service Directory", ["directory", "dir-links", "dir-shn", "msp-followup"]),  # 10 Dec 2026 (owner decision)
-                                  ("Events", ["msp-tot"]),
                                   ("Forms", ["all-forms"])])
         self.assertEqual(self.d["admin_main"]["list"], ["team", "visits", "access-vis"])
         # 5 Dec 2026 (owner decision): Sample Data left the menu
@@ -365,16 +364,6 @@ class FiveWsParked(unittest.TestCase):
         self.assertGreater(size(r"\.dm-gt"), size(r"body\.l2-frame \.l2f-side nav\.dm-nav \.dm-grp > a"))
         self.assertIn("mhpss-dm-shut", read("assets/dash-menu.js"))
 
-    def test_tot_answer_key_is_for_the_owner_only(self):
-        m = read("msp-tot.html")
-        # 5 Dec 2026 (owner decision): closed even for the owner until "Show answer key" is pressed,
-        # so the page can stand on the registration-desk screen
-        self.assertIn('<span id="keyText" data-key-reveal hidden>Section B answer key (MSP team, Annex 3)', m)
-        self.assertIn("<span data-key-reveal hidden>; question 2 counts only when", m)
-        self.assertIn('id="keyBtn" data-owner-only hidden aria-expanded="false"', m)
-        self.assertIn("DASH_MENU.isOwner(u.email)", m)
-        self.assertIn('if(!own)Array.prototype.forEach.call(document.querySelectorAll("[data-key-reveal]")', m)
-        self.assertNotIn("data-owner-only hidden>Section B", m)
 
 
 if __name__ == "__main__":

@@ -7,26 +7,9 @@
 4. Overview: a failed read of the confirmation answers shows "could not be read", never "0 of 0"."""
 import json, pathlib, re, subprocess, unittest
 ROOT = pathlib.Path(__file__).resolve().parent
-TOT = (ROOT / "msp-tot.html").read_text(encoding="utf-8")
 OV = (ROOT / "assets/overview.js").read_text(encoding="utf-8")
 
 
-def in_win(ts):
-    line = [l for l in TOT.splitlines() if l.startswith("function inWin(")][0]
-    return json.loads(subprocess.check_output(["node", "-e", line + "\nprocess.stdout.write(JSON.stringify(JSON.parse(process.argv[1]).map(inWin)))", json.dumps(ts)], text=True))
-
-
-class Tot(unittest.TestCase):
-    def test_window_both_ends_nepal_time(self):
-        self.assertEqual(in_win(["2026-12-08T18:14:59Z", "2026-12-08T18:15:00.120Z", "2026-12-11T18:14:59Z", "2026-12-11T18:15:00Z", "", None]),
-                         [False, True, True, False, False, False])
-
-    def test_valid_registration_counts_before_check_in(self):
-        self.assertIn("p.test=!(p.days[1]||p.days[2]||p.days[3])&&!inWin(p.at);", TOT)
-
-    def test_one_window_for_screen_and_exports(self):
-        self.assertEqual(TOT.count("return inc()||inWin(e.at);"), 3)
-        self.assertNotIn('>="2026-12-08T18:15:00Z");});', TOT)
 
 
 class Overview(unittest.TestCase):
