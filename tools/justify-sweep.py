@@ -22,7 +22,7 @@ from playwright.sync_api import sync_playwright
 
 PORT = 9071
 PAGES = ["hub/index.html", "hub/directory.html", "hub/directory-links.html",
-         "hub/grief.html", "hub/msp-tot.html", "hub/team.html",
+         "hub/grief.html", "hub/team.html",
          "hub/visits.html", "hub/training.html",
          "hub/forms.html", "hub/access.html"]
 
